@@ -1,0 +1,53 @@
+import { Img } from '../../../components/site/Img'
+import { buildMetadata } from '../../../lib/meta'
+import { getHome, getPartners, getSettings, getTeam } from '../../../lib/payload'
+import { mediaUrl } from '../../../lib/format'
+import Link from 'next/link'
+
+export const generateMetadata = () =>
+  buildMetadata({ title: 'Über uns – Eventagentur aus Zürich', description: 'CONSTRUCTS ist eine Zürcher Agentur für Raves, Clubnächte und Brand Experiences. Konzept, Artists, Bühne, Licht, Bar und Crew aus einer Hand.', path: '/ueber-uns' })
+
+export default async function AboutPage() {
+  const [home, team, partners, s] = await Promise.all([getHome(), getTeam(), getPartners(), getSettings()])
+  const group = team.find((t) => t.role === 'Gruppenbild')
+  const people = team.filter((t) => t.role !== 'Gruppenbild')
+  return (
+    <>
+      <section className="page wrap band"><div className="in">
+        <h1>Über uns</h1>
+        <div className="two">
+          <p className="lead">CONSTRUCTS ist eine Zürcher Agentur für Raves, Clubnächte und Brand Experiences. Wir bauen die ganze Nacht: Konzept, Artists, Bühne, Licht, Bar und Crew.</p>
+          <div className="prose">
+            <p>Was {s.company?.foundingYear ? `${s.company.foundingYear} ` : ''}mit Hardtechno-Nächten in Zürich begann, ist heute eine Crew mit eigenen Labels, die Events für Venues und Brands produziert. Off-Locations, Club-Takeovers, eigene Lichtkonstruktionen und Brand Activations: Wir planen, buchen, bauen und betreiben alles inhouse.</p>
+            <p>Du arbeitest für eine Brand oder ein Venue? Wir übernehmen die ganze Produktion oder genau die Teile, die du brauchst. <Link href="/kontakt" className="ulink">Projekt anfragen</Link></p>
+          </div>
+        </div>
+        {home.services && (
+          <div className="rows mt">
+            {home.services.map((x) => <div className="row" key={x.id}><h3>{x.title}</h3><p>{x.text}</p></div>)}
+          </div>
+        )}
+      </div></section>
+
+      <section className="wrap band pt0" id="team"><div className="in">
+        <h2 className="h-xl">Team</h2>
+        {group?.photo && <Img media={group.photo} className="grp" sizes="(max-width:1240px) 100vw, 1240px" />}
+        <div className="people">
+          {people.map((p) => (
+            <figure key={p.id}>
+              {mediaUrl(p.photo) && <Img media={p.photo} sizes="(max-width:640px) 50vw, 240px" />}
+              {(p.name || p.role) && <figcaption><strong>{p.name}</strong>{p.role && <span>{p.role}</span>}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </div></section>
+
+      <section className="wrap band pt0" id="partner"><div className="in">
+        <div className="sec-h"><h2 className="h-xl">Partner</h2><p>Venues und Brands, mit denen wir Nächte gebaut haben.</p></div>
+        <ul className="wall">
+          {partners.map((p) => <li key={p.id}>{p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer">{p.name}</a> : p.name}</li>)}
+        </ul>
+      </div></section>
+    </>
+  )
+}

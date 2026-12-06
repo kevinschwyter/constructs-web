@@ -1,0 +1,4 @@
+/* CONSTRUCTS OS – an die Marke angelehnt */
+:root { --font-body: 'Kanit', system-ui, sans-serif; }
+html[data-theme='dark'] { --theme-bg: #0a0a0a; --theme-input-bg: #141414; }
+.template-default__nav-toggler-wrapper, .nav { border-right: 1px solid var(--theme-elevation-100); }
