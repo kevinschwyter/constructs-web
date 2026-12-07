@@ -10,7 +10,7 @@ services:
     region: frankfurt
     buildCommand: npm ci && npm run seed && npm run build
     startCommand: npm run start:test
-    healthCheckPath: /
+    healthCheckPath: /healthz
     envVars:
       - key: NODE_VERSION
         value: "22"

@@ -7,6 +7,7 @@ import { NextResponse, type NextRequest } from 'next/server'
  * Auf der echten Webseite beide Variablen weglassen.
  */
 export function proxy(req: NextRequest) {
+  if (req.nextUrl.pathname === '/healthz') return NextResponse.next()
   const password = process.env.SITE_PASSWORD
   if (password) {
     const header = req.headers.get('authorization') || ''

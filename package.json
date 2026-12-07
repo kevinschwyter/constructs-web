@@ -2,7 +2,7 @@
   "name": "constructs-web",
   "version": "1.0.0",
   "private": true,
-  "description": "CONSTRUCTS GmbH – Webseite + CONSTRUCTS OS (Next.js + Payload CMS)",
+  "description": "CONSTRUCTS GmbH \u2013 Webseite + CONSTRUCTS OS (Next.js + Payload CMS)",
   "type": "module",
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
@@ -13,7 +13,7 @@
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "seed": "cross-env NODE_ENV=development NODE_OPTIONS=--no-deprecation tsx scripts/seed.ts",
     "backup": "node scripts/backup.mjs",
-    "start:test": "node -e \"process.exit(require('fs').existsSync('constructs.db')?0:1)\" || npm run seed; next start -p ${PORT:-3000}"
+    "start:test": "node -e \"process.exit(require('fs').existsSync('constructs.db')?0:1)\" || npm run seed; next start -H 0.0.0.0 -p ${PORT:-3000}"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
