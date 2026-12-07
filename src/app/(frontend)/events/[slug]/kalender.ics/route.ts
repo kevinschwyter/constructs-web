@@ -2,7 +2,7 @@ import { abs, isVenue } from '../../../../../lib/format'
 import { getEvent } from '../../../../../lib/payload'
 
 const d = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/[,;]/g, (m) => `\\${m}`).replace(/\n/g, '\\n')
+const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/[,;]/g, (m) => `\\${m}`).replace(/\r?\n|\r/g, '\\n')
 
 export async function GET(_: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -23,5 +23,5 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
     `URL:${abs(`/events/${e.slug}`)}`,
     'END:VEVENT', 'END:VCALENDAR',
   ].filter(Boolean).join('\r\n')
-  return new Response(ics, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `attachment; filename="${e.slug}.ics"` } })
+  return new Response(ics, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `attachment; filename="${String(e.slug).replace(/[^a-z0-9-]/gi, '')}.ics"` } })
 }
