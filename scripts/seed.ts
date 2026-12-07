@@ -35,8 +35,20 @@ async function run() {
   const img = async (file: string, alt: string) =>
     payload.create({ collection: 'media', data: { alt }, filePath: path.join(root, 'seed/images', file) })
   const groupPhoto = await img('constructs-gmbh-eventagentur-team-zuerich.jpg', 'CONSTRUCTS GmbH Team, Eventagentur Zürich, Gruppenbild im Studio')
+  // Reihenfolge = Portrait-Datei 01–09
+  const crew = [
+    { name: 'Noëmie Furrer', role: 'Social Media' },
+    { name: 'Kevin Schwyter', role: 'Founder / Projektleiter' },
+    { name: 'Loris Soldato', role: 'Founder / Projektleiter' },
+    { name: 'David Hahn', role: 'Founder / Projektleiter' },
+    { name: 'Stefan Bleiker', role: 'Allrounder' },
+    { name: 'Leandro Caflisch', role: 'Junior Projektleiter' },
+    { name: 'Linus Gubler', role: 'Marketing / Kasse' },
+    { name: 'Richard Frick', role: 'Barmanagement' },
+    { name: 'Janik Abplanalp', role: 'Marketing / Awareness' },
+  ]
   const portraits = []
-  for (let i = 1; i <= 9; i++) portraits.push(await img(`constructs-team-portrait-0${i}.jpg`, `CONSTRUCTS Team Portrait ${i}, Eventagentur Zürich`))
+  for (let i = 0; i < crew.length; i++) portraits.push(await img(`constructs-team-portrait-0${i + 1}.jpg`, `${crew[i].name}, ${crew[i].role}, CONSTRUCTS Eventagentur Zürich`))
 
   // Einstellungen
   await payload.updateGlobal({
@@ -143,7 +155,7 @@ async function run() {
 
   // Team
   await payload.create({ collection: 'team', data: { name: 'CONSTRUCTS Crew', role: 'Gruppenbild', photo: groupPhoto.id, order: 0 } })
-  for (let i = 0; i < portraits.length; i++) await payload.create({ collection: 'team', data: { name: '', role: '', photo: portraits[i].id, order: i + 1 } as never })
+  for (let i = 0; i < portraits.length; i++) await payload.create({ collection: 'team', data: { name: crew[i].name, role: crew[i].role, photo: portraits[i].id, order: i + 1 } as never })
 
   // Partner
   for (const [i, n] of ['MÄX', 'Dynamo', 'Komplex 457', 'Kaufleuten', 'Tram Depot', 'Red Bull', 'Lucky Punch', 'Eventfrog'].entries())
