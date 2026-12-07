@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
-export function NewsletterForm({ labels, source }: { labels: { id: number | string; name: string }[]; source: string }) {
+export function NewsletterForm({ source }: { source: string }) {
   const [state, setState] = useState<'idle' | 'busy' | 'ok' | 'err'>('idle')
   const [msg, setMsg] = useState('')
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -12,7 +12,6 @@ export function NewsletterForm({ labels, source }: { labels: { id: number | stri
     const body = {
       email: fd.get('email'),
       firstName: fd.get('firstName'),
-      interests: fd.getAll('interests'),
       consent: fd.get('consent') === 'on',
       website: fd.get('website'),
       source,
@@ -38,16 +37,6 @@ export function NewsletterForm({ labels, source }: { labels: { id: number | stri
         <input id={`nl-name-${source}`} name="firstName" type="text" placeholder="Vorname (optional)" autoComplete="given-name" />
         <button className="btn btn-ink" type="submit" disabled={state === 'busy'}>{state === 'busy' ? 'Sende …' : 'Anmelden'}</button>
       </div>
-      {labels.length > 0 && (
-        <fieldset className="nl-int">
-          <legend>Was interessiert dich?</legend>
-          {labels.map((l) => (
-            <label key={l.id} className="chip">
-              <input type="checkbox" name="interests" value={String(l.id)} /> <span>{l.name}</span>
-            </label>
-          ))}
-        </fieldset>
-      )}
       <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <label className="consent">
         <input type="checkbox" name="consent" required />{' '}

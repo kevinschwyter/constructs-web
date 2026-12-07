@@ -12,7 +12,6 @@ export async function POST(req: Request) {
   const email = clean(b.email, 200).toLowerCase()
   if (!isEmail(email)) return Response.json({ error: 'Bitte gib eine gültige E-Mail-Adresse ein.' }, { status: 400 })
   if (b.consent !== true) return Response.json({ error: 'Bitte bestätige die Einwilligung.' }, { status: 400 })
-  const interests = (Array.isArray(b.interests) ? b.interests : []).map((x: unknown) => Number(x)).filter((x: number) => Number.isInteger(x)).slice(0, 10)
   const p = await payloadClient()
   const token = crypto.randomBytes(24).toString('hex')
   const existing = await p.find({ collection: 'subscribers', where: { email: { equals: email } }, limit: 1, depth: 0 })
@@ -20,7 +19,7 @@ export async function POST(req: Request) {
     // Keine Info preisgeben, ob jemand schon angemeldet ist
     return Response.json({ message: 'Fast geschafft! Prüfe dein Postfach und bestätige die Anmeldung.' })
   }
-  const data = { email, firstName: clean(b.firstName, 80), interests, source: clean(b.source, 60), consentText: CONSENT, token, confirmed: false }
+  const data = { email, firstName: clean(b.firstName, 80), source: clean(b.source, 60), consentText: CONSENT, token, confirmed: false }
   if (existing.docs[0]) await p.update({ collection: 'subscribers', id: existing.docs[0].id, data, overrideAccess: true })
   else await p.create({ collection: 'subscribers', data, overrideAccess: true })
   const link = abs(`/forms/newsletter/bestaetigen?t=${token}`)

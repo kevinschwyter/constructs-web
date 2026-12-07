@@ -10,7 +10,14 @@ export function proxy(req: NextRequest) {
   if (process.env.DEBUG_REQUESTS === '1') {
     console.log(`[req] ${req.method} ${req.nextUrl.pathname} host=${req.headers.get('host')} ua=${req.headers.get('user-agent')}`)
   }
-  if (req.nextUrl.pathname === '/healthz') return NextResponse.next()
+  const path = req.nextUrl.pathname
+  // Öffentlich, auch bei Passwortschutz: Health-Check und Bilddateien
+  // (der Next-Bildoptimierer lädt /api/media/file/... intern ohne Passwort)
+  if (path === '/healthz' || path.startsWith('/api/media/file/')) {
+    const res = NextResponse.next()
+    if (process.env.NOINDEX === '1') res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    return res
+  }
   const password = process.env.SITE_PASSWORD
   if (password) {
     const header = req.headers.get('authorization') || ''

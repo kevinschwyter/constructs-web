@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function LabelPage({ params }: Props) {
   const l = await getLabel((await params).slug)
   if (!l) notFound()
-  const [up, past, all] = await Promise.all([getUpcomingEvents(20, l.id), getPastEvents(12, l.id), getLabels()])
+  const [up, past] = await Promise.all([getUpcomingEvents(20, l.id), getPastEvents(12, l.id)])
   return (
     <>
       <section className="page wrap band label-hero">
@@ -65,8 +65,8 @@ export default async function LabelPage({ params }: Props) {
         </div></section>
       )}
       <section className="wrap band pt0"><div className="in two cta-box brackets">
-        <div><h2 className="h-m">{l.name} News</h2><p className="muted">Vorverkauf, Line-ups und Locations zuerst im Postfach.</p></div>
-        <NewsletterForm labels={all.filter((x) => x.id === l.id).map((x) => ({ id: x.id, name: x.name }))} source={`label-${l.slug}`} />
+        <div><h2 className="h-m">Newsletter</h2><p className="muted">Vorverkauf, Line-ups und Locations von allen CONSTRUCTS Events zuerst im Postfach.</p></div>
+        <NewsletterForm source={`label-${l.slug}`} />
       </div></section>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Brand', name: l.name, description: l.tagline, url: abs(`/labels/${l.slug}`), sameAs: (l.socials || []).map((s) => s.url), parentOrganization: { '@id': abs('/#organization') } }} />
       <JsonLd data={breadcrumbSchema([{ name: 'Start', path: '/' }, { name: l.name, path: `/labels/${l.slug}` }])} />

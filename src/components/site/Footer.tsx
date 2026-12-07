@@ -15,7 +15,7 @@ export async function Footer() {
             <h2>Nie wieder einen Rave verpassen.</h2>
             <p>Line-ups, Vorverkauf und Off-Locations zuerst. Ein Mail pro Event, kein Spam.</p>
           </div>
-          <NewsletterForm labels={labels.map((l) => ({ id: l.id, name: l.name }))} source="footer" />
+          <NewsletterForm source="footer" />
         </div>
         <div className="foot">
           <div>

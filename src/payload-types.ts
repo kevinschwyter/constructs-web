@@ -636,7 +636,6 @@ export interface Subscriber {
   id: number;
   email: string;
   firstName?: string | null;
-  interests?: (number | Label)[] | null;
   confirmed?: boolean | null;
   confirmedAt?: string | null;
   source?: string | null;
@@ -1155,7 +1154,6 @@ export interface InquiriesSelect<T extends boolean = true> {
 export interface SubscribersSelect<T extends boolean = true> {
   email?: T;
   firstName?: T;
-  interests?: T;
   confirmed?: T;
   confirmedAt?: T;
   source?: T;

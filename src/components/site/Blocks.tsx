@@ -1,5 +1,5 @@
 import type { Page } from '../../payload-types'
-import { getLabels, getUpcomingEvents } from '../../lib/payload'
+import { getUpcomingEvents } from '../../lib/payload'
 import { faqSchema } from '../../lib/schema'
 import { EventList } from './EventList'
 import { Img } from './Img'
@@ -12,7 +12,6 @@ type Block = NonNullable<Page['layout']>[number]
 
 export async function Blocks({ blocks }: { blocks?: Block[] | null }) {
   if (!blocks?.length) return null
-  const labels = blocks.some((b) => b.blockType === 'newsletter') ? await getLabels() : []
   return (
     <>
       {await Promise.all(
@@ -80,7 +79,7 @@ export async function Blocks({ blocks }: { blocks?: Block[] | null }) {
               return (
                 <section key={i} className="wrap band-s"><div className="in two">
                   <div><h2 className="h-m">{b.title}</h2>{b.text && <p className="muted">{b.text}</p>}</div>
-                  <NewsletterForm labels={labels.map((l) => ({ id: l.id, name: l.name }))} source="block" />
+                  <NewsletterForm source="block" />
                 </div></section>
               )
             default:

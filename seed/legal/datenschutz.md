@@ -23,7 +23,7 @@ Rechtsgrundlage (DSGVO): vorvertragliche Massnahmen bzw. Vertrag (Art. 6 Abs. 1 
 
 ### 2.3 Newsletter
 
-Für den Newsletter brauchen wir deine E-Mail-Adresse, optional deinen Vornamen und deine Interessen (Labels). Wir nutzen das Double-Opt-in-Verfahren: Erst wenn du den Link in unserer Bestätigungsmail anklickst, bist du angemeldet. Wir speichern Zeitpunkt und Text deiner Einwilligung als Nachweis. Du kannst dich jederzeit über den Link in jedem Newsletter oder per E-Mail an uns abmelden. Danach löschen wir deine Daten.
+Für den Newsletter brauchen wir deine E-Mail-Adresse, und optional deinen Vornamen. Wir nutzen das Double-Opt-in-Verfahren: Erst wenn du den Link in unserer Bestätigungsmail anklickst, bist du angemeldet. Wir speichern Zeitpunkt und Text deiner Einwilligung als Nachweis. Du kannst dich jederzeit über den Link in jedem Newsletter oder per E-Mail an uns abmelden. Danach löschen wir deine Daten.
 
 Rechtsgrundlage (DSGVO): Einwilligung (Art. 6 Abs. 1 lit. a).
 
