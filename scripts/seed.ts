@@ -44,7 +44,7 @@ async function run() {
     data: {
       siteName: 'CONSTRUCTS',
       claim: 'We construct your nightlife experience.',
-      description: 'CONSTRUCTS ist eine Eventagentur aus Zürich: Hardtechno-, Trance- und Studi-Raves mit eigenen Labels sowie Eventproduktion und Brand Experiences für Venues und Brands.',
+      description: 'CONSTRUCTS ist eine Eventagentur aus Zürich: Hardtechno- und Trance-Raves mit eigenen Labels sowie Eventproduktion und Brand Experiences für Venues und Brands.',
       company: {
         legalName: 'CONSTRUCTS GmbH', street: 'Altbadstrasse 3', zip: '8725', city: 'Ernetschwil', region: 'SG', country: 'CH',
         email: 'info@constructs.ch', uid: 'CHE-434.190.171', register: 'Handelsregister des Kantons St. Gallen', seat: 'Gommiswald SG',
@@ -53,8 +53,6 @@ async function run() {
       socials: [
         { label: 'Impact Rave', url: 'https://www.instagram.com/impact_rave/' },
         { label: 'Mode17', url: 'https://www.instagram.com/mode17.zurich/' },
-        { label: 'Sidequest', url: 'https://www.instagram.com/sidequest.zurich/' },
-        { label: 'Students.zh', url: 'https://www.instagram.com/student.zh/' },
       ],
       consentVersion: 1,
     },
@@ -66,7 +64,6 @@ async function run() {
         { label: 'Events', href: '/events', children: [] },
         { label: 'Labels', href: '/labels/impact-rave', children: [
           { label: 'Impact Rave', href: '/labels/impact-rave' }, { label: 'Mode17', href: '/labels/mode17' },
-          { label: 'Sidequest', href: '/labels/sidequest' }, { label: 'Students.zh', href: '/labels/students-zh' },
         ] },
         { label: 'Über uns', href: '/ueber-uns', children: [
           { label: 'Info', href: '/ueber-uns' }, { label: 'Team', href: '/ueber-uns#team' }, { label: 'Partner', href: '/ueber-uns#partner' },
@@ -112,20 +109,6 @@ async function run() {
     facts: [{ label: 'Sound', value: 'Trance, Bounce' }, { label: 'Motto', value: "It's all about the music" }],
     socials: [{ platform: 'instagram', url: 'https://www.instagram.com/mode17.zurich/' }],
   })
-  const sidequest = await L({
-    name: 'Sidequest', order: 3, genre: 'Club', audience: '16+',
-    tagline: 'Partys für die 16+ Crowd.',
-    description: rt('Sidequest sind Partys für alle ab 16 Jahren: mit klaren Regeln, Awareness-Team und einem Line-up aus der lokalen Szene.'),
-    facts: [{ label: 'Alter', value: '16+' }],
-    socials: [{ platform: 'instagram', url: 'https://www.instagram.com/sidequest.zurich/' }],
-  })
-  const students = await L({
-    name: 'Students.zh', order: 4, genre: 'Student Nights', audience: 'Studierende UZH & ETH',
-    tagline: 'Studi-Nights für UZH und ETH, rund 1000 Gäste pro Nacht.',
-    description: rt('Students.zh organisiert Partys für Studierende der Universität Zürich und der ETH. Freitags, gross und mit rund 1000 Gästen pro Abend.'),
-    facts: [{ label: 'Publikum', value: 'Studierende UZH & ETH' }, { label: 'Gäste pro Event', value: 'ca. 1000' }],
-    socials: [{ platform: 'instagram', url: 'https://www.instagram.com/student.zh/' }],
-  })
 
   // Locations
   const V = async (data: Record<string, unknown>) => payload.create({ collection: 'venues', data: data as never })
@@ -149,7 +132,6 @@ async function run() {
     excerpt: 'Impact Rave im Tram Depot Zürich: Hard Techno an einer Off-Location mit ECZODIA, KAAI und Locals.',
   })
   await E({ title: 'Pencil All Night Long', subtitle: 'Impact Rave', label: impact.id, venue: maex.id, startDate: '2026-11-27T22:00:00.000Z', ticketStatus: 'soldout', lineup: [{ name: 'Pencil', note: 'all night long' }], recap: 'Hängende 3D-Lichtkonstruktion und eine Lightshow, programmiert auf Pencils Tracks.' })
-  await E({ title: 'Sidequest', label: sidequest.id, venue: dynamo.id, startDate: '2026-08-22T20:00:00.000Z', ageLimit: '16+', ticketStatus: 'soldout', lineup: [{ name: 'CRC' }, { name: 'Echoo' }, { name: 'Schrecki' }] })
   await E({ title: 'Impact Rave · Street Parade Afterparty', label: impact.id, venue: komplex.id, startDate: '2026-08-08T20:00:00.000Z', ticketStatus: 'soldout' })
 
   // Projekte
@@ -157,7 +139,6 @@ async function run() {
   await P({ title: 'Pencil All Night Long', date: '2026-11-27', location: 'MÄX, Zürich', services: ['production', 'stage', 'booking'], summary: 'Hängende 3D-Lichtkonstruktion und eine Lightshow, programmiert auf Pencils Tracks.' })
   await P({ title: 'Lucky Punch × Red Bull', dateLabel: '2026', location: 'Europaallee, Zürich', client: 'Lucky Punch, Red Bull', services: ['bar', 'stage', 'brand'], summary: "Barmanagement und Bühnenbau, Konzept «Training Ground meets Nightlife»." })
   await P({ title: 'Impact Rave · Street Parade Afterparty', date: '2026-08-08', location: 'Komplex 457, Zürich', services: ['production', 'booking'], summary: 'Die offizielle Afterparty zur Street Parade.' })
-  await P({ title: 'Sidequest', date: '2026-08-22', location: 'Dynamo, Zürich', services: ['production'], summary: 'Party für die 16+ Crowd.' })
   await P({ title: 'Impact Rave', date: '2026-04-03', location: 'MÄX, Zürich', services: ['production', 'booking'], summary: 'Hard-Techno-Nacht im MÄX.' })
 
   // Team

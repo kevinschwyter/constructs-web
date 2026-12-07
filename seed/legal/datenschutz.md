@@ -96,7 +96,7 @@ Du kannst dich ausserdem beim Eidgenössischen Datenschutz- und Öffentlichkeits
 
 ## 10. Minderjährige
 
-Einige unserer Events (z. B. Sidequest) richten sich an Personen ab 16 Jahren. Für die Anmeldung zum Newsletter musst du mindestens 16 Jahre alt sein.
+Einzelne Events können sich an Personen ab 16 Jahren richten. Für die Anmeldung zum Newsletter musst du mindestens 16 Jahre alt sein.
 
 ## 11. Änderungen
 

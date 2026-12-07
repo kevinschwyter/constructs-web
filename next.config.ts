@@ -39,6 +39,8 @@ const nextConfig: NextConfig = {
     return [
       { source: '/admin', destination: '/os', permanent: false },
       { source: '/legal', destination: '/impressum', permanent: true },
+      { source: '/labels/sidequest', destination: '/events', permanent: false },
+      { source: '/labels/students-zh', destination: '/events', permanent: false },
       { source: '/team', destination: '/ueber-uns#team', permanent: true },
       { source: '/partners', destination: '/ueber-uns#partner', permanent: true },
       { source: '/about', destination: '/ueber-uns', permanent: true },

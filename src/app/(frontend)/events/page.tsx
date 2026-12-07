@@ -7,7 +7,7 @@ import { getPastEvents, getUpcomingEvents } from '../../../lib/payload'
 import { breadcrumbSchema, eventSchema } from '../../../lib/schema'
 
 export const generateMetadata = () =>
-  buildMetadata({ title: 'Events & Tickets – Techno, Trance & Studi-Partys in Zürich', description: 'Alle kommenden Events von CONSTRUCTS: Impact Rave, Mode17, Sidequest und Students.zh. Datum, Line-up, Location und Tickets auf einen Blick.', path: '/events' })
+  buildMetadata({ title: 'Events & Tickets – Hard Techno & Trance in Zürich', description: 'Alle kommenden Events von CONSTRUCTS: Impact Rave und Mode17. Datum, Line-up, Location und Tickets auf einen Blick.', path: '/events' })
 
 export default async function EventsPage() {
   const [up, past] = await Promise.all([getUpcomingEvents(50), getPastEvents(40)])
