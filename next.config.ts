@@ -3,6 +3,11 @@ import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+// Render setzt RENDER_EXTERNAL_URL automatisch (Testversion ohne eigene Domain)
+if (!process.env.NEXT_PUBLIC_SERVER_URL && process.env.RENDER_EXTERNAL_URL) {
+  process.env.NEXT_PUBLIC_SERVER_URL = process.env.RENDER_EXTERNAL_URL
+}
+
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
