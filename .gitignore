@@ -5,3 +5,4 @@ constructs.db*
 media
 *.log
 backups
+tsconfig.tsbuildinfo
