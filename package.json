@@ -2,7 +2,7 @@
   "name": "constructs-web",
   "version": "1.0.0",
   "private": true,
-  "description": "CONSTRUCTS GmbH \u2013 Webseite + CONSTRUCTS OS (Next.js + Payload CMS)",
+  "description": "CONSTRUCTS GmbH – Webseite + CONSTRUCTS OS (Next.js + Payload CMS)",
   "type": "module",
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
@@ -30,7 +30,7 @@
     "payload": "3.94.2",
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "sharp": "0.35.4",
+    "sharp": "0.35.6",
     "three": "^0.180.0"
   },
   "devDependencies": {
@@ -43,5 +43,9 @@
   },
   "engines": {
     "node": ">=22.23.5"
+  },
+  "overrides": {
+    "happy-dom": "^21.0.4",
+    "dompurify": "^3.5.1"
   }
 }

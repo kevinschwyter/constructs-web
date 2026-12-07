@@ -1,11 +1,12 @@
 import { payloadClient } from '../../../../lib/payload'
-import { clean, escHtml, isEmail, rateLimited } from '../../../../lib/rate'
+import { clean, escHtml, isEmail, rateLimited, readJson } from '../../../../lib/rate'
 
 const TYPES = ['production', 'brand', 'booking', 'venue', 'press', 'jobs', 'other'] as const
 
 export async function POST(req: Request) {
   if (rateLimited(req, 4)) return Response.json({ error: 'Zu viele Anfragen. Bitte später nochmals oder per E-Mail.' }, { status: 429 })
-  const b = await req.json().catch(() => ({}))
+  const b = (await readJson(req)) as Record<string, any> | null
+  if (!b) return Response.json({ error: 'Anfrage zu gross.' }, { status: 413 })
   if (b.website) return Response.json({ message: 'Danke!' })
   const name = clean(b.name, 120), email = clean(b.email, 200), message = clean(b.message, 5000)
   if (!name || !isEmail(email) || message.length < 10) return Response.json({ error: 'Bitte Name, gültige E-Mail und eine Nachricht (mind. 10 Zeichen) angeben.' }, { status: 400 })

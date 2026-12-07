@@ -49,7 +49,15 @@ export const getPastEvents = cache(async (limit = 24, labelId?: number | string)
 
 export const getEvent = cache(async (slug: string, draft = false) => {
   const p = await payloadClient()
-  const res = await p.find({ collection: 'events', where: { slug: { equals: slug } }, limit: 1, depth: 2, draft, overrideAccess: draft })
+  const res = await p.find({
+    collection: 'events',
+    // Öffentlich nur veröffentlichte Events (sonst wären Entwürfe per URL sichtbar)
+    where: draft ? { slug: { equals: slug } } : { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
+    limit: 1,
+    depth: 2,
+    draft,
+    overrideAccess: draft,
+  })
   return (res.docs[0] as Event) || null
 })
 

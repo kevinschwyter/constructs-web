@@ -20,7 +20,10 @@ export const Media: CollectionConfig = {
           const data = (args as { data?: Record<string, unknown> }).data || {}
           const base = slugify(String(data.seoFilename || data.alt || ''))
           if (base) {
-            const ext = path.extname(req.file.name).toLowerCase() || '.jpg'
+            // Endung aus dem echten Dateityp ableiten (keine .html/.svg-Tricks über den Dateinamen)
+            const byMime: Record<string, string> = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/avif': '.avif', 'image/gif': '.gif', 'video/mp4': '.mp4', 'video/webm': '.webm' }
+            const raw = path.extname(req.file.name).toLowerCase()
+            const ext = byMime[req.file.mimetype] || (Object.values(byMime).includes(raw) || raw === '.jpeg' ? raw : '.jpg')
             req.file.name = `${base}${ext}`
           }
         }

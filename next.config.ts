@@ -19,6 +19,9 @@ const security = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  // Basis-CSP: kein Einbetten auf fremden Seiten, keine Plugins, kein <base>-Hijacking,
+  // Formulare nur an die eigene Domain. (Skript-Regeln bewusst offen wegen Tracking/three.js.)
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" },
 ]
 
 const nextConfig: NextConfig = {

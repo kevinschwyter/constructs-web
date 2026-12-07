@@ -1,17 +1,20 @@
 import crypto from 'crypto'
 import { payloadClient } from '../../../../lib/payload'
 import { abs } from '../../../../lib/format'
-import { clean, escHtml, isEmail, rateLimited } from '../../../../lib/rate'
+import { clean, escHtml, isEmail, keyLimited, rateLimited, readJson } from '../../../../lib/rate'
 
 const CONSENT = 'Ich möchte Event-News per E-Mail erhalten und habe die Datenschutzerklärung gelesen. Abmeldung jederzeit per Link im Mail.'
 
 export async function POST(req: Request) {
   if (rateLimited(req, 5)) return Response.json({ error: 'Zu viele Versuche. Bitte später nochmals.' }, { status: 429 })
-  const b = await req.json().catch(() => ({}))
+  const b = (await readJson(req, 5_000)) as Record<string, any> | null
+  if (!b) return Response.json({ error: 'Anfrage zu gross.' }, { status: 413 })
   if (b.website) return Response.json({ message: 'Danke!' }) // Honeypot
   const email = clean(b.email, 200).toLowerCase()
   if (!isEmail(email)) return Response.json({ error: 'Bitte gib eine gültige E-Mail-Adresse ein.' }, { status: 400 })
   if (b.consent !== true) return Response.json({ error: 'Bitte bestätige die Einwilligung.' }, { status: 400 })
+  // Höchstens 3 Bestätigungsmails pro Adresse und Stunde (Schutz vor Mail-Bombing)
+  if (keyLimited(`nl:${email}`)) return Response.json({ message: 'Fast geschafft! Prüfe dein Postfach und bestätige die Anmeldung.' })
   const p = await payloadClient()
   const token = crypto.randomBytes(24).toString('hex')
   const existing = await p.find({ collection: 'subscribers', where: { email: { equals: email } }, limit: 1, depth: 0 })
