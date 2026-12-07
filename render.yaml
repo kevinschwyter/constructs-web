@@ -1,0 +1,27 @@
+# Private Testversion auf Render (Gratis-Plan).
+# Achtung: Gratis-Plan hat keine dauerhafte Festplatte. Die Datenbank wird bei jedem
+# Neustart (nach ca. 15 Min. Leerlauf oder neuem Deploy) frisch aus den Seed-Daten erstellt.
+services:
+  - type: web
+    name: constructs-test
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:test
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: PAYLOAD_SECRET
+        generateValue: true
+      - key: RATE_SALT
+        generateValue: true
+      - key: NOINDEX
+        value: "1"
+      - key: SITE_PASSWORD
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: NEXT_PUBLIC_SERVER_URL
+        sync: false

@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next'
 import { abs } from '../lib/format'
 
+export const dynamic = 'force-dynamic'
+
 export default function robots(): MetadataRoute.Robots {
   // Staging/Vorschau nie indexieren
   if (process.env.NOINDEX === '1') return { rules: [{ userAgent: '*', disallow: '/' }] }
