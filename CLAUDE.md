@@ -63,7 +63,7 @@ Seed läuft mit `NODE_ENV=development`, damit Payload das Schema anlegt. **Der B
 - Hosting-Entscheid für die echte Seite (Vorschlag: Infomaniak Node.js, CH, dauerhafte DB und Uploads), dann Domain, SSL, Backups (`npm run backup`)
 - GA4, Meta-/TikTok-Pixel, Google Search Console (Code im OS, Sitemap einreichen), Google Business Profile
 - SMTP-Zugang für Mails
-- Content-Security-Policy ergänzen
+- Content-Security-Policy ausbauen (Basis-CSP in next.config.ts vorhanden; script-src/img-src fehlen noch)
 - Strix-Scan (Security) durchführen
 - Alter Doppel-Dienst `constructs-test` auf Render: nur nach Kevins Okay löschen
 - Flyer, Impact-Rave-Ticketlink, Mode17-Eventfrog-Link und Venue-Adressen (MÄX, Tram Depot) prüfen
