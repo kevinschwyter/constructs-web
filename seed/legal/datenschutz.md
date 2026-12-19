@@ -14,15 +14,15 @@ Für Fragen zum Datenschutz und um deine Rechte auszuüben, erreichst du uns unt
 
 Beim Aufruf der Website verarbeitet unser Hosting-Anbieter technisch nötige Daten: IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Referrer-URL sowie Angaben zu Browser und Betriebssystem (Server-Logfiles). Wir brauchen diese Daten, um die Website auszuliefern, ihre Sicherheit zu gewährleisten und Missbrauch abzuwehren. Die Logfiles werden nur so lange aufbewahrt, wie es für diese Zwecke nötig ist, und danach gelöscht, ausser ein Sicherheitsvorfall erfordert eine längere Aufbewahrung.
 
-Zum Schutz unserer Formulare vor Missbrauch zählen wir, wie oft von einer IP-Adresse aus ein Formular abgeschickt wird und wie oft für eine E-Mail-Adresse eine Newsletter-Bestätigung angefordert wird. Dafür bilden wir aus der IP-Adresse bzw. der E-Mail-Adresse einen Kurzwert (Hash), aus dem sich die Adresse nicht direkt ablesen lässt. Dieser liegt nur im Arbeitsspeicher des Servers, wird nicht in unserer Datenbank gespeichert und geht spätestens beim nächsten Neustart des Servers verloren.
+Zum Schutz vor Missbrauch zählen wir, wie oft von einer IP-Adresse aus ein Formular abgeschickt oder ein Login ins Redaktionssystem versucht wird und wie oft für eine E-Mail-Adresse eine Newsletter-Bestätigung angefordert wird. Damit ein Klick auf einen Ticket-Button oder Kurzlink nicht mehrfach gezählt wird, merken wir uns zudem während 10 Minuten, dass von dieser IP-Adresse aus schon geklickt wurde (Ziffer 2.4). Dafür bilden wir aus der IP-Adresse bzw. der E-Mail-Adresse einen Kurzwert (Hash), aus dem sich die Adresse nicht direkt ablesen lässt. Dieser liegt nur im Arbeitsspeicher des Servers, wird nicht in unserer Datenbank gespeichert, wird spätestens nach einer Stunde nicht mehr verwendet und geht spätestens beim nächsten Neustart des Servers verloren.
 
 Rechtsgrundlage nach DSGVO: berechtigtes Interesse an einem sicheren und stabilen Betrieb (Art. 6 Abs. 1 lit. f DSGVO).
 
 ### 2.2 Kontaktformular und E-Mail
 
-Wenn du uns über das Kontaktformular oder per E-Mail schreibst, bearbeiten wir deine Angaben: Name, E-Mail-Adresse, Art der Anfrage und deine Nachricht, sowie freiwillig Firma, Telefonnummer, Wunschdatum, Anzahl Gäste und Budget. Wir brauchen sie, um deine Anfrage zu beantworten und gegebenenfalls eine Offerte zu erstellen. Die Anfrage wird in unserem Redaktionssystem gespeichert und kann zusätzlich per E-Mail an unser Team weitergeleitet werden.
+Wenn du uns über das Kontaktformular oder per E-Mail schreibst, bearbeiten wir deine Angaben: Name, E-Mail-Adresse, Art der Anfrage und deine Nachricht, sowie freiwillig Firma, Telefonnummer, Wunschdatum, Anzahl Gäste und Budget. Wir brauchen sie, um deine Anfrage zu beantworten und gegebenenfalls eine Offerte zu erstellen. Die Anfrage wird in unserem Redaktionssystem gespeichert und kann zusätzlich per E-Mail an unser Team weitergeleitet werden. Deine IP-Adresse speichern wir mit der Anfrage nicht.
 
-Anfragen, aus denen kein Auftrag entsteht, löschen wir spätestens 24 Monate nach dem letzten Kontakt. Entsteht ein Auftrag, gilt Ziffer 2.7.
+Anfragen, aus denen kein Auftrag entsteht, löschen wir 24 Monate nach dem letzten Kontakt automatisch. Entsteht ein Auftrag, gilt Ziffer 2.7.
 
 Rechtsgrundlage nach DSGVO: Anbahnung oder Erfüllung eines Vertrags (Art. 6 Abs. 1 lit. b DSGVO), sonst berechtigtes Interesse an der Beantwortung deiner Anfrage (lit. f).
 
@@ -30,11 +30,15 @@ Rechtsgrundlage nach DSGVO: Anbahnung oder Erfüllung eines Vertrags (Art. 6 Abs
 
 Für den Newsletter brauchen wir deine E-Mail-Adresse; deinen Vornamen kannst du freiwillig angeben. Wir verschicken damit Informationen zu unseren Events, Line-ups und zum Vorverkauf, auch zu unseren Labels Impact Rave und Mode17. Es gibt einen einzigen Newsletter.
 
-Wir nutzen das Double-Opt-in-Verfahren: Nach der Anmeldung bekommst du ein Mail mit einem Bestätigungslink. Erst wenn du diesen anklickst, bist du angemeldet. Als Nachweis deiner Einwilligung speichern wir den Zeitpunkt der Anmeldung und der Bestätigung, die Stelle auf unserer Website, an der du dich angemeldet hast, und den Wortlaut des Einwilligungstexts. Deine IP-Adresse speichern wir dafür nicht. Bestätigst du die Anmeldung nicht, löschen wir den Eintrag nach spätestens 30 Tagen.
+Wir nutzen das Double-Opt-in-Verfahren: Nach der Anmeldung bekommst du ein Mail mit einem Link zur Bestätigung. Der Link ist 7 Tage gültig. Erst wenn du deine Anmeldung darüber bestätigst, bist du angemeldet und bekommst den Newsletter. Als Nachweis deiner Einwilligung speichern wir den Zeitpunkt deiner (letzten) Anmeldung und der Bestätigung, die Stelle auf unserer Website, an der du dich angemeldet hast, sowie Wortlaut und Version des Einwilligungstexts. Deine IP-Adresse und Angaben zu deinem Browser speichern wir dafür nicht. Bestätigst du die Anmeldung nicht, löschen wir den Eintrag 30 Tage nach der Anmeldung automatisch.
 
-Du kannst dich jederzeit kostenlos abmelden, über den Link in jedem Newsletter oder per E-Mail an uns. Mit der Abmeldung löschen wir deine Daten aus der Newsletter-Liste.
+Damit niemand ein Mail doppelt bekommt, speichern wir pro Newsletter-Ausgabe und Empfängerin oder Empfänger, ob und wann das Mail verschickt wurde und gegebenenfalls die Fehlermeldung des Mailservers (Versandprotokoll).
 
-Für den Versand setzen wir einen E-Mail- oder Newsletter-Dienst als Auftragsbearbeiter ein (siehe Ziffer 5).
+Wir messen nicht, ob du ein Mail öffnest oder welche Links du darin anklickst: Unsere Mails enthalten keine Zählpixel, und ausser dem Abmeldelink sind die Links nicht auf dich persönlich zugeschnitten. Klicks auf Ticket-Buttons im Newsletter laufen wie auf der Website über unseren Klickzähler und werden nur als Gesamtzahl pro Link gezählt (Ziffer 2.4). Links auf unsere Website enthalten UTM-Parameter (z. B. «utm_source=newsletter»), die zeigen, dass der Besuch aus dem Newsletter kam, aber keine Angaben über dich. Lädt dein Mailprogramm die Bilder im Mail, erhält unser Server dabei dieselben technischen Daten wie bei einem Seitenaufruf (Ziffer 2.1).
+
+Du kannst dich jederzeit kostenlos abmelden: über den Link in jedem Newsletter, über die Abmeldefunktion deines Mailprogramms oder per E-Mail an uns. Meldest du dich über den Link oder dein Mailprogramm ab, löschen wir deine Adresse, deinen Vornamen, den Einwilligungsnachweis und das Versandprotokoll sofort. Meldest du dich per E-Mail ab, löschen wir diese Daten von Hand, so rasch wie möglich.
+
+Wir verschicken den Newsletter selbst, über den Mailserver unseres E-Mail-Anbieters ([MAIL-ANBIETER EINTRAGEN]), der als Auftragsbearbeiter für uns tätig ist (siehe Ziffer 5). Ein externes Newsletter-Tool setzen wir nicht ein.
 
 Rechtsgrundlage nach DSGVO: Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).
 
@@ -42,7 +46,7 @@ Rechtsgrundlage nach DSGVO: Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).
 
 Tickets verkaufen in der Regel externe Ticketanbieter (z. B. Eventfrog). Wenn du auf einen Ticket-Button klickst, gelangst du auf deren Website. Für den Ticketkauf ist der jeweilige Anbieter verantwortlich; es gelten dessen Datenschutzbestimmungen. Als Veranstalterin können wir vom Ticketanbieter Angaben erhalten, die wir für Einlass, Abrechnung und Mitteilungen zum gekauften Event brauchen (z. B. Name, E-Mail-Adresse, Ticketkategorie). Für unseren Newsletter verwenden wir diese Angaben nur, wenn du dich selbst dafür angemeldet hast.
 
-Klickst du auf unserer Website auf einen Ticket-Button oder einen unserer Kurzlinks, zählen wir den Klick. In unserer Datenbank speichern wir dabei nur, wie oft ein Link angeklickt wurde, nicht wer ihn angeklickt hat. An den Link zum Ticketanbieter hängen wir sogenannte UTM-Parameter an (z. B. «utm_source=constructs.ch»), damit der Anbieter erkennt, dass der Kauf über unsere Website kam. Hast du der Statistik oder dem Marketing zugestimmt, wird der Klick zusätzlich an die betreffenden Dienste gemeldet (Ziffer 3).
+Klickst du auf unserer Website oder in unserem Newsletter auf einen Ticket-Button oder auf einen unserer Kurzlinks, zählen wir den Klick. In unserer Datenbank speichern wir dabei nur, wie oft ein Link angeklickt wurde, nicht wer ihn angeklickt hat. An den Link zum Ticketanbieter hängen wir sogenannte UTM-Parameter an (z. B. «utm_source=constructs.ch»), damit der Anbieter erkennt, dass der Kauf über unsere Website kam. Hast du auf unserer Website der Statistik oder dem Marketing zugestimmt, wird der Klick zusätzlich an die betreffenden Dienste gemeldet (Ziffer 3).
 
 Am Einlass kontrollieren wir das Alter. Dabei sehen wir deinen Ausweis ein; wir selbst speichern die Ausweisdaten nicht.
 
@@ -68,18 +72,21 @@ Rechtsgrundlage nach DSGVO: Vertrag (Art. 6 Abs. 1 lit. b DSGVO) und gesetzliche
 
 ### 2.8 Redaktionssystem
 
-Für den Zugang zu unserem Redaktionssystem speichern wir von unseren Teammitgliedern Name, E-Mail-Adresse, Rolle und das Passwort, dieses nur als nicht umkehrbaren Hash.
+Für den Zugang zu unserem Redaktionssystem speichern wir von unseren Teammitgliedern Name, E-Mail-Adresse, Rolle und das Passwort, dieses nur als nicht umkehrbaren Hash, sowie die Anzahl fehlgeschlagener Login-Versuche für die Sperre nach Ziffer 8. Profilbilder laden wir nicht von externen Diensten.
 
 ## 3. Cookies, Statistik und Pixel
 
 Notwendige Speicher setzen wir, damit die Website funktioniert und deine Cookie-Auswahl gespeichert bleibt. Statistik- und Marketing-Dienste laden wir erst, wenn du im Cookie-Banner zustimmst, und nur, soweit wir sie aktiviert haben. Du kannst deine Auswahl jederzeit über «Cookie-Einstellungen» im Footer ändern oder widerrufen. Welche Cookies das genau sind und wie lange sie gespeichert bleiben, steht in der [Cookie-Richtlinie](/cookies).
 
-- **Google Analytics 4** (Statistik) und gegebenenfalls **Google Tag Manager**: Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Wir sehen, welche Seiten aufgerufen werden, wie lange und von welchem Gerätetyp, und wie oft Ticket-Buttons geklickt werden. Google erkennt deinen Browser an einer pseudonymen Kennung wieder. Wir erhalten nur zusammengefasste Auswertungen, keine Angaben, die dich direkt identifizieren.
-- **Google Ads** (Marketing): Google Ireland Limited (Adresse oben). Wir messen, ob unsere Anzeigen bei Google zu Ticketklicks führen.
+- **Google Analytics 4** (Statistik): Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Wir sehen, welche Seiten aufgerufen werden, wie lange und von welchem Gerätetyp, wie oft Ticket-Buttons und Kurzlinks geklickt werden und wie oft das Newsletter- oder Kontaktformular abgeschickt wird. Google erkennt deinen Browser an einer pseudonymen Kennung wieder. Wir erhalten nur zusammengefasste Auswertungen, keine Angaben, die dich direkt identifizieren.
+- **Google Tag Manager** (nur falls eingerichtet): Google Ireland Limited (Adresse oben). Ein Werkzeug, mit dem wir die genannten Google-Dienste verwalten. Er lädt erst, wenn du Statistik oder Marketing zustimmst; die darüber eingebundenen Dienste richten sich nach deiner Wahl im Cookie-Banner.
+- **Google Ads** (Marketing): Google Ireland Limited (Adresse oben). Wir messen, ob unsere Anzeigen bei Google zu Ticketklicks führen. Stimmst du nur dem Marketing zu, nicht aber der Statistik, nutzen wir Google Ads ohne Google Analytics.
 - **Meta-Pixel** (Marketing): Meta Platforms Ireland Limited, Merrion Road, Dublin 4, Irland. Wir messen, ob unsere Werbung auf Instagram und Facebook zu Ticketklicks führt, und können Personen, die unsere Website besucht haben, dort Werbung für unsere Events zeigen. Meta kann diese Daten mit deinem Instagram- oder Facebook-Konto verknüpfen und für eigene Zwecke nutzen; dafür ist Meta selbst verantwortlich. Für das Erheben und Übermitteln der Daten auf unserer Website sind wir mit Meta gemeinsam verantwortlich.
 - **TikTok-Pixel** (Marketing): TikTok Technology Limited, 10 Earlsfort Terrace, Dublin 2, Irland. Zweck und Verantwortung wie beim Meta-Pixel, für TikTok.
 
-Diese Anbieter erhalten dabei insbesondere deine IP-Adresse, Angaben zu Browser und Gerät, die besuchten Seiten und die Klicks auf Ticket-Buttons. Die Plattformen können daraus Interessenprofile bilden, um Werbung auszuspielen. Wir selbst treffen keine automatisierten Einzelentscheidungen über dich.
+Diese Anbieter erhalten dabei insbesondere deine IP-Adresse, Angaben zu Browser und Gerät, die besuchten Seiten, die Klicks auf Ticket-Buttons und die Information, dass ein Newsletter- oder Kontaktformular abgeschickt wurde (bei Anfragen nur deren Art). Namen, E-Mail-Adressen und andere Inhalte aus unseren Formularen übermitteln wir nicht. Die Plattformen können aus den Daten Interessenprofile bilden, um Werbung auszuspielen. Wir selbst treffen keine automatisierten Einzelentscheidungen über dich.
+
+Widerrufst du deine Einwilligung, laden wir die betreffenden Dienste nicht mehr und löschen die Cookies, die sie auf unserer Domain gesetzt haben.
 
 Rechtsgrundlage nach DSGVO: Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).
 
@@ -93,7 +100,7 @@ Schriften, Bilder und Skripte unserer Website laden wir von unserem eigenen Serv
 
 Wir verkaufen keine Personendaten. Wir geben sie nur weiter, wenn es für die genannten Zwecke nötig ist, und zwar an:
 
-- unseren Hosting-Anbieter ([HOSTING-ANBIETER EINTRAGEN]) und unseren E-Mail- bzw. Newsletter-Dienst
+- unseren Hosting-Anbieter ([HOSTING-ANBIETER EINTRAGEN]) und unseren E-Mail-Anbieter ([MAIL-ANBIETER EINTRAGEN]), über dessen Mailserver wir Newsletter, Bestätigungsmails und Benachrichtigungen über neue Anfragen verschicken
 - Ticketanbieter, Locations, Security- und Awareness-Partner, soweit es für die Durchführung eines Events nötig ist
 - die Anbieter der Dienste nach Ziffer 3, wenn du eingewilligt hast
 - Behörden, Gerichte und Rechtsberatung, wenn wir gesetzlich dazu verpflichtet sind oder um unsere Rechte durchzusetzen
