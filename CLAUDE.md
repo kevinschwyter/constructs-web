@@ -49,7 +49,8 @@ Seed läuft mit `NODE_ENV=development`, damit Payload das Schema anlegt. **Der B
 - `NEXT_PUBLIC_SERVER_URL` kommt automatisch aus `RENDER_EXTERNAL_URL`
 - **DB und Uploads sind flüchtig**: Jeder Deploy und jeder Schlaf (15 Min. ohne Besucher) setzt auf die Seed-Daten zurück. Inhalte, die Kevin behalten will, deshalb immer in `scripts/seed.ts` übernehmen (z. B. Teamnamen).
 - Ausnahmen vom Passwortschutz in `src/proxy.ts`: `/healthz` und `/api/media/file/` (der Next-Bildoptimierer lädt Bilder intern ohne Passwort). Neue interne Fetches ebenfalls prüfen.
-- Render-MCP lokal mit `/mcp` verbinden, um Deploys und Logs zu prüfen. `*.onrender.com` ist aus Cloud-Sessions nicht erreichbar.
+- Deploys und Logs über den Render-MCP prüfen (in Cloud-Sessions als Connector vorhanden, lokal mit `/mcp` verbinden). Er zeigt nur die Namen der Env-Variablen, nie die Werte: Passwörter liest Kevin selbst im Render-Dashboard unter «Environment» ab. `*.onrender.com` ist aus Cloud-Sessions nicht erreichbar.
+- Logins Testversion: Passwortschutz mit beliebigem Benutzer und `SITE_PASSWORD`; OS unter `/os` mit `info@constructs.ch` und `SEED_ADMIN_PASSWORD`.
 - Commit nur mit Doku-Änderungen: `[skip render]` in die Commit-Nachricht, damit kein Deploy startet.
 
 ## Arbeitsweise
@@ -58,9 +59,20 @@ Seed läuft mit `NODE_ENV=development`, damit Payload das Schema anlegt. **Der B
 3. Nach dem Push den Render-Deploy prüfen (Status live, Logs), erst dann Kevin melden.
 4. Keine Deploys auf andere Hosts, keine Konten, keine kostenpflichtigen Dienste ohne Kevins Okay. Keine Secrets committen.
 
+## Zusammenarbeit (Kevins Vorgabe vom 19.12.2026)
+- **Die Hauptsitzung koordiniert, Unteragenten arbeiten.** Design, Code, Sicherheit und Recht gehen an Unteragenten; die Hauptsitzung plant, verteilt, prüft und meldet. Routine (Suchen, Lesen) an günstigere Modelle geben. Kleinstaufgaben (ein Befehl, eine Zeile Doku) darf die Hauptsitzung direkt erledigen.
+- **Jedes Ergebnis wird ein zweites Mal geprüft**, bevor es an Kevin geht: ein zweiter Unteragent oder ein echter Test (Build, Browser-Screenshot mobil und Desktop, Lighthouse).
+- **Skills von GitHub** nur nach Prüfung einsetzen (Quelle, Inhalt, kein fremder Code ungelesen ausführen) und Kevin sagen, welche genutzt werden.
+- Kevin will wenig Rückfragen: selbständig arbeiten, echte Entscheide gesammelt vorlegen. Ehrlich sagen, was geprüft ist und was nicht.
+
+## Qualitätsziele
+- **UI/UX auf dem Niveau von Apple, YouTube, Gmail:** jede Interaktion flüssig und durchdacht (Overlays, Menüs, Fokus, Tastatur, Touch, Ladezustände, `prefers-reduced-motion`), barrierefrei, mobil zuerst. Keine doppelten Elemente oder Inhalte auf der Seite. Weitere ästhetische Effekte sind erwünscht, solange Lighthouse hält.
+- **Sicherheit:** alle bekannten Schwachstellenklassen systematisch prüfen und schliessen (OWASP Top 10, Abhängigkeiten, Header/CSP, Formulare, Uploads, Auth im OS, Hosting-Konfiguration). «Unhackbar» lässt sich nicht garantieren; Ziel ist Stand der Technik, belegt durch Audit und Strix-Scan, und danach laufende Updates.
+- **Recht:** AGB, Impressum, Datenschutzerklärung und Cookie-Einstellungen mehrfach gegen Schweizer Recht abgleichen (OR, ZGB, DSG/DSV, UWG, FMG, PBV; wo EU-Besucher betroffen sind auch DSGVO), mit Quellenangabe pro Klausel (fedlex.admin.ch). Die Texte bleiben Entwürfe, bis eine Fachperson sie freigegeben hat.
+
 ## Offene Punkte
 - Rechtstexte von Fachperson prüfen lassen; Hosting-Anbieter in der Datenschutzerklärung eintragen (`[HOSTING-ANBIETER EINTRAGEN]`)
-- Hosting-Entscheid für die echte Seite (Vorschlag: Infomaniak Node.js, CH, dauerhafte DB und Uploads), dann Domain, SSL, Backups (`npm run backup`)
+- Hosting-Entscheid für die echte Seite (Vorschlag: Infomaniak Node.js, CH, dauerhafte DB und Uploads), dann Domain, SSL, Backups (`npm run backup`). Kevin klärt mit seinem Vater, ob Hoststar in Frage kommt: Das normale Webhosting dort nennt kein Node.js (unbestätigt, beim Support nachfragen), ein virtueller Server ginge, braucht aber Betreuung. Die Seite braucht einen dauerhaft laufenden Node.js-Prozess und dauerhaften Speicher für `constructs.db` und `media/`.
 - GA4, Meta-/TikTok-Pixel, Google Search Console (Code im OS, Sitemap einreichen), Google Business Profile
 - SMTP-Zugang für Mails
 - Content-Security-Policy ausbauen (Basis-CSP in next.config.ts vorhanden; script-src/img-src fehlen noch)
