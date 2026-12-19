@@ -20,15 +20,16 @@ export default async function EventsPage() {
     <section className="page wrap band">
       <div className="in">
         <h1>Events</h1>
-        <EventList events={up} />
+        <h2 className="sec-t">Demnächst</h2>
+        <EventList events={up} priority />
         {past.length > 0 && (
           <div className="archive">
-            <h2 className="h-l">Archiv</h2>
+            <h2 className="sec-t">Archiv</h2>
             <ul className="arch">
               {past.map((e) => (
                 <li key={e.id}>
                   <Link href={`/events/${e.slug}`}>
-                    <span className="yr">{fmtDate(e.startDate)}</span>
+                    <time dateTime={e.startDate} className="yr">{fmtDate(e.startDate)}</time>
                     <span className="arch-n">{e.title}</span>
                     <span className="muted">{venueLine(e.venue)}</span>
                   </Link>

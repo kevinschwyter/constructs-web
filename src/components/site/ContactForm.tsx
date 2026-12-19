@@ -21,10 +21,11 @@ export function ContactForm() {
     const fd = new FormData(e.currentTarget)
     const body = Object.fromEntries(fd.entries())
     try {
-      const r = await fetch('/forms/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, consent: fd.get('consent') === 'on' }) })
+      const r = await fetch('/forms/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       const j = await r.json()
       if (!r.ok) throw new Error(j.error || 'Fehler')
       setState('ok')
+      window.dispatchEvent(new CustomEvent('cx-track', { detail: { name: 'contact_request', type: String(body.type || '') } }))
       setMsg(j.message)
     } catch (err) {
       setState('err')
@@ -53,12 +54,9 @@ export function ContactForm() {
       </div>
       <label className="cf-msg">Nachricht*<textarea name="message" required rows={6} placeholder="Erzähl uns von deinem Vorhaben: Ort, Idee, Publikum." /></label>
       <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <label className="consent">
-        <input type="checkbox" name="consent" required />{' '}
-        <span>Ich bin einverstanden, dass CONSTRUCTS meine Angaben zur Bearbeitung der Anfrage speichert (<Link href="/datenschutz">Datenschutz</Link>).</span>
-      </label>
       {state === 'err' && <p className="form-err" role="alert">{msg}</p>}
-      <button className="btn btn-ink btn-lg" type="submit" disabled={state === 'busy'}>{state === 'busy' ? 'Sende …' : 'Anfrage senden'}</button>
+      <button className="btn btn-ink btn-lg cf-send" type="submit" disabled={state === 'busy'}>{state === 'busy' ? 'Sende …' : 'Anfrage senden'}</button>
+      <p className="cf-note">Wir verwenden deine Angaben, um deine Anfrage zu beantworten. Mehr dazu in der <Link href="/datenschutz">Datenschutzerklärung</Link>.</p>
     </form>
   )
 }

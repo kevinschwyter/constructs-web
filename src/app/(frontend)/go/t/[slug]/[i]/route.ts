@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { payloadClient } from '../../../../../../lib/payload'
 import { clientIp, keyLimited } from '../../../../../../lib/rate'
 import { withUtm } from '../../../../../../lib/tickets'
+import { findEventSlugByPrefix } from '../../../../../../lib/eventSlug'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,6 +12,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const p = await payloadClient()
   const { docs } = await p.find({ collection: 'events', where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] }, limit: 1, depth: 0 })
   const e = docs[0]
+  if (!e) {
+    // Alte Adresse ohne Datum → Ticket-Link des aktuellen Events mit diesem Slug-Anfang
+    const alt = await findEventSlugByPrefix(slug)
+    if (alt) return NextResponse.redirect(new URL(`/go/t/${encodeURIComponent(alt)}/${encodeURIComponent(i)}`, req.url), 307)
+  }
   const idx = /^\d{1,2}$/.test(i) ? Number(i) : 0
   const t = e?.ticketLinks?.[idx]
   if (!e || !t?.url) return NextResponse.redirect(new URL(e ? `/events/${encodeURIComponent(e.slug || '')}` : '/events', req.url), 302)

@@ -93,7 +93,7 @@ export const Settings: GlobalConfig = {
               name: 'legalReviewed',
               type: 'checkbox',
               label: 'Rechtstexte (Impressum, Datenschutz, AGB, Cookies) wurden von einer Fachperson geprüft',
-              admin: { description: 'Solange nicht angehakt, zeigt das Dashboard eine Warnung. Die Texte sind fundierte Entwürfe, ersetzen aber keine Rechtsberatung.' },
+              admin: { description: 'Solange nicht angehakt, zeigt das Dashboard eine Warnung und die Rechtsseiten oben den Hinweis «Entwurf: Dieser Text wird noch von einer Fachperson geprüft.». Die Texte sind fundierte Entwürfe, ersetzen aber keine Rechtsberatung.' },
             },
           ],
         },

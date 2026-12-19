@@ -1,4 +1,4 @@
-Diese Seite erklärt, welche Cookies und ähnlichen Speicher (Local Storage, Session Storage, Pixel) unsere Website nutzt, wozu und wie lange. Notwendige Speicher setzen wir immer. Statistik- und Marketing-Dienste laden erst, wenn du im Cookie-Banner zustimmst. Deine Wahl kannst du jederzeit über «Cookie-Einstellungen» im Footer ändern oder widerrufen.
+Diese Seite erklärt, welche Cookies und ähnlichen Speicher (Local Storage, Pixel) unsere Website nutzt, wozu und wie lange. Notwendige Speicher setzen wir immer. Statistik- und Marketing-Dienste laden erst, wenn du im Cookie-Banner zustimmst. Deine Wahl kannst du jederzeit über «Cookie-Einstellungen» im Footer ändern oder widerrufen.
 
 Statistik- und Marketing-Dienste setzen wir nur ein, wenn sie in unserem System aktiviert sind. Ist kein solcher Dienst aktiv, erscheint auch kein Cookie-Banner, und es werden nur die notwendigen Speicher genutzt.
 
@@ -6,8 +6,7 @@ Statistik- und Marketing-Dienste setzen wir nur ein, wenn sie in unserem System 
 
 Diese Speicher braucht die Website, um zu funktionieren. Sie erfassen kein Nutzungsverhalten und werden nicht an Dritte weitergegeben.
 
-- **cx_consent** (Cookie und Local Storage, CONSTRUCTS): speichert deine Auswahl im Cookie-Banner (Statistik ja/nein, Marketing ja/nein und Version des Banners; im Local Storage zusätzlich den Zeitpunkt deiner Wahl). Wird erst gesetzt, wenn du im Cookie-Banner oder unter «Cookie-Einstellungen» eine Wahl triffst. Speicherdauer: Cookie 12 Monate; der Eintrag im Local Storage bleibt, bis du eine neue Wahl triffst oder ihn im Browser löschst. Eine Einwilligung gilt höchstens 12 Monate: Danach bleiben Statistik und Marketing aus, bis du erneut zustimmst.
-- **cx_seen** (Session Storage, CONSTRUCTS): sorgt dafür, dass die Startanimation nur einmal pro Besuch läuft. Speicherdauer: bis du den Tab oder Browser schliesst.
+- **cx_consent** (Cookie und Local Storage, CONSTRUCTS): speichert deine Auswahl im Cookie-Banner (Statistik ja/nein, Marketing ja/nein und Version des Banners; im Local Storage zusätzlich den Zeitpunkt deiner Wahl und deren Ablaufdatum). Wird erst gesetzt, wenn du im Cookie-Banner oder unter «Cookie-Einstellungen» eine Wahl triffst. Speicherdauer: Cookie 12 Monate; der Eintrag im Local Storage bleibt, bis du eine neue Wahl triffst oder ihn im Browser löschst. Eine Einwilligung gilt höchstens 12 Monate: Danach bleiben Statistik und Marketing aus, und das Cookie-Banner fragt dich erneut.
 - **payload-token** (Cookie, CONSTRUCTS): Login ins Redaktionssystem unter /os, nur für unser Team. Speicherdauer: 8 Stunden.
 - **\_\_prerender\_bypass** (Cookie, CONSTRUCTS): zeigt unserem Team in der Vorschau aus dem Redaktionssystem noch nicht veröffentlichte Entwürfe. Wird nur nach Login im Redaktionssystem gesetzt. Speicherdauer: bis du den Browser schliesst oder die Vorschau beendest.
 - **payload-theme** (Cookie, CONSTRUCTS): merkt sich die Darstellung (hell oder dunkel) des Redaktionssystems, nur für unser Team und nur, wenn jemand sie umstellt. Speicherdauer: 12 Monate.

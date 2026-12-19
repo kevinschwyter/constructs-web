@@ -1,10 +1,10 @@
+import Link from 'next/link'
 import type { Page } from '../../payload-types'
 import { getUpcomingEvents } from '../../lib/payload'
 import { faqSchema } from '../../lib/schema'
 import { EventList } from './EventList'
 import { Img } from './Img'
 import { JsonLd } from './JsonLd'
-import { NewsletterForm } from './NewsletterForm'
 import { RichText } from './RichText'
 import { SmartLink } from './SmartLink'
 
@@ -48,7 +48,7 @@ export async function Blocks({ blocks }: { blocks?: Block[] | null }) {
             }
             case 'cta':
               return (
-                <section key={i} className="wrap band-s"><div className="in cta-box brackets">
+                <section key={i} className="wrap band-s"><div className="in cta-box">
                   <h2 className="h-l">{b.title}</h2>
                   {b.text && <p className="lead">{b.text}</p>}
                   <SmartLink href={b.buttonHref} className="btn btn-ink btn-lg">{b.buttonLabel}</SmartLink>
@@ -66,7 +66,11 @@ export async function Blocks({ blocks }: { blocks?: Block[] | null }) {
             case 'faq':
               return (
                 <section key={i} className="wrap band-s"><div className="in two">
-                  <h2 className="h-m">{b.heading}</h2>
+                  <div className="faq-side">
+                    <h2 className="h-m">{b.heading}</h2>
+                    <p className="muted">Frage nicht dabei? Schreib uns, wir antworten innert zwei Arbeitstagen.</p>
+                    <p><Link href="/kontakt" className="ulink">Zum Kontakt</Link></p>
+                  </div>
                   <div className="faq">
                     {(b.items || []).map((q, n) => (
                       <details key={n}><summary>{q.question}</summary><p>{q.answer}</p></details>
@@ -77,9 +81,10 @@ export async function Blocks({ blocks }: { blocks?: Block[] | null }) {
               )
             case 'newsletter':
               return (
+                // Das Formular steht genau einmal pro Seite (im Footer); der Baustein verweist darauf.
                 <section key={i} className="wrap band-s"><div className="in two">
                   <div><h2 className="h-m">{b.title}</h2>{b.text && <p className="muted">{b.text}</p>}</div>
-                  <NewsletterForm source="block" />
+                  <p><a href="#news-h" className="btn btn-ink btn-lg">Zum Newsletter</a></p>
                 </div></section>
               )
             default:

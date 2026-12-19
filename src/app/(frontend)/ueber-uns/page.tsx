@@ -29,15 +29,18 @@ export default async function AboutPage() {
             <p>Du arbeitest für eine Brand oder ein Venue? Wir übernehmen die ganze Produktion oder genau die Teile, die du brauchst. <Link href="/kontakt" className="ulink">Projekt anfragen</Link></p>
           </div>
         </div>
-        {home.services && (
-          <div className="rows mt">
-            {home.services.map((x) => <div className="row" key={x.id}><h3>{x.title}</h3><p>{x.text}</p></div>)}
-          </div>
+        {home.services && home.services.length > 0 && (
+          <section className="mt" id="leistungen" aria-labelledby="svc-h">
+            <h2 id="svc-h" className="sec-t">Leistungen</h2>
+            <ul className="svc">
+              {home.services.map((x) => <li key={x.id}><h3>{x.title}</h3><p>{x.text}</p></li>)}
+            </ul>
+          </section>
         )}
       </div></section>
 
       <section className="wrap band pt0" id="team"><div className="in">
-        <h2 className="h-xl">Team</h2>
+        <h2 className="sec-t">Team</h2>
         {group?.photo && <Img media={group.photo} className="grp" sizes="(max-width:1240px) 100vw, 1240px" />}
         <div className="people">
           {people.map((p) => (
@@ -52,7 +55,8 @@ export default async function AboutPage() {
       <JsonLd data={aboutPageSchema(s, team)} />
       <JsonLd data={breadcrumbSchema([{ name: 'Start', path: '/' }, { name: 'Über uns', path: '/ueber-uns' }])} />
       <section className="wrap band pt0" id="partner"><div className="in">
-        <div className="sec-h"><h2 className="h-xl">Partner</h2><p>Venues und Brands, mit denen wir Nächte gebaut haben.</p></div>
+        <h2 className="sec-t">Partner</h2>
+        <p className="muted sec-p">Venues und Brands, mit denen wir Nächte gebaut haben.</p>
         <ul className="wall">
           {partners.map((p) => <li key={p.id}>{p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer">{p.name}</a> : p.name}</li>)}
         </ul>

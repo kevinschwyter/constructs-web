@@ -44,12 +44,12 @@ export default async function ProjectPage({ params }: Props) {
         {p.client && <div><dt>Partner</dt><dd>{p.client}</dd></div>}
         {p.services && p.services.length > 0 && <div><dt>Leistungen</dt><dd>{p.services.map((s) => SVC[s] || s).join(', ')}</dd></div>}
       </dl>
-      {p.cover && <Img media={p.cover} className="grp" priority />}
+      {p.cover && <Img media={p.cover} className="grp" priority sizes="(max-width:1240px) 100vw, 1240px" />}
       <div className="two">
         <p className="lead">{p.summary}</p>
         <RichText data={p.body} />
       </div>
-      {p.gallery && p.gallery.length > 0 && <div className="gal">{p.gallery.map((m, i) => <Img key={i} media={m} sizes="33vw" />)}</div>}
+      {p.gallery && p.gallery.length > 0 && <div className="gal">{p.gallery.map((m, i) => <Img key={i} media={m} sizes="(max-width:700px) 100vw, 33vw" />)}</div>}
       <JsonLd data={breadcrumbSchema([{ name: 'Start', path: '/' }, { name: 'Projekte', path: '/projekte' }, { name: p.title, path: `/projekte/${p.slug}` }])} />
     </div></article>
   )

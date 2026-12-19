@@ -38,6 +38,12 @@ export const Pages: CollectionConfig = {
       label: 'Rechtstext',
       admin: { position: 'sidebar', description: 'Schlichtes Layout mit Stand-Datum.' },
     },
+    {
+      name: 'legalDate',
+      type: 'date',
+      label: 'Stand',
+      admin: { position: 'sidebar', condition: (d) => Boolean(d?.legalNotice), date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' }, description: 'Datum der letzten inhaltlichen Änderung. Bleibt fest (nicht das Speicherdatum), nur bei echten Textänderungen anpassen.' },
+    },
     { name: 'showInFooter', type: 'checkbox', label: 'Im Footer verlinken', admin: { position: 'sidebar' } },
     {
       ...baseSlug,

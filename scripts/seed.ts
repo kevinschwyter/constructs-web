@@ -105,6 +105,15 @@ async function run() {
         { title: 'Brand Experience', text: 'Activations und Events für Brands, die ein Nightlife-Publikum erreichen wollen.' },
         { title: 'Marketing & Design', text: 'Flyer, Kampagnen, Content und Ticketing vom ersten Teaser bis zum Sold-out-Post.' },
       ],
+      extraBlocks: [
+        { blockType: 'faq', heading: 'Häufige Fragen', items: [
+          { question: 'Wo finden die Raves von CONSTRUCTS statt?', answer: 'In Zürcher Clubs wie Dynamo, MÄX und Komplex 457 sowie an Off-Locations wie dem Tram Depot. Die genaue Location steht jeweils auf der Eventseite.' },
+          { question: 'Wo kaufe ich Tickets?', answer: 'Tickets gibt es online über den Ticket-Button auf der Eventseite, meist via Eventfrog.' },
+          { question: 'Ab welchem Alter darf ich rein?', answer: 'Die meisten Events sind ab 18 Jahren. Das Mindestalter steht auf jeder Eventseite. Bring einen gültigen Ausweis mit.' },
+          { question: 'Welche Musik läuft bei Impact Rave und Mode17?', answer: 'Impact Rave steht für Hard Techno, Mode17 für Trance und Bounce.' },
+          { question: 'Kann ich CONSTRUCTS für mein Event oder meine Brand buchen?', answer: 'Ja. Wir übernehmen Konzept, Artist Booking, Bühne, Licht, Bar und Crew oder einzelne Teile davon. Schreib uns über das Kontaktformular oder an info@constructs.ch.' },
+        ] },
+      ],
     },
   })
 
@@ -172,10 +181,10 @@ async function run() {
       collection: 'pages',
       data: { title, slug, _status: 'published', ...(file ? { layout: [{ blockType: 'text', body: rt(md(file)) }] } : {}), ...extra } as never,
     })
-  await page('Impressum', 'impressum', 'impressum.md', { legalNotice: true, showInFooter: true, seo: { description: 'Impressum der CONSTRUCTS GmbH, Eventagentur für Raves und Brand Experiences: Altbadstrasse 3, 8725 Ernetschwil, UID CHE-434.190.171, Kontakt info@constructs.ch.' } })
-  await page('Datenschutz', 'datenschutz', 'datenschutz.md', { legalNotice: true, showInFooter: true, seo: { description: 'Datenschutzerklärung der CONSTRUCTS GmbH: welche Daten wir bei Webseite, Newsletter, Kontaktformular und Ticketkauf bearbeiten und welche Rechte du hast.' } })
-  await page('AGB', 'agb', 'agb.md', { legalNotice: true, showInFooter: true, seo: { description: 'AGB der CONSTRUCTS GmbH: Regeln für den Besuch unserer Events (Tickets, Einlass, Alter, Verhalten) und für Agentur- und Produktionsleistungen.' } })
-  await page('Cookies', 'cookies', 'cookies.md', { legalNotice: true, showInFooter: true, seo: { description: 'Cookie-Richtlinie von constructs.ch: notwendige Cookies, Statistik und Marketing nur mit deiner Zustimmung, jederzeit änderbar.' } })
+  await page('Impressum', 'impressum', 'impressum.md', { legalNotice: true, legalDate: '2026-12-19T12:00:00.000Z', showInFooter: true, seo: { description: 'Impressum der CONSTRUCTS GmbH, Eventagentur für Raves und Brand Experiences: Altbadstrasse 3, 8725 Ernetschwil, UID CHE-434.190.171, Kontakt info@constructs.ch.' } })
+  await page('Datenschutz', 'datenschutz', 'datenschutz.md', { legalNotice: true, legalDate: '2026-12-19T12:00:00.000Z', showInFooter: true, seo: { description: 'Datenschutzerklärung der CONSTRUCTS GmbH: welche Daten wir bei Webseite, Newsletter, Kontaktformular und Ticketkauf bearbeiten und welche Rechte du hast.' } })
+  await page('AGB', 'agb', 'agb.md', { legalNotice: true, legalDate: '2026-12-19T12:00:00.000Z', showInFooter: true, seo: { description: 'AGB der CONSTRUCTS GmbH: Regeln für den Besuch unserer Events (Tickets, Einlass, Alter, Verhalten) und für Agentur- und Produktionsleistungen.' } })
+  await page('Cookies', 'cookies', 'cookies.md', { legalNotice: true, legalDate: '2026-12-19T12:00:00.000Z', showInFooter: true, seo: { description: 'Cookie-Richtlinie von constructs.ch: notwendige Cookies, Statistik und Marketing nur mit deiner Zustimmung, jederzeit änderbar.' } })
   await page('Awareness', 'awareness', null, {
     showInFooter: true,
     intro: 'Alle auf unseren Floors sollen sicher loslassen können.',

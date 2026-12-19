@@ -6,7 +6,7 @@ export function ShareButton({ title, url }: { title: string; url: string }) {
   return (
     <button
       type="button"
-      className="btn"
+      className="tool"
       onClick={async () => {
         try {
           if (navigator.share) await navigator.share({ title, url })

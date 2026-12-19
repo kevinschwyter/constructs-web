@@ -74,7 +74,8 @@ a.cx-card:focus-visible { outline: 2px solid var(--theme-success-500); outline-o
   .live-preview-window { display: none !important; }
   .collection-edit__main--is-live-previewing, .global-edit__main--is-live-previewing { width: 100% !important; }
   /* Aktionsleiste (Speichern/Veröffentlichen) umbrechen statt abschneiden */
-  .doc-controls__wrapper { flex-wrap: wrap; row-gap: 8px; }
+  /* feste Höhe von Payload aufheben, sonst überlappt der umgebrochene Knopf die Reiter darunter */
+  .doc-controls__wrapper { flex-wrap: wrap; row-gap: 8px; height: auto; min-height: var(--doc-controls-height); padding-bottom: 12px; }
   .doc-controls__controls { flex-wrap: wrap; }
   .cx-dash__head h2 { font-size: 24px; }
   .cx-dash__grid { grid-template-columns: 1fr; }

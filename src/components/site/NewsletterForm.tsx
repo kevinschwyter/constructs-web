@@ -41,7 +41,7 @@ export function NewsletterForm({ source }: { source: string }) {
       setMsg(j.message)
       setState('ok')
       // Für Analytics (nur nach Cookie-Zustimmung, siehe Tracking.tsx); keine Personendaten
-      window.dispatchEvent(new CustomEvent('cx-track', { detail: { event: 'newsletter_signup', source } }))
+      window.dispatchEvent(new CustomEvent('cx-track', { detail: { name: 'newsletter_signup', source } }))
       requestAnimationFrame(() => okRef.current?.focus())
     } catch (err) {
       const m = (err as Error).message

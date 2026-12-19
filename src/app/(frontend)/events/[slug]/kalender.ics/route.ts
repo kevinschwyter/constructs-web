@@ -1,13 +1,17 @@
 import { abs, isVenue } from '../../../../../lib/format'
 import { getEvent } from '../../../../../lib/payload'
+import { findEventSlugByPrefix } from '../../../../../lib/eventSlug'
 
 const d = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/[,;]/g, (m) => `\\${m}`).replace(/\r?\n|\r/g, '\\n')
 
-export async function GET(_: Request, { params }: { params: Promise<{ slug: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const e = await getEvent(slug)
-  if (!e) return new Response('Not found', { status: 404 })
+  if (!e) {
+    const alt = await findEventSlugByPrefix(slug)
+    return alt ? Response.redirect(new URL(`/events/${alt}/kalender.ics`, req.url), 307) : new Response('Not found', { status: 404 })
+  }
   const v = isVenue(e.venue) ? e.venue : null
   const end = e.endDate || new Date(new Date(e.startDate).getTime() + 6 * 3600e3).toISOString()
   const ics = [

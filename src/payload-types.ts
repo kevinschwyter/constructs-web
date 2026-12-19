@@ -206,6 +206,9 @@ export interface Event {
    */
   flyer?: (number | null) | Media;
   label?: (number | null) | Label;
+  /**
+   * Steht auf der Startseite zuoberst bei «Nächste Events» (mit Marke «Highlight»). Der Tickets-Knopf oben führt zuerst zu diesem Event, solange der Vorverkauf läuft.
+   */
   featured?: boolean | null;
   /**
    * Wird beim ersten Speichern automatisch erzeugt. Nach dem Veröffentlichen nicht mehr ändern, sonst funktionieren alte Links und QR-Codes nicht mehr.
@@ -484,6 +487,10 @@ export interface Page {
    * Schlichtes Layout mit Stand-Datum.
    */
   legalNotice?: boolean | null;
+  /**
+   * Datum der letzten inhaltlichen Änderung. Bleibt fest (nicht das Speicherdatum), nur bei echten Textänderungen anpassen.
+   */
+  legalDate?: string | null;
   showInFooter?: boolean | null;
   /**
    * Wird beim ersten Speichern automatisch erzeugt. Bei Rechtstexten und Newsletter-Seiten fest.
@@ -1131,6 +1138,7 @@ export interface PagesSelect<T extends boolean = true> {
             };
       };
   legalNotice?: T;
+  legalDate?: T;
   showInFooter?: T;
   slug?: T;
   seo?:
@@ -1630,7 +1638,7 @@ export interface Setting {
   googlePlaceId?: string | null;
   ogImage?: (number | null) | Media;
   /**
-   * Solange nicht angehakt, zeigt das Dashboard eine Warnung. Die Texte sind fundierte Entwürfe, ersetzen aber keine Rechtsberatung.
+   * Solange nicht angehakt, zeigt das Dashboard eine Warnung und die Rechtsseiten oben den Hinweis «Entwurf: Dieser Text wird noch von einer Fachperson geprüft.». Die Texte sind fundierte Entwürfe, ersetzen aber keine Rechtsberatung.
    */
   legalReviewed?: boolean | null;
   /**

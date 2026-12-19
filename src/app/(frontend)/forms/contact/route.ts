@@ -15,7 +15,6 @@ export async function POST(req: Request) {
   if (b.website) return Response.json({ message: 'Danke!' })
   const name = clean(b.name, 120), email = clean(b.email, 200), message = clean(b.message, 5000)
   if (!name || !isEmail(email) || message.length < 10) return Response.json({ error: 'Bitte Name, gültige E-Mail und eine Nachricht (mind. 10 Zeichen) angeben.' }, { status: 400 })
-  if (b.consent !== true) return Response.json({ error: 'Bitte bestätige die Einwilligung.' }, { status: 400 })
   const type = (TYPES as readonly string[]).includes(b.type) ? (b.type as (typeof TYPES)[number]) : 'other'
   const data = { name, email, message, type, company: clean(b.company, 120), phone: clean(b.phone, 40), eventDate: clean(b.eventDate, 60), guests: clean(b.guests, 30), budget: clean(b.budget, 60), status: 'new' as const, source: 'kontakt' }
   const p = await payloadClient()

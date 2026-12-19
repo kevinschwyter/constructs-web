@@ -182,7 +182,7 @@ export const Events: CollectionConfig = {
     },
     { name: 'flyer', type: 'upload', relationTo: 'media', label: 'Flyer / Keyvisual', admin: { position: 'sidebar', description: 'Hochformat (4:5) ideal.' } },
     { name: 'label', type: 'relationship', relationTo: 'labels', label: 'Label', admin: { position: 'sidebar' } },
-    { name: 'featured', type: 'checkbox', label: 'Oben im Laufband hervorheben', admin: { position: 'sidebar' } },
+    { name: 'featured', type: 'checkbox', label: 'Hervorheben', admin: { position: 'sidebar', description: 'Steht auf der Startseite zuoberst bei «Nächste Events» (mit Marke «Highlight»). Der Tickets-Knopf oben führt zuerst zu diesem Event, solange der Vorverkauf läuft.' } },
     slugField('title', { withDate: 'startDate' }),
   ],
 }

@@ -21,12 +21,12 @@ export default async function ProjectsPage() {
       <div className="rows">
         {projects.map((p) => (
           <Link className="row prow" key={p.id} href={`/projekte/${p.slug}`}>
-            <h3><span className="yr">{p.dateLabel || (p.date ? fmtDate(p.date) : '')}</span></h3>
+            <span className="yr">{p.dateLabel || (p.date ? fmtDate(p.date) : '')}</span>
             <div>
-              <h3>{p.title}</h3>
+              <h2>{p.title}</h2>
               <p>{[p.location, p.summary].filter(Boolean).join('. ')}</p>
             </div>
-            {p.cover && <Img media={p.cover} className="prow-img" sizes="240px" />}
+            {p.cover && <Img media={p.cover} className="prow-img" sizes="(max-width:700px) 100vw, 240px" />}
           </Link>
         ))}
       </div>

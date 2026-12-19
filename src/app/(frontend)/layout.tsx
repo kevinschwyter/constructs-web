@@ -5,7 +5,6 @@ import { Effects } from '../../components/site/Effects'
 import { Footer } from '../../components/site/Footer'
 import { Header } from '../../components/site/Header'
 import { JsonLd } from '../../components/site/JsonLd'
-import { Preloader } from '../../components/site/Preloader'
 import { Tracking } from '../../components/site/Tracking'
 import { SITE_URL } from '../../lib/format'
 import { getHome, getLabels, getSettings } from '../../lib/payload'
@@ -55,14 +54,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="de-CH" className={kanit.variable} suppressHydrationWarning>
       <head>
-        {/* Preloader nur beim ersten Seitenaufruf pro Sitzung */}
-        <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('cx_seen'))document.documentElement.classList.add('seen')}catch(e){}" }} />
         <JsonLd data={organizationSchema(s, { labels, home })} />
         <JsonLd data={websiteSchema(s)} />
       </head>
       <body>
         <a className="skip" href="#main">Zum Inhalt springen</a>
-        <Preloader />
         <Header />
         <main id="main">{children}</main>
         <Footer />
@@ -71,6 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           text={s.consentText || ''}
           hasStats={Boolean(s.ga4Id || s.gtmId)}
           hasMarketing={Boolean(s.metaPixelId || s.tiktokPixelId || s.googleAdsId)}
+          marketingTools={[s.metaPixelId && 'Meta-Pixel', s.tiktokPixelId && 'TikTok-Pixel', s.googleAdsId && 'Google Ads'].filter(Boolean) as string[]}
         />
         <Tracking version={s.consentVersion || 1} ga4Id={s.ga4Id} gtmId={s.gtmId} metaPixelId={s.metaPixelId} tiktokPixelId={s.tiktokPixelId} googleAdsId={s.googleAdsId} />
         <Effects />

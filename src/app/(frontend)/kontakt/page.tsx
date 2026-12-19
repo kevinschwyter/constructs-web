@@ -21,8 +21,8 @@ export default async function ContactPage() {
         <div>
           <p className="lead">Bookings, Brand-Kollaborationen, Venues, Presse: ein Postfach, Antwort innert zwei Arbeitstagen.</p>
           {c.email && <p className="mail-big"><a href={`mailto:${c.email}`}>{c.email}</a></p>}
-          <address className="prose">{c.legalName}<br />{c.street}<br />{c.zip} {c.city}<br />Schweiz</address>
-          <p className="muted">Artist- und Agenturanfragen: bitte Datum, Venue und Gagenrahmen angeben.</p>
+          <address className="addr">{c.legalName}<br />{c.street}<br />{c.zip} {c.city}<br />Schweiz</address>
+          <p className="muted">Wir arbeiten in Zürich und der ganzen Deutschschweiz. Artist- und Agenturanfragen: bitte Datum, Venue und Gagenrahmen angeben.</p>
           {s.googleBusinessUrl && <p><a className="ulink" href={s.googleBusinessUrl} target="_blank" rel="noopener noreferrer">Auf Google Maps ansehen</a>{s.googleReviewUrl && <> · <a className="ulink" href={s.googleReviewUrl} target="_blank" rel="noopener noreferrer">Bewertung abgeben</a></>}</p>}
         </div>
         <ContactForm />
