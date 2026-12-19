@@ -19,13 +19,20 @@ export function proxy(req: NextRequest) {
   // (der Next-Bildoptimierer lädt /api/media/file/... intern ohne Passwort)
   if (path === '/healthz' || path.startsWith('/api/media/file/')) return next()
 
+  // Zu grosse Anfragen früh abweisen (Next puffert Bodies sonst bis 60 MB, siehe next.config.ts).
+  // 60 MB nur für Uploads im OS; Formulare brauchen wenige KB.
+  const len = Number(req.headers.get('content-length') || 0)
+  if (len > bodyLimit(path)) {
+    return NextResponse.json({ errors: [{ message: 'Anfrage zu gross.' }] }, { status: 413, headers: { 'Cache-Control': 'no-store' } })
+  }
+
   // www.constructs.ch und constructs.ch: alles auf die Adresse aus NEXT_PUBLIC_SERVER_URL bündeln
   // (sonst doppelte Inhalte bei Google und gesperrte Speichern-Klicks im OS wegen CSRF-Schutz)
   const canonical = canonicalRedirect(req)
   if (canonical) return canonical
 
   const password = process.env.SITE_PASSWORD
-  if (password && !basicAuthOk(req.headers.get('authorization'), password)) {
+  if (password && !mailPublic(req, path) && !basicAuthOk(req.headers.get('authorization'), password)) {
     return new NextResponse('Private Testversion – Passwort erforderlich.', {
       status: 401,
       headers: {
@@ -47,6 +54,26 @@ export function proxy(req: NextRequest) {
     }
   }
   return next()
+}
+
+const MB = 1024 * 1024
+function bodyLimit(path: string) {
+  if (path === '/api/media' || path.startsWith('/api/media/')) return 60 * MB
+  if (path.startsWith('/forms/')) return 64 * 1024
+  return 10 * MB
+}
+
+/**
+ * Auch mit SITE_PASSWORD (Testversion) offen, weil Mailprogramme kein Passwort mitsenden:
+ * Bilder in Newsletter-Mails (Flyer, Ersatzplakat, Logo; dieselben Bilder sind über /api/media/file ohnehin offen)
+ * und die Ein-Klick-Abmeldung per POST (RFC 8058; braucht das geheime Token, verrät nichts).
+ * Bestätigungs- und Abmeldeseiten bleiben hinter dem Passwort.
+ */
+function mailPublic(req: NextRequest, path: string) {
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    return /^\/forms\/newsletter\/(bild|plakat)\/\d{1,10}$/.test(path) || path === '/logo-512.png'
+  }
+  return req.method === 'POST' && path === '/forms/newsletter/abmelden'
 }
 
 let canonicalUrl: URL | null | undefined

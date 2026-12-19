@@ -1,7 +1,7 @@
 import { payloadClient } from '../../../../lib/payload'
 import { smtpReady } from '../../../../lib/newsletter/config'
 import { purgePending, subscribe } from '../../../../lib/newsletter/subscribe'
-import { clean, isEmail, keyLimited, rateLimited, readJson } from '../../../../lib/rate'
+import { clean, isEmail, keyLimited, rateLimited, readJson, readText } from '../../../../lib/rate'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,9 +35,8 @@ async function readBody(req: Request): Promise<Parsed> {
   if (type.startsWith('application/json')) return { data: await readJson(req, 5_000), html: false }
   if (type.startsWith('application/x-www-form-urlencoded')) {
     if (!sameOrigin(req)) return { data: null, html: true, bad: 403 }
-    const len = Number(req.headers.get('content-length') || 0)
-    if (len > 5_000) return { data: null, html: true }
-    const text = (await req.text().catch(() => '')).slice(0, 5_000)
+    const text = await readText(req, 5_000)
+    if (text === null) return { data: null, html: true }
     const data: Record<string, unknown> = Object.fromEntries(new URLSearchParams(text))
     data.consent = data.consent === 'on'
     return { data, html: true }
@@ -70,7 +69,9 @@ export async function POST(req: Request) {
   try {
     await subscribe(p, {
       email,
-      firstName: clean(b.firstName, 60).replace(/[<>"\r\n]/g, ''),
+      // Nur Buchstaben, Leerzeichen, Bindestrich, Apostroph: Wer fremde Adressen einträgt, kann so keine Links
+      // oder Werbetexte in die Bestätigungsmail schmuggeln (sie geht von unserer Domain raus)
+      firstName: clean(b.firstName, 60).replace(/[^\p{L}\p{M} '’-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40),
       source: clean(b.source, 60).replace(/[^a-z0-9/_-]/gi, ''),
     })
   } catch (err) {

@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { loggedIn } from '../access'
+import { isAdmin } from '../access'
 
 /**
  * Versandprotokoll: eine Zeile pro Ausgabe und Empfänger.
@@ -10,7 +10,7 @@ export const NewsletterDeliveries: CollectionConfig = {
   slug: 'newsletter-deliveries',
   labels: { singular: 'Zustellung', plural: 'Zustellungen' },
   admin: { hidden: true, useAsTitle: 'email', group: 'Newsletter' },
-  access: { read: loggedIn, create: () => false, update: () => false, delete: () => false },
+  access: { read: isAdmin, create: () => false, update: () => false, delete: () => false },
   indexes: [{ fields: ['newsletterId', 'subscriberId'], unique: true }],
   fields: [
     { name: 'newsletterId', type: 'number', required: true, index: true },

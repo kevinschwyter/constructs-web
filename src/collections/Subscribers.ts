@@ -1,9 +1,11 @@
 import type { CollectionConfig, FieldAccess } from 'payload'
 import { APIError } from 'payload'
-import { loggedIn } from '../access'
+import { isAdmin } from '../access'
 
 const nobody: FieldAccess = () => false
 const internal = (ctx: Record<string, unknown> | undefined) => Boolean(ctx?.newsletterInternal)
+/** Einwilligungsnachweis: nur das System schreibt (Local API mit overrideAccess), nie OS oder REST-API. */
+const proof = { create: nobody, update: nobody }
 
 /**
  * Newsletter-Abonnenten. Es gibt genau einen Newsletter.
@@ -22,9 +24,11 @@ export const Subscribers: CollectionConfig = {
       'Wer sich auf der Webseite anmeldet und den Link in der Bestätigungsmail klickt, ist «Aktiv» und bekommt den Newsletter. Neue Adressen kommen nur über das Anmeldeformular dazu (Einwilligungsnachweis). Wer sich abmeldet, wird sofort gelöscht. Export der aktiven Adressen (Excel/CSV) für Admins auf der OS-Startseite.',
     pagination: { defaultLimit: 50 },
     hideAPIURL: true,
+    // Personendaten: nur Admins (wie der Export). Redaktion sieht die Liste nicht.
+    hidden: ({ user }) => user?.role !== 'admin',
   },
   defaultSort: '-createdAt',
-  access: { read: loggedIn, create: () => false, update: loggedIn, delete: loggedIn },
+  access: { read: isAdmin, create: () => false, update: isAdmin, delete: isAdmin },
   hooks: {
     beforeChange: [
       ({ data, originalDoc, operation, context }) => {
@@ -73,18 +77,18 @@ export const Subscribers: CollectionConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'requestedAt', type: 'date', label: 'Anmeldung am', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd.MM.yyyy HH:mm' } } },
-            { name: 'confirmedAt', type: 'date', label: 'Bestätigt am', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd.MM.yyyy HH:mm' } } },
+            { name: 'requestedAt', access: proof, type: 'date', label: 'Anmeldung am', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd.MM.yyyy HH:mm' } } },
+            { name: 'confirmedAt', access: proof, type: 'date', label: 'Bestätigt am', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd.MM.yyyy HH:mm' } } },
           ],
         },
         {
           type: 'row',
           fields: [
-            { name: 'source', type: 'text', label: 'Quelle', admin: { readOnly: true, description: 'Wo die Anmeldung stattfand, z. B. footer = Fusszeile.' } },
-            { name: 'consentVersion', type: 'text', label: 'Version Einwilligungstext', admin: { readOnly: true } },
+            { name: 'source', access: proof, type: 'text', label: 'Quelle', admin: { readOnly: true, description: 'Wo die Anmeldung stattfand, z. B. footer = Fusszeile.' } },
+            { name: 'consentVersion', access: proof, type: 'text', label: 'Version Einwilligungstext', admin: { readOnly: true } },
           ],
         },
-        { name: 'consentText', type: 'textarea', label: 'Einwilligungstext (wörtlich)', admin: { readOnly: true } },
+        { name: 'consentText', access: proof, type: 'textarea', label: 'Einwilligungstext (wörtlich)', admin: { readOnly: true } },
       ],
     },
     // Technisch, im OS unsichtbar und über die API nicht lesbar

@@ -1,5 +1,6 @@
 import sharp, { type OverlayOptions } from 'sharp'
 import { payloadClient } from '../../../../../../lib/payload'
+import { scopeLimited } from '../../../../../../lib/rate'
 import { POSTER_H, POSTER_W, posterData } from '../../../../../../lib/newsletter/content'
 
 export const dynamic = 'force-dynamic'
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic'
  * /forms/newsletter/plakat/<event-id>?v=<stand>
  */
 const cache = new Map<string, Buffer>()
+const NO_STORE = { 'Cache-Control': 'no-store' }
 const MAX = 40
 const W = POSTER_W * 2
 const H = POSTER_H * 2
@@ -54,19 +56,20 @@ async function render(d: { title: string; date: string; meta: string; label?: st
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  if (!/^\d{1,10}$/.test(id)) return new Response('Nicht gefunden', { status: 404 })
-  const v = (new URL(req.url).searchParams.get('v') || '').slice(0, 20)
-  const key = `${id}:${v}`
+  if (!/^\d{1,10}$/.test(id)) return new Response('Nicht gefunden', { status: 404, headers: NO_STORE })
+  // Cache-Schlüssel aus dem echten Stand des Events (nicht aus ?v=), siehe bild/[id]
+  const p = await payloadClient()
+  const e = await p.findByID({ collection: 'events', id: Number(id), depth: 1, disableErrors: true })
+  if (!e || e._status !== 'published') return new Response('Nicht gefunden', { status: 404, headers: NO_STORE })
+  const key = `${id}:${e.updatedAt}`
   let buf = cache.get(key)
   if (!buf) {
-    const p = await payloadClient()
-    const e = await p.findByID({ collection: 'events', id: Number(id), depth: 1, disableErrors: true })
-    if (!e || e._status !== 'published') return new Response('Nicht gefunden', { status: 404 })
+    if (scopeLimited('nl-bild', req, 60, 10 * 60_000, 600)) return new Response('Zu viele Anfragen', { status: 429, headers: { ...NO_STORE, 'Retry-After': '600' } })
     try {
       buf = await render(posterData(e))
     } catch (err) {
       p.logger.error({ err }, 'Newsletter: Ersatz-Plakat konnte nicht erzeugt werden')
-      return new Response('Fehler', { status: 500 })
+      return new Response('Fehler', { status: 500, headers: NO_STORE })
     }
     cache.set(key, buf)
     if (cache.size > MAX) cache.delete(cache.keys().next().value!)

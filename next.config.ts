@@ -114,7 +114,11 @@ const nextConfig: NextConfig = {
       { source: '/os/:path*', headers: [{ key: 'Content-Security-Policy', value: adminCsp }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       // API-Antworten (auch eingeloggte, mit Personendaten) nie zwischenspeichern; Mediendateien unten ausgenommen
       { source: '/api/:path*', headers: [{ key: 'Content-Security-Policy', value: apiCsp }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'private, no-store' }] },
-      { source: '/forms/:path*', headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      // Formulare nie cachen; ausgenommen die Mail-Bilder (setzen ihren Cache-Header selbst: lange cachebar, Fehler no-store)
+      { source: '/forms/:path((?!newsletter/(?:bild|plakat)/).*)', headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      // Bilder in Newsletter-Mails: Webmail-Programme laden sie von fremden Domains (CORP sonst «same-site» = blockiert)
+      { source: '/forms/newsletter/:kind(bild|plakat)/:id', headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/logo-512.png', headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }] },
       {
         source: '/api/media/file/:path*',
         headers: [

@@ -1,7 +1,7 @@
 import { payloadClient } from '../../../../../lib/payload'
 import { isToken } from '../../../../../lib/newsletter/config'
 import { confirm } from '../../../../../lib/newsletter/subscribe'
-import { rateLimited } from '../../../../../lib/rate'
+import { rateLimited, readText } from '../../../../../lib/rate'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +16,7 @@ export async function GET(req: Request) {
 /** Button «Anmeldung bestätigen» auf /newsletter/bestaetigen (Double-Opt-in). */
 export async function POST(req: Request) {
   if (rateLimited(req, 20)) return go(req, '/newsletter/fehler?grund=limit')
-  const t = new URLSearchParams((await req.text().catch(() => '')).slice(0, 2_000)).get('t') || ''
+  const t = new URLSearchParams((await readText(req, 2_000)) ?? '').get('t') || ''
   if (!isToken(t)) return go(req, '/newsletter/abgelaufen')
   const r = await confirm(await payloadClient(), t)
   return go(req, r === 'ok' ? '/newsletter/bestaetigt' : '/newsletter/abgelaufen')

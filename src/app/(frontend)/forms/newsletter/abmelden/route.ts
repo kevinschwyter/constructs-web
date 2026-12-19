@@ -1,6 +1,6 @@
 import { payloadClient } from '../../../../../lib/payload'
 import { unsubscribe } from '../../../../../lib/newsletter/subscribe'
-import { rateLimited } from '../../../../../lib/rate'
+import { rateLimited, readText } from '../../../../../lib/rate'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   if (rateLimited(req, 30)) return new Response('Zu viele Anfragen.', { status: 429 })
   let fromPage: string | null = null
   if ((req.headers.get('content-type') || '').includes('application/x-www-form-urlencoded')) {
-    const body = new URLSearchParams((await req.text().catch(() => '')).slice(0, 2_000))
+    const body = new URLSearchParams((await readText(req, 2_000)) ?? '')
     fromPage = body.get('t')
   }
   const t = fromPage ?? new URL(req.url).searchParams.get('t')

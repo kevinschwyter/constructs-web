@@ -61,10 +61,18 @@ export async function Dashboard({ payload, user }: Props) {
           <span className="cx-num">{newInq.totalDocs}</span>
           <span>{newInq.totalDocs === 1 ? 'neue Anfrage' : 'neue Anfragen'}</span>
         </a>
-        <a href="/os/collections/subscribers?where[status][equals]=active" className="cx-card">
-          <span className="cx-num">{subs.totalDocs}</span>
-          <span>Newsletter-Abonnenten (aktiv)</span>
-        </a>
+        {/* Abonnentenliste nur für Admins (Personendaten); Redaktion sieht nur die Zahl */}
+        {isAdminUser ? (
+          <a href="/os/collections/subscribers?where[status][equals]=active" className="cx-card">
+            <span className="cx-num">{subs.totalDocs}</span>
+            <span>Newsletter-Abonnenten (aktiv)</span>
+          </a>
+        ) : (
+          <div className="cx-card">
+            <span className="cx-num">{subs.totalDocs}</span>
+            <span>Newsletter-Abonnenten (aktiv)</span>
+          </div>
+        )}
         <a href="/os/collections/newsletters/create" className="cx-card">
           <strong>+ Newsletter schreiben</strong>
           <span>Events wählen, Testmail, senden</span>

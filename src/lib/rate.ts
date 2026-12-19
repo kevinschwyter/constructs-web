@@ -58,12 +58,39 @@ export function scopeLimited(scope: string, req: { headers: Headers }, max: numb
   return perIp || global
 }
 
-/** Formular-Body lesen, aber höchstens `maxBytes` (Schutz vor Riesen-Anfragen). */
-export async function readJson(req: Request, maxBytes = 20_000): Promise<Record<string, unknown> | null> {
+/**
+ * Body als Text lesen, aber höchstens `maxBytes`. Liest den Stream stückweise und bricht ab,
+ * sobald die Grenze überschritten ist (auch ohne Content-Length, z. B. bei chunked Uploads).
+ * Gibt null zurück, wenn der Body zu gross ist.
+ */
+export async function readText(req: Request, maxBytes: number): Promise<string | null> {
   const len = Number(req.headers.get('content-length') || 0)
   if (len > maxBytes) return null
-  const text = await req.text().catch(() => '')
-  if (text.length > maxBytes) return null
+  if (!req.body) return ''
+  const reader = req.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > maxBytes) {
+        await reader.cancel().catch(() => {})
+        return null
+      }
+      chunks.push(value)
+    }
+  } catch {
+    return ''
+  }
+  return Buffer.concat(chunks).toString('utf8')
+}
+
+/** Formular-Body lesen, aber höchstens `maxBytes` (Schutz vor Riesen-Anfragen). */
+export async function readJson(req: Request, maxBytes = 20_000): Promise<Record<string, unknown> | null> {
+  const text = await readText(req, maxBytes)
+  if (text === null) return null
   try {
     const v = JSON.parse(text)
     return v && typeof v === 'object' && !Array.isArray(v) ? v : {}
