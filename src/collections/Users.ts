@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminField, loggedIn } from '../access'
+import { enforcePasswordPolicy } from '../hooks/password'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -11,6 +12,8 @@ export const Users: CollectionConfig = {
     lockTime: 15 * 60 * 1000,
     cookies: { sameSite: 'Lax', secure: process.env.NODE_ENV === 'production' },
   },
+  // Passwort: mind. 12 Zeichen, nicht trivial (gilt im OS und über die API)
+  hooks: { beforeOperation: [enforcePasswordPolicy] },
   access: {
     read: loggedIn,
     create: isAdmin,

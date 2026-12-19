@@ -4,6 +4,11 @@ import { clean, escHtml, isEmail, rateLimited, readJson } from '../../../../lib/
 const TYPES = ['production', 'brand', 'booking', 'venue', 'press', 'jobs', 'other'] as const
 
 export async function POST(req: Request) {
+  // Nur JSON (wie das Formular sendet): Fremde Seiten können so kein verstecktes Formular abschicken,
+  // weil der Browser für JSON von fremden Domains vorher nachfragt (CORS) und wir das nicht erlauben.
+  if (!(req.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) {
+    return Response.json({ error: 'Ungültige Anfrage.' }, { status: 415 })
+  }
   if (rateLimited(req, 4)) return Response.json({ error: 'Zu viele Anfragen. Bitte später nochmals oder per E-Mail.' }, { status: 429 })
   const b = (await readJson(req)) as Record<string, any> | null
   if (!b) return Response.json({ error: 'Anfrage zu gross.' }, { status: 413 })

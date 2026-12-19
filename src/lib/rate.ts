@@ -1,17 +1,38 @@
 import crypto from 'crypto'
 
 const hits = new Map<string, number[]>()
+let lastSweep = 0
+const MAX_WINDOW = 60 * 60 * 1000 // längstes verwendetes Zeitfenster
 
 function bump(key: string, max: number, windowMs: number): boolean {
   const now = Date.now()
   const arr = (hits.get(key) || []).filter((t) => now - t < windowMs)
   arr.push(now)
+  if (arr.length > max + 1) arr.splice(0, arr.length - (max + 1)) // Speicher pro Schlüssel begrenzen
   hits.set(key, arr)
-  if (hits.size > 5000) for (const [k, v] of hits) if (now - v[v.length - 1] > windowMs) hits.delete(k)
+  // Aufräumen höchstens alle 30 s (nicht bei jeder Anfrage über alle Einträge laufen)
+  if (hits.size > 5000 && now - lastSweep > 30_000) {
+    lastSweep = now
+    for (const [k, v] of hits) if (now - v[v.length - 1] > MAX_WINDOW) hits.delete(k)
+    if (hits.size > 100_000) hits.clear() // Notbremse gegen Speicherüberlauf durch gefälschte IPs
+  }
   return arr.length > max
 }
 
 const hash = (s: string) => crypto.createHash('sha256').update(s + (process.env.RATE_SALT || process.env.PAYLOAD_SECRET || '')).digest('hex').slice(0, 24)
+
+/**
+ * Client-IP für Rate-Limits. Standard: erster Eintrag in X-Forwarded-For (kann ein Angreifer
+ * selbst setzen, deshalb gibt es zusätzlich globale Obergrenzen). Beim echten Hoster
+ * TRUSTED_PROXY_HOPS auf die Anzahl eigener Proxys setzen (meist 1): Dann zählt der Eintrag,
+ * den der eigene Proxy angehängt hat, und der ist nicht fälschbar.
+ */
+export function clientIp(req: { headers: Headers }): string {
+  const xff = (req.headers.get('x-forwarded-for') || '').split(',').map((s) => s.trim()).filter(Boolean)
+  const hops = Math.floor(Number(process.env.TRUSTED_PROXY_HOPS) || 0)
+  if (hops > 0 && xff.length) return xff[Math.max(0, xff.length - hops)]
+  return xff[0] || req.headers.get('x-real-ip') || 'local'
+}
 
 /**
  * Einfaches In-Memory-Rate-Limit pro IP (gehasht, keine IP-Speicherung).
@@ -19,9 +40,8 @@ const hash = (s: string) => crypto.createHash('sha256').update(s + (process.env.
  * zusätzlich eine Obergrenze pro Formular über alle Absender (`globalMax`).
  */
 export function rateLimited(req: Request, max = 5, windowMs = 10 * 60 * 1000, globalMax = max * 10): boolean {
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'local'
   const scope = new URL(req.url).pathname
-  const perIp = bump(`ip:${scope}:${hash(ip)}`, max, windowMs)
+  const perIp = bump(`ip:${scope}:${hash(clientIp(req))}`, max, windowMs)
   const global = bump(`all:${scope}`, globalMax, windowMs)
   return perIp || global
 }
@@ -29,6 +49,13 @@ export function rateLimited(req: Request, max = 5, windowMs = 10 * 60 * 1000, gl
 /** Limit pro Schlüssel (z. B. E-Mail-Adresse), damit niemand mit Bestätigungsmails zugespammt wird. */
 export function keyLimited(key: string, max = 3, windowMs = 60 * 60 * 1000): boolean {
   return bump(`key:${hash(key)}`, max, windowMs)
+}
+
+/** Rate-Limit für einen beliebigen Bereich (z. B. Login im OS): pro IP und global. */
+export function scopeLimited(scope: string, req: { headers: Headers }, max: number, windowMs: number, globalMax: number): boolean {
+  const perIp = bump(`ip:${scope}:${hash(clientIp(req))}`, max, windowMs)
+  const global = bump(`all:${scope}`, globalMax, windowMs)
+  return perIp || global
 }
 
 /** Formular-Body lesen, aber höchstens `maxBytes` (Schutz vor Riesen-Anfragen). */

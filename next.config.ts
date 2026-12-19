@@ -11,17 +11,89 @@ if (!process.env.NEXT_PUBLIC_SERVER_URL && process.env.RENDER_EXTERNAL_URL) {
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
+/*
+ * Content-Security-Policy
+ * -----------------------
+ * Kompromiss (bewusst): script-src erlaubt 'unsafe-inline'. Grund: Alle Seiten werden statisch
+ * vorgerendert (ISR); Next.js schreibt pro Seite Inline-Skripte (Flight-Daten, Hydration), dazu kommt
+ * das kleine Inline-Skript im Layout. Nonces würden jede Seite dynamisch machen (schlechter für
+ * Ladezeit/Lighthouse), Hashes sind für Next-Inline-Skripte nicht stabil.
+ * Was die CSP trotzdem leistet: Skripte nur von der eigenen Domain und den unten genannten
+ * Tracking-Anbietern, kein eval, keine Plugins, kein <base>-Hijacking, Formulare nur an die eigene
+ * Domain, kein Einbetten auf fremden Seiten, Daten nur an die eigene Domain und die Tracker.
+ * Schutz vor XSS selbst liegt bei React (escaped alles) und der Link-Validierung im OS.
+ *
+ * Tracker (laden erst nach Opt-in im Cookie-Banner): GA4/gtag, Google Tag Manager, Google Ads,
+ * Meta-Pixel, TikTok-Pixel. Wer im GTM weitere Tags einbaut, muss deren Hosts hier ergänzen;
+ * «Benutzerdefiniertes HTML/JavaScript» im GTM mit eval funktioniert absichtlich nicht.
+ */
+const TRACKING = {
+  script: ['https://www.googletagmanager.com', 'https://www.google-analytics.com', 'https://www.googleadservices.com', 'https://googleads.g.doubleclick.net', 'https://www.google.com', 'https://connect.facebook.net', 'https://analytics.tiktok.com'],
+  connect: ['https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://www.googletagmanager.com', 'https://www.google.com', 'https://googleads.g.doubleclick.net', 'https://www.facebook.com', 'https://connect.facebook.net', 'https://analytics.tiktok.com', 'https://analytics-ipv6.tiktokw.us'],
+  img: ['https://*.google-analytics.com', 'https://www.googletagmanager.com', 'https://googleads.g.doubleclick.net', 'https://www.google.com', 'https://www.google.ch', 'https://www.facebook.com', 'https://analytics.tiktok.com'],
+  frame: ['https://www.googletagmanager.com', 'https://td.doubleclick.net'],
+}
+
+const csp = (d: Record<string, string[]>) => Object.entries(d).map(([k, v]) => [k, ...v].join(' ')).join('; ')
+
+/** Webseite (alles ausser /os und /api) */
+const siteCsp = csp({
+  'default-src': ["'self'"],
+  'script-src': ["'self'", "'unsafe-inline'", ...TRACKING.script],
+  'style-src': ["'self'", "'unsafe-inline'"],
+  'img-src': ["'self'", 'data:', 'blob:', ...TRACKING.img],
+  'font-src': ["'self'", 'data:'],
+  'connect-src': ["'self'", ...TRACKING.connect],
+  'media-src': ["'self'", 'blob:'],
+  'frame-src': ["'self'", ...TRACKING.frame],
+  'worker-src': ["'self'", 'blob:'],
+  'manifest-src': ["'self'"],
+  'object-src': ["'none'"],
+  'base-uri': ["'self'"],
+  'form-action': ["'self'"],
+  'frame-ancestors': ["'self'"], // eigene Domain: Live-Vorschau im OS
+})
+
+/** CONSTRUCTS OS (Payload-Admin): keine Tracker, sonst wie die Seite. Gravatar = Profilbild im OS. */
+const adminCsp = csp({
+  'default-src': ["'self'"],
+  'script-src': ["'self'", "'unsafe-inline'"],
+  'style-src': ["'self'", "'unsafe-inline'"],
+  'img-src': ["'self'", 'data:', 'blob:', 'https://www.gravatar.com'],
+  'font-src': ["'self'", 'data:'],
+  'connect-src': ["'self'"],
+  'media-src': ["'self'", 'blob:'],
+  'frame-src': ["'self'"], // Live-Vorschau
+  'worker-src': ["'self'", 'blob:'],
+  'manifest-src': ["'self'"],
+  'object-src': ["'none'"],
+  'base-uri': ["'self'"],
+  'form-action': ["'self'"],
+  'frame-ancestors': ["'self'"],
+})
+
+/** API-Antworten (JSON, CSV, Mediendateien): nichts ausführen, nur Bilder/Videos anzeigen. */
+const apiCsp = csp({
+  'default-src': ["'none'"],
+  'img-src': ["'self'", 'data:'],
+  'media-src': ["'self'"],
+  'style-src': ["'unsafe-inline'"], // Bild-/Videoansicht des Browsers
+  'base-uri': ["'none'"],
+  'form-action': ["'none'"],
+  'frame-ancestors': ["'self'"],
+})
+
 const security = [
-  // HTTPS erzwingen (inkl. Subdomains), sobald SSL aktiv ist
+  // HTTPS erzwingen (inkl. Subdomains), sobald SSL aktiv ist. Wird über http (lokal) ignoriert.
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), browsing-topics=()' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-  // Basis-CSP: kein Einbetten auf fremden Seiten, keine Plugins, kein <base>-Hijacking,
-  // Formulare nur an die eigene Domain. (Skript-Regeln bewusst offen wegen Tracking/three.js.)
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+  { key: 'Cross-Origin-Resource-Policy', value: 'same-site' },
+  { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
+  { key: 'Content-Security-Policy', value: siteCsp },
 ]
 
 const nextConfig: NextConfig = {
@@ -34,8 +106,21 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Reihenfolge wichtig: Spätere Regeln überschreiben gleichnamige Header früherer Regeln.
       { source: '/:path*', headers: security },
-      { source: '/api/media/file/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }] },
+      { source: '/os', headers: [{ key: 'Content-Security-Policy', value: adminCsp }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/os/:path*', headers: [{ key: 'Content-Security-Policy', value: adminCsp }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      // API-Antworten (auch eingeloggte, mit Personendaten) nie zwischenspeichern; Mediendateien unten ausgenommen
+      { source: '/api/:path*', headers: [{ key: 'Content-Security-Policy', value: apiCsp }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'private, no-store' }] },
+      { source: '/forms/:path*', headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      {
+        source: '/api/media/file/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' },
+          // Bilder dürfen auch anderswo angezeigt werden (z. B. Mail-Programme, Social-Vorschau im Browser)
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+        ],
+      },
     ]
   },
   async redirects() {

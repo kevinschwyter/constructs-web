@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, loggedIn } from '../access'
+import { anyone, loggedIn, validateHref } from '../access'
 import { seoField, slugField } from '../fields'
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate'
 
@@ -34,7 +34,7 @@ export const Labels: CollectionConfig = {
       label: 'Social Links',
       fields: [
         { name: 'platform', type: 'select', required: true, options: ['instagram', 'tiktok', 'soundcloud', 'youtube', 'spotify', 'whatsapp', 'website'] },
-        { name: 'url', type: 'text', required: true },
+        { name: 'url', type: 'text', required: true, validate: validateHref },
       ],
     },
     { name: 'order', type: 'number', defaultValue: 10, admin: { position: 'sidebar' }, label: 'Reihenfolge' },

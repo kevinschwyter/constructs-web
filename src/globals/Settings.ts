@@ -1,5 +1,5 @@
 import type { GlobalConfig } from 'payload'
-import { isAdmin, loggedIn } from '../access'
+import { isAdmin, loggedIn, validateHref, validateHttpUrl, validatePattern } from '../access'
 import { revalidateGlobal } from '../hooks/revalidate'
 
 export const Settings: GlobalConfig = {
@@ -39,21 +39,21 @@ export const Settings: GlobalConfig = {
               type: 'array',
               label: 'Social Links',
               fields: [
-                { type: 'row', fields: [{ name: 'label', type: 'text', required: true }, { name: 'url', type: 'text', required: true }] },
+                { type: 'row', fields: [{ name: 'label', type: 'text', required: true }, { name: 'url', type: 'text', required: true, validate: validateHref }] },
               ],
             },
-            { name: 'whatsappCommunity', type: 'text', label: 'WhatsApp-Community-Link' },
+            { name: 'whatsappCommunity', type: 'text', label: 'WhatsApp-Community-Link', validate: validateHttpUrl },
           ],
         },
         {
           label: 'Tracking & Pixel',
           description: 'IDs eintragen = Tracking aktiv. Skripte laden erst, wenn Besuchende im Cookie-Banner zustimmen (revDSG/DSGVO).',
           fields: [
-            { name: 'ga4Id', type: 'text', label: 'Google Analytics 4 Mess-ID (G-XXXXXXX)' },
-            { name: 'gtmId', type: 'text', label: 'Google Tag Manager ID (GTM-XXXX, optional)' },
-            { name: 'metaPixelId', type: 'text', label: 'Meta (Facebook/Instagram) Pixel-ID' },
-            { name: 'tiktokPixelId', type: 'text', label: 'TikTok Pixel-ID' },
-            { name: 'googleAdsId', type: 'text', label: 'Google Ads Conversion-ID (AW-XXXX, optional)' },
+            { name: 'ga4Id', type: 'text', label: 'Google Analytics 4 Mess-ID (G-XXXXXXX)', validate: validatePattern(/^G-[A-Z0-9]{4,16}$/, 'G-AB12CD34EF') },
+            { name: 'gtmId', type: 'text', label: 'Google Tag Manager ID (GTM-XXXX, optional)', validate: validatePattern(/^GTM-[A-Z0-9]{4,12}$/, 'GTM-AB12CD3') },
+            { name: 'metaPixelId', type: 'text', label: 'Meta (Facebook/Instagram) Pixel-ID', validate: validatePattern(/^\d{6,20}$/, '123456789012345') },
+            { name: 'tiktokPixelId', type: 'text', label: 'TikTok Pixel-ID', validate: validatePattern(/^[A-Za-z0-9]{8,32}$/, 'C1A2B3C4D5E6F7G8H9I0') },
+            { name: 'googleAdsId', type: 'text', label: 'Google Ads Conversion-ID (AW-XXXX, optional)', validate: validatePattern(/^AW-\d{6,14}$/, 'AW-123456789') },
           ],
         },
         {
@@ -61,8 +61,8 @@ export const Settings: GlobalConfig = {
           fields: [
             { name: 'googleSiteVerification', type: 'text', label: 'Google Search Console: Verifizierungscode (nur der content-Wert)' },
             { name: 'bingSiteVerification', type: 'text', label: 'Bing Webmaster: Verifizierungscode' },
-            { name: 'googleBusinessUrl', type: 'text', label: 'Google Business Profile: Link (maps.app.goo.gl/…)' },
-            { name: 'googleReviewUrl', type: 'text', label: 'Google-Bewertungslink' },
+            { name: 'googleBusinessUrl', type: 'text', label: 'Google Business Profile: Link (maps.app.goo.gl/…)', validate: validateHttpUrl },
+            { name: 'googleReviewUrl', type: 'text', label: 'Google-Bewertungslink', validate: validateHttpUrl },
             { name: 'googlePlaceId', type: 'text', label: 'Google Place ID (optional)' },
             { name: 'ogImage', type: 'upload', relationTo: 'media', label: 'Standard-Social-Bild (1200×630)' },
           ],

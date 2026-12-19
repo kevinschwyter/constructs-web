@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, loggedIn } from '../access'
+import { anyone, loggedIn, validateHttpUrl } from '../access'
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate'
 
 export const Partners: CollectionConfig = {
@@ -13,7 +13,7 @@ export const Partners: CollectionConfig = {
     { name: 'name', type: 'text', required: true },
     { name: 'type', type: 'select', label: 'Art', options: [{ label: 'Venue', value: 'venue' }, { label: 'Brand', value: 'brand' }, { label: 'Ticketing', value: 'ticketing' }, { label: 'Dienstleister', value: 'service' }] },
     { name: 'logo', type: 'upload', relationTo: 'media' },
-    { name: 'url', type: 'text', label: 'Website' },
+    { name: 'url', type: 'text', label: 'Website', validate: validateHttpUrl },
     { name: 'order', type: 'number', defaultValue: 10, admin: { position: 'sidebar' } },
   ],
 }

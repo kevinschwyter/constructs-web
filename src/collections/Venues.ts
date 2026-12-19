@@ -1,6 +1,9 @@
-import type { CollectionConfig } from 'payload'
-import { anyone, loggedIn } from '../access'
+import type { CollectionConfig, FieldAccess } from 'payload'
+import { anyone, loggedIn, validateHttpUrl } from '../access'
 import { revalidateAfterChange } from '../hooks/revalidate'
+
+/** Off-Location: Adresse über die öffentliche API erst zeigen, wenn «Adresse später» nicht mehr angehakt ist. */
+const hideIfSecret: FieldAccess = ({ req, doc }) => Boolean(req.user) || !doc?.secretLocation
 
 export const Venues: CollectionConfig = {
   slug: 'venues',
@@ -13,14 +16,14 @@ export const Venues: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'street', type: 'text', label: 'Strasse' },
+        { name: 'street', type: 'text', label: 'Strasse', access: { read: hideIfSecret } },
         { name: 'zip', type: 'text', label: 'PLZ', admin: { width: '20%' } },
         { name: 'city', type: 'text', label: 'Ort', defaultValue: 'Zürich' },
       ],
     },
     { name: 'country', type: 'text', defaultValue: 'CH', label: 'Land (ISO)' },
-    { name: 'website', type: 'text' },
-    { name: 'mapsUrl', type: 'text', label: 'Google-Maps-Link (optional)', admin: { description: 'Leer = wird aus der Adresse erzeugt.' } },
+    { name: 'website', type: 'text', validate: validateHttpUrl },
+    { name: 'mapsUrl', type: 'text', label: 'Google-Maps-Link (optional)', admin: { description: 'Leer = wird aus der Adresse erzeugt.' }, validate: validateHttpUrl, access: { read: hideIfSecret } },
     { name: 'secretLocation', type: 'checkbox', label: 'Off-Location: Adresse erst später bekanntgeben' },
   ],
 }

@@ -1,56 +1,72 @@
+import { createHash, timingSafeEqual } from 'crypto'
 import { NextResponse, type NextRequest } from 'next/server'
+import { scopeLimited } from './lib/rate'
 
 /**
- * Testversion / Staging:
+ * Läuft vor jeder Anfrage (ausser statischen Next-Dateien und Bildoptimierer).
  * - SITE_PASSWORD gesetzt  -> ganze Seite hinter Passwort (Browser-Login, Benutzer beliebig)
  * - NOINDEX=1              -> Header "X-Robots-Tag: noindex" auf allen Antworten
- * Auf der echten Webseite beide Variablen weglassen.
+ * - Login und «Passwort vergessen» im OS: Rate-Limit pro IP (zusätzlich zur Kontosperre nach 5 Fehlversuchen)
+ * Auf der echten Webseite SITE_PASSWORD und NOINDEX weglassen.
  */
 export function proxy(req: NextRequest) {
-  if (process.env.DEBUG_REQUESTS === '1') {
-    console.log(`[req] ${req.method} ${req.nextUrl.pathname} host=${req.headers.get('host')} ua=${req.headers.get('user-agent')}`)
-  }
   const path = req.nextUrl.pathname
+  if (process.env.DEBUG_REQUESTS === '1') {
+    // Nur Methode, Pfad (ohne Query: dort stehen Tokens) und User-Agent, keine IP
+    console.log(`[req] ${req.method} ${path} host=${req.headers.get('host')} ua=${req.headers.get('user-agent')}`)
+  }
   // Öffentlich, auch bei Passwortschutz: Health-Check und Bilddateien
   // (der Next-Bildoptimierer lädt /api/media/file/... intern ohne Passwort)
-  if (path === '/healthz' || path.startsWith('/api/media/file/')) {
-    const res = NextResponse.next()
-    if (process.env.NOINDEX === '1') res.headers.set('X-Robots-Tag', 'noindex, nofollow')
-    return res
-  }
+  if (path === '/healthz' || path.startsWith('/api/media/file/')) return next()
+
   const password = process.env.SITE_PASSWORD
-  if (password) {
-    const header = req.headers.get('authorization') || ''
-    let ok = false
-    if (header.startsWith('Basic ')) {
-      try {
-        const decoded = atob(header.slice(6))
-        const pass = decoded.slice(decoded.indexOf(':') + 1)
-        ok = safeEqual(pass, password)
-      } catch {
-        ok = false
-      }
+  if (password && !basicAuthOk(req.headers.get('authorization'), password)) {
+    return new NextResponse('Private Testversion – Passwort erforderlich.', {
+      status: 401,
+      headers: {
+        'WWW-Authenticate': 'Basic realm="CONSTRUCTS Testversion", charset="UTF-8"',
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Cache-Control': 'no-store',
+      },
+    })
+  }
+
+  if (req.method === 'POST') {
+    // Brute-Force-Bremse fürs OS-Login: 10 Versuche pro IP in 15 Min.
+    if (path === '/api/users/login' && scopeLimited('login', req, 10, 15 * 60_000, 300)) {
+      return tooMany('Zu viele Anmeldeversuche. Bitte in 15 Minuten nochmals versuchen.')
     }
-    if (!ok) {
-      return new NextResponse('Private Testversion – Passwort erforderlich.', {
-        status: 401,
-        headers: {
-          'WWW-Authenticate': 'Basic realm="CONSTRUCTS Testversion", charset="UTF-8"',
-          'X-Robots-Tag': 'noindex, nofollow',
-        },
-      })
+    // «Passwort vergessen» verschickt Mails: 3 pro IP und Stunde, 20 insgesamt (Schutz vor Mail-Bombing)
+    if (path === '/api/users/forgot-password' && scopeLimited('forgot', req, 3, 60 * 60_000, 20)) {
+      return tooMany('Zu viele Anfragen. Bitte später nochmals versuchen.')
     }
   }
+  return next()
+}
+
+function next() {
   const res = NextResponse.next()
   if (process.env.NOINDEX === '1') res.headers.set('X-Robots-Tag', 'noindex, nofollow')
   return res
 }
 
-function safeEqual(a: string, b: string) {
-  if (a.length !== b.length) return false
-  let r = 0
-  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i)
-  return r === 0
+function tooMany(message: string) {
+  return NextResponse.json({ errors: [{ message }] }, { status: 429, headers: { 'Retry-After': '900', 'Cache-Control': 'no-store' } })
+}
+
+/** Basic Auth prüfen: Benutzername egal, Passwort-Vergleich in konstanter Zeit (auch bei unterschiedlicher Länge). */
+function basicAuthOk(header: string | null, password: string): boolean {
+  if (!header || !/^basic /i.test(header)) return false
+  let decoded: string
+  try {
+    decoded = Buffer.from(header.slice(6).trim(), 'base64').toString('utf8')
+  } catch {
+    return false
+  }
+  const i = decoded.indexOf(':')
+  if (i < 0) return false
+  const digest = (s: string) => createHash('sha256').update(s, 'utf8').digest()
+  return timingSafeEqual(digest(decoded.slice(i + 1)), digest(password))
 }
 
 export const config = {

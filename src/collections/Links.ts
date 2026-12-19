@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, loggedIn } from '../access'
+import { loggedIn, validateHref } from '../access'
 import { slugField } from '../fields'
 
 /**
@@ -15,10 +15,11 @@ export const Links: CollectionConfig = {
     defaultColumns: ['title', 'slug', 'clicks', 'active'],
     description: 'Kurzlinks wie constructs.ch/go/impact-tickets für Bio, QR-Codes und Stories. Ziel jederzeit änderbar, ohne neuen QR-Code.',
   },
-  access: { read: anyone, create: loggedIn, update: loggedIn, delete: loggedIn },
+  // Nur im OS lesbar: Ziele, UTM-Kampagnen und Klickzahlen sind intern. /go/<slug> liest über die Local API.
+  access: { read: loggedIn, create: loggedIn, update: loggedIn, delete: loggedIn },
   fields: [
     { name: 'title', type: 'text', required: true, label: 'Name (intern)' },
-    { name: 'destination', type: 'text', required: true, label: 'Ziel-URL' },
+    { name: 'destination', type: 'text', required: true, label: 'Ziel-URL', validate: validateHref },
     {
       name: 'event',
       type: 'relationship',

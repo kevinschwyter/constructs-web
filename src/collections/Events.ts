@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { loggedIn, publishedOrLoggedIn } from '../access'
+import { loggedIn, loggedInField, publishedOrLoggedIn, validateHref, validateHttpUrl } from '../access'
 import { seoField, slugField } from '../fields'
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate'
 
@@ -56,7 +56,7 @@ export const Events: CollectionConfig = {
                   fields: [
                     { name: 'name', type: 'text', required: true },
                     { name: 'note', type: 'text', label: 'Zusatz (z. B. b2b, live, all night long)' },
-                    { name: 'link', type: 'text', label: 'Link (Instagram/RA/SoundCloud)' },
+                    { name: 'link', type: 'text', label: 'Link (Instagram/RA/SoundCloud)', validate: validateHref },
                   ],
                 },
               ],
@@ -108,17 +108,17 @@ export const Events: CollectionConfig = {
                     { name: 'provider', type: 'select', options: TICKET_PROVIDERS, defaultValue: 'eventfrog' },
                   ],
                 },
-                { name: 'url', type: 'text', required: true, label: 'Ticket-URL' },
-                { name: 'clicks', type: 'number', defaultValue: 0, label: 'Klicks', admin: { readOnly: true } },
+                { name: 'url', type: 'text', required: true, label: 'Ticket-URL', validate: validateHttpUrl },
+                { name: 'clicks', type: 'number', defaultValue: 0, label: 'Klicks', admin: { readOnly: true }, access: { read: loggedInField } },
               ],
             },
-            { name: 'waitlistUrl', type: 'text', label: 'Warteliste / Ticket-Tausch (bei ausverkauft)' },
+            { name: 'waitlistUrl', type: 'text', label: 'Warteliste / Ticket-Tausch (bei ausverkauft)', validate: validateHttpUrl },
           ],
         },
         {
           label: 'Nach dem Event',
           fields: [
-            { name: 'aftermovieUrl', type: 'text', label: 'Aftermovie (YouTube/Instagram-Link)' },
+            { name: 'aftermovieUrl', type: 'text', label: 'Aftermovie (YouTube/Instagram-Link)', validate: validateHref },
             { name: 'gallery', type: 'upload', relationTo: 'media', hasMany: true, label: 'Fotos' },
             { name: 'recap', type: 'textarea', label: 'Rückblick (kurz)' },
           ],
