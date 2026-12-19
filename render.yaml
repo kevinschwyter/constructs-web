@@ -20,6 +20,9 @@ services:
         generateValue: true
       - key: NOINDEX
         value: "1"
+      # Zeigt im OS den Hinweis «Testversion: Änderungen werden zurückgesetzt»
+      - key: EPHEMERAL_DATA
+        value: "1"
       - key: SITE_PASSWORD
         sync: false
       - key: SEED_ADMIN_PASSWORD

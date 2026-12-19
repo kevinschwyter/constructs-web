@@ -1,48 +1,100 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
+import { CONSENT_PARTS } from '../../lib/newsletter/consent'
 
+type State = 'idle' | 'busy' | 'ok' | 'err'
+
+/**
+ * Anmeldung zum (einzigen) CONSTRUCTS Newsletter, Double-Opt-in.
+ * Funktioniert auch ohne JavaScript (klassischer POST mit Weiterleitung auf /newsletter/…).
+ * Zustände für das Styling: form[data-state="idle|busy|err"], .form-ok (Erfolg), .form-err (Fehler).
+ */
 export function NewsletterForm({ source }: { source: string }) {
-  const [state, setState] = useState<'idle' | 'busy' | 'ok' | 'err'>('idle')
+  const uid = useId()
+  const [state, setState] = useState<State>('idle')
   const [msg, setMsg] = useState('')
+  const okRef = useRef<HTMLDivElement>(null)
+  const mailRef = useRef<HTMLInputElement>(null)
+  const id = (k: string) => `nl-${k}-${uid.replace(/[^a-zA-Z0-9_-]/g, '')}`
+
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    setState('busy')
+    if (state === 'busy') return
     const fd = new FormData(e.currentTarget)
-    const body = {
-      email: fd.get('email'),
-      firstName: fd.get('firstName'),
-      consent: fd.get('consent') === 'on',
-      website: fd.get('website'),
-      source,
-    }
+    setState('busy')
+    setMsg('')
     try {
-      const r = await fetch('/forms/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      const j = await r.json()
-      if (!r.ok) throw new Error(j.error || 'Fehler')
-      setState('ok')
+      const r = await fetch('/forms/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: fd.get('email'),
+          firstName: fd.get('firstName'),
+          consent: fd.get('consent') === 'on',
+          website: fd.get('website'),
+          source,
+        }),
+      })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(j.error || 'Die Anmeldung hat nicht geklappt. Bitte versuch es nochmals.')
       setMsg(j.message)
+      setState('ok')
+      // Für Analytics (nur nach Cookie-Zustimmung, siehe Tracking.tsx); keine Personendaten
+      window.dispatchEvent(new CustomEvent('cx-track', { detail: { event: 'newsletter_signup', source } }))
+      requestAnimationFrame(() => okRef.current?.focus())
     } catch (err) {
+      const m = (err as Error).message
+      setMsg(m && m !== 'Failed to fetch' ? m : 'Keine Verbindung. Bitte prüfe dein Internet und versuch es nochmals.')
       setState('err')
-      setMsg((err as Error).message || 'Anmeldung fehlgeschlagen. Versuch es nochmals.')
+      requestAnimationFrame(() => mailRef.current?.focus())
     }
   }
-  if (state === 'ok') return <p className="form-ok" role="status">{msg}</p>
-  return (
-    <form className="nl" onSubmit={submit} noValidate={false}>
-      <div className="nl-row">
-        <label className="sr" htmlFor={`nl-mail-${source}`}>E-Mail</label>
-        <input id={`nl-mail-${source}`} name="email" type="email" required placeholder="deine@email.ch" autoComplete="email" />
-        <label className="sr" htmlFor={`nl-name-${source}`}>Vorname</label>
-        <input id={`nl-name-${source}`} name="firstName" type="text" placeholder="Vorname (optional)" autoComplete="given-name" />
-        <button className="btn btn-ink" type="submit" disabled={state === 'busy'}>{state === 'busy' ? 'Sende …' : 'Anmelden'}</button>
+
+  if (state === 'ok')
+    return (
+      <div className="form-ok" role="status" tabIndex={-1} ref={okRef}>
+        {msg}
       </div>
-      <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <label className="consent">
-        <input type="checkbox" name="consent" required />{' '}
-        <span>Ich möchte Event-News per E-Mail erhalten und habe die <Link href="/datenschutz">Datenschutzerklärung</Link> gelesen. Abmeldung jederzeit per Link im Mail.</span>
+    )
+
+  const busy = state === 'busy'
+  return (
+    <form className="nl" action="/forms/newsletter" method="post" onSubmit={submit} data-state={state} aria-busy={busy} aria-label="Newsletter-Anmeldung">
+      <input type="hidden" name="source" value={source} />
+      <div className="nl-row">
+        <label className="sr" htmlFor={id('mail')}>E-Mail-Adresse</label>
+        <input
+          ref={mailRef}
+          id={id('mail')}
+          name="email"
+          type="email"
+          required
+          maxLength={200}
+          placeholder="deine@email.ch"
+          autoComplete="email"
+          inputMode="email"
+          spellCheck={false}
+          aria-invalid={state === 'err' || undefined}
+          aria-describedby={state === 'err' ? id('err') : undefined}
+        />
+        <label className="sr" htmlFor={id('name')}>Vorname (optional)</label>
+        <input id={id('name')} name="firstName" type="text" maxLength={60} placeholder="Vorname (optional)" autoComplete="given-name" />
+        <button className="btn btn-ink" type="submit" disabled={busy}>{busy ? 'Sende …' : 'Anmelden'}</button>
+      </div>
+      <div className="hp" aria-hidden="true">
+        <label htmlFor={id('web')}>Bitte leer lassen</label>
+        <input id={id('web')} name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
+      <label className="consent" htmlFor={id('consent')}>
+        <input id={id('consent')} type="checkbox" name="consent" required />{' '}
+        <span>
+          {CONSENT_PARTS.before}
+          <Link href="/datenschutz" target="_blank">{CONSENT_PARTS.link}</Link>
+          {CONSENT_PARTS.after}
+        </span>
       </label>
-      {state === 'err' && <p className="form-err" role="alert">{msg}</p>}
+      <p className="form-err" id={id('err')} role="alert" aria-live="assertive" hidden={state !== 'err'}>{state === 'err' ? msg : ''}</p>
     </form>
   )
 }

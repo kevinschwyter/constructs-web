@@ -19,6 +19,11 @@ export function proxy(req: NextRequest) {
   // (der Next-Bildoptimierer lädt /api/media/file/... intern ohne Passwort)
   if (path === '/healthz' || path.startsWith('/api/media/file/')) return next()
 
+  // www.constructs.ch und constructs.ch: alles auf die Adresse aus NEXT_PUBLIC_SERVER_URL bündeln
+  // (sonst doppelte Inhalte bei Google und gesperrte Speichern-Klicks im OS wegen CSRF-Schutz)
+  const canonical = canonicalRedirect(req)
+  if (canonical) return canonical
+
   const password = process.env.SITE_PASSWORD
   if (password && !basicAuthOk(req.headers.get('authorization'), password)) {
     return new NextResponse('Private Testversion – Passwort erforderlich.', {
@@ -42,6 +47,24 @@ export function proxy(req: NextRequest) {
     }
   }
   return next()
+}
+
+let canonicalUrl: URL | null | undefined
+function canonicalRedirect(req: NextRequest) {
+  if (canonicalUrl === undefined) {
+    try {
+      canonicalUrl = process.env.NEXT_PUBLIC_SERVER_URL ? new URL(process.env.NEXT_PUBLIC_SERVER_URL) : null
+    } catch {
+      canonicalUrl = null
+    }
+  }
+  if (!canonicalUrl) return null
+  const host = (req.headers.get('x-forwarded-host') || req.headers.get('host') || '').split(',')[0].trim().toLowerCase()
+  const want = canonicalUrl.host.toLowerCase()
+  // Nur die www-/ohne-www-Variante derselben Domain umleiten (localhost, Render-Adresse usw. bleiben unberührt)
+  if (!host || host === want || (host !== `www.${want}` && `www.${host}` !== want)) return null
+  const target = new URL(req.nextUrl.pathname + req.nextUrl.search, canonicalUrl.origin)
+  return NextResponse.redirect(target, 308)
 }
 
 function next() {

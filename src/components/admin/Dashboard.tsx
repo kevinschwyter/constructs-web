@@ -1,91 +1,164 @@
-import type { Payload } from 'payload'
+import type { Payload, TypedUser } from 'payload'
 import React from 'react'
+import { TICKET_STATUS } from '../../collections/Events'
 
-type Props = { payload: Payload }
+type Props = { payload: Payload; user?: TypedUser | null }
 
-const card: React.CSSProperties = {
-  border: '1px solid var(--theme-elevation-150)',
-  borderRadius: 14,
-  padding: '18px 20px',
-  background: 'var(--theme-elevation-50)',
-  textDecoration: 'none',
-  color: 'inherit',
-  display: 'block',
+const klicks = (n: number) => `${n} ${n === 1 ? 'Klick' : 'Klicks'}`
+
+const fmt = (d: string) =>
+  new Date(d).toLocaleDateString('de-CH', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Zurich' })
+
+const greeting = () => {
+  const h = Number(new Intl.DateTimeFormat('de-CH', { hour: 'numeric', hour12: false, timeZone: 'Europe/Zurich' }).format(new Date()))
+  return h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend'
 }
 
-export async function Dashboard({ payload }: Props) {
+const statusTone: Record<string, string> = { onsale: 'green', few: 'amber', soldout: 'red', soon: 'blue', door: 'grey', free: 'green', postponed: 'amber', cancelled: 'red' }
+
+/** Startseite des OS: was ansteht, was fehlt, was neu ist. */
+export async function Dashboard({ payload, user }: Props) {
   const now = new Date().toISOString()
-  const settings = await payload.findGlobal({ slug: 'settings', depth: 0 })
-  const [upcoming, newInq, subs, links] = await Promise.all([
-    payload.find({ collection: 'events', where: { startDate: { greater_than: now } }, sort: 'startDate', limit: 5, depth: 1, draft: true }),
-    payload.count({ collection: 'inquiries', where: { status: { equals: 'new' } } }),
-    payload.count({ collection: 'subscribers', where: { confirmed: { equals: true } } }),
+  const isAdminUser = user?.role === 'admin'
+  const draft = { _status: { equals: 'draft' } } as const
+  const [settings, upcoming, newInq, subs, links, draftEvents, draftPages, draftProjects] = await Promise.all([
+    payload.findGlobal({ slug: 'settings', depth: 0 }),
+    payload.find({ collection: 'events', where: { startDate: { greater_than: now } }, sort: 'startDate', limit: 6, depth: 0, draft: true }),
+    payload.find({ collection: 'inquiries', where: { status: { equals: 'new' } }, sort: '-createdAt', limit: 3, depth: 0 }),
+    payload.count({ collection: 'subscribers', where: { status: { equals: 'active' } } }),
     payload.find({ collection: 'links', sort: '-clicks', limit: 3, depth: 0 }),
+    payload.count({ collection: 'events', where: draft }),
+    payload.count({ collection: 'pages', where: draft }),
+    payload.count({ collection: 'projects', where: draft }),
   ])
-  const ticketClicks = upcoming.docs.reduce(
-    (s, e) => s + (e.ticketLinks || []).reduce((a, t) => a + (t.clicks || 0), 0),
-    0,
-  )
-  const fmt = (d: string) => new Date(d).toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Zurich' })
+  const drafts = draftEvents.totalDocs + draftPages.totalDocs + draftProjects.totalDocs
+  const clicksOf = (e: (typeof upcoming.docs)[number]) => (e.ticketLinks || []).reduce((a, t) => a + (t.clicks || 0), 0)
+  const ticketClicks = upcoming.docs.reduce((s, e) => s + clicksOf(e), 0)
+  const firstName = String(user?.name || '').split(' ')[0]
 
   return (
-    <div style={{ marginBottom: 36 }}>
-      <h2 style={{ margin: '0 0 6px', fontSize: 30, letterSpacing: '-.02em' }}>Willkommen im CONSTRUCTS OS</h2>
-      <p style={{ margin: '0 0 22px', opacity: 0.7 }}>Hier pflegst du Events, Labels, Seiten, Bilder und alle Anfragen. Änderungen sind sofort live.</p>
-      {!settings.legalReviewed && (
-        <a href="/os/globals/settings" style={{ ...card, borderColor: '#d9a400', marginBottom: 14 }}>
-          <strong>⚠ Rechtstexte noch nicht juristisch geprüft.</strong> Impressum, Datenschutz, AGB und Cookie-Richtlinie sind Entwürfe. Nach der Prüfung unter Einstellungen → Rechtliches abhaken.
+    <div className="cx-dash">
+      <header className="cx-dash__head">
+        <h2>
+          {greeting()}
+          {firstName ? `, ${firstName}` : ''}
+        </h2>
+        <p className="cx-muted">Alles, was du im OS speicherst und veröffentlichst, ist nach wenigen Sekunden auf constructs.ch sichtbar.</p>
+      </header>
+
+      {isAdminUser && !settings.legalReviewed && (
+        <a href="/os/globals/settings" className="cx-card cx-card--warn">
+          <strong>Rechtstexte noch nicht geprüft.</strong> Impressum, Datenschutz, AGB und Cookie-Richtlinie sind Entwürfe. Nach der Prüfung durch eine Fachperson unter Einstellungen → Rechtliches abhaken.
         </a>
       )}
-      {!settings.ga4Id && !settings.googleSiteVerification && (
-        <a href="/os/globals/settings" style={{ ...card, marginBottom: 14 }}>
-          <strong>Google noch nicht verbunden.</strong> GA4-ID, Search-Console-Code und Pixel-IDs unter Einstellungen eintragen, dann ist alles automatisch aktiv (mit Cookie-Einwilligung).
+
+      <nav className="cx-dash__actions" aria-label="Schnellaktionen">
+        <a href="/os/collections/events/create" className="cx-card cx-card--primary">
+          <strong>+ Neues Event</strong>
+          <span>Titel, Datum, Ticketlink, fertig</span>
         </a>
-      )}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 14, marginBottom: 22 }}>
-        <a href="/os/collections/events/create" style={{ ...card, background: 'var(--theme-text)', color: 'var(--theme-bg)' }}>
-          <strong style={{ fontSize: 18 }}>+ Neues Event</strong>
-          <div style={{ opacity: 0.7, marginTop: 6 }}>mit Tickets, Line-up, Flyer</div>
+        <a href="/os/collections/inquiries?where[status][equals]=new" className="cx-card">
+          <span className="cx-num">{newInq.totalDocs}</span>
+          <span>{newInq.totalDocs === 1 ? 'neue Anfrage' : 'neue Anfragen'}</span>
         </a>
-        <a href="/os/collections/inquiries?where[status][equals]=new" style={card}>
-          <div style={{ fontSize: 34, fontWeight: 700 }}>{newInq.totalDocs}</div>
-          <div style={{ opacity: 0.7 }}>neue Anfragen</div>
+        <a href="/os/collections/subscribers?where[status][equals]=active" className="cx-card">
+          <span className="cx-num">{subs.totalDocs}</span>
+          <span>Newsletter-Abonnenten (aktiv)</span>
         </a>
-        <a href="/os/collections/subscribers" style={card}>
-          <div style={{ fontSize: 34, fontWeight: 700 }}>{subs.totalDocs}</div>
-          <div style={{ opacity: 0.7 }}>Newsletter-Kontakte (bestätigt)</div>
+        <a href="/os/collections/newsletters/create" className="cx-card">
+          <strong>+ Newsletter schreiben</strong>
+          <span>Events wählen, Testmail, senden</span>
         </a>
-        <div style={card}>
-          <div style={{ fontSize: 34, fontWeight: 700 }}>{ticketClicks}</div>
-          <div style={{ opacity: 0.7 }}>Ticket-Klicks (kommende Events)</div>
+        <div className="cx-card">
+          <span className="cx-num">{ticketClicks}</span>
+          <span>Ticket-Klicks, kommende Events</span>
         </div>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 14 }}>
-        <div style={card}>
-          <strong>Nächste Events</strong>
-          {upcoming.docs.length === 0 && <p style={{ opacity: 0.7 }}>Keine kommenden Events. Leg das nächste an.</p>}
-          <ul style={{ listStyle: 'none', padding: 0, margin: '10px 0 0' }}>
-            {upcoming.docs.map((e) => (
-              <li key={e.id} style={{ padding: '8px 0', borderTop: '1px solid var(--theme-elevation-100)', display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-                <a href={`/os/collections/events/${e.id}`} style={{ color: 'inherit' }}>{fmt(e.startDate)} · {e.title}</a>
-                <span style={{ opacity: 0.6, whiteSpace: 'nowrap' }}>{e._status === 'draft' ? 'Entwurf' : (e.ticketLinks?.length ? 'Tickets ✓' : 'kein Ticketlink')}</span>
+        {drafts > 0 && (
+          <a href={`/os/collections/${draftEvents.totalDocs ? 'events' : draftPages.totalDocs ? 'pages' : 'projects'}?where[_status][equals]=draft`} className="cx-card">
+            <span className="cx-num">{drafts}</span>
+            <span>{drafts === 1 ? 'Entwurf, noch nicht veröffentlicht' : 'Entwürfe, noch nicht veröffentlicht'}</span>
+          </a>
+        )}
+      </nav>
+
+      <div className="cx-dash__grid">
+        <section className="cx-card">
+          <div className="cx-card__title">
+            <strong>Nächste Events</strong>
+            <a href="/os/collections/events">Alle Events</a>
+          </div>
+          {upcoming.docs.length === 0 && <p className="cx-muted">Keine kommenden Events. Leg das nächste an.</p>}
+          <ul className="cx-list">
+            {upcoming.docs.map((e) => {
+              const warn = [
+                e._status === 'draft' && 'Entwurf',
+                !e.flyer && 'kein Flyer',
+                !(e.ticketLinks || []).length && !['free', 'door', 'cancelled', 'soon'].includes(String(e.ticketStatus)) && 'kein Ticketlink',
+              ].filter(Boolean)
+              const status = TICKET_STATUS.find((s) => s.value === e.ticketStatus)
+              return (
+                <li key={e.id}>
+                  <a href={`/os/collections/events/${e.id}`}>
+                    <span className="cx-list__main">
+                      <span className="cx-muted">{fmt(e.startDate)}</span> {e.title}
+                    </span>
+                    <span className="cx-list__meta">
+                      {status && <span className={`cx-pill cx-pill--${statusTone[status.value] || 'grey'}`}>{status.label}</span>}
+                      {warn.map((w) => (
+                        <span key={String(w)} className="cx-pill cx-pill--amber">
+                          {w}
+                        </span>
+                      ))}
+                      <span className="cx-muted">{klicks(clicksOf(e))}</span>
+                    </span>
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+
+        <section className="cx-card">
+          <div className="cx-card__title">
+            <strong>Neue Anfragen</strong>
+            <a href="/os/collections/inquiries">Alle Anfragen</a>
+          </div>
+          {newInq.docs.length === 0 && <p className="cx-muted">Keine neuen Anfragen. Alles erledigt.</p>}
+          <ul className="cx-list">
+            {newInq.docs.map((q) => (
+              <li key={q.id}>
+                <a href={`/os/collections/inquiries/${q.id}`}>
+                  <span className="cx-list__main">
+                    {q.name}
+                    {q.company ? ` · ${q.company}` : ''}
+                  </span>
+                  <span className="cx-list__meta cx-muted">{fmt(q.createdAt)}</span>
+                </a>
               </li>
             ))}
           </ul>
-        </div>
-        <div style={card}>
-          <strong>Top Smart Links</strong>
-          <ul style={{ listStyle: 'none', padding: 0, margin: '10px 0 0' }}>
+        </section>
+
+        <section className="cx-card">
+          <div className="cx-card__title">
+            <strong>Smart Links</strong>
+            <a href="/os/collections/links/create">+ Neuer Link</a>
+          </div>
+          <ul className="cx-list">
             {links.docs.map((l) => (
-              <li key={l.id} style={{ padding: '8px 0', borderTop: '1px solid var(--theme-elevation-100)', display: 'flex', justifyContent: 'space-between' }}>
-                <span>/go/{l.slug}</span><span style={{ opacity: 0.7 }}>{l.clicks || 0} Klicks</span>
+              <li key={l.id}>
+                <a href={`/os/collections/links/${l.id}`}>
+                  <span className="cx-list__main">/go/{l.slug}</span>
+                  <span className="cx-list__meta cx-muted">{klicks(l.clicks || 0)}</span>
+                </a>
               </li>
             ))}
           </ul>
-          <p style={{ margin: '12px 0 0', opacity: 0.7, fontSize: 13 }}>
-            Exporte: <a href="/api/export/subscribers">Newsletter (CSV)</a> · <a href="/api/export/inquiries">Anfragen (CSV)</a>
+          <p className="cx-muted cx-small">
+            Exporte (Excel/CSV): {isAdminUser && <><a href="/api/export/subscribers">Newsletter-Abonnenten (aktiv)</a> · </>}
+            <a href="/api/export/inquiries">Anfragen</a>
           </p>
-        </div>
+        </section>
       </div>
     </div>
   )

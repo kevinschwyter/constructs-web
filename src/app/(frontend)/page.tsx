@@ -1,3 +1,4 @@
+import { draftMode } from 'next/headers'
 import Link from 'next/link'
 import { Blocks } from '../../components/site/Blocks'
 import { EventList } from '../../components/site/EventList'
@@ -8,6 +9,7 @@ import { JsonLd } from '../../components/site/JsonLd'
 import { buildMetadata } from '../../lib/meta'
 import { eventListSchema } from '../../lib/schema'
 import { getHome, getLabels, getSettings, getUpcomingEvents } from '../../lib/payload'
+import { LivePreviewListener } from '../../components/site/LivePreviewListener'
 
 export async function generateMetadata() {
   const s = await getSettings()
@@ -16,8 +18,10 @@ export async function generateMetadata() {
 
 export default async function HomePage() {
   const [home, events, labels] = await Promise.all([getHome(), getUpcomingEvents(8), getLabels()])
+  const { isEnabled: draft } = await draftMode()
   return (
     <>
+      {draft && <LivePreviewListener />}
       <section className="hero wrap">
         <Logo3D />
         <div className="hero-copy">

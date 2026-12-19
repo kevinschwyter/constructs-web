@@ -1,36 +1,49 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, FieldAccess, TextField } from 'payload'
 import { loggedIn, publishedOrLoggedIn } from '../access'
 import { pageBlocks } from '../blocks'
 import { seoField, slugField } from '../fields'
+import { previewPath } from '../fields/admin'
+import { PROTECTED_PAGES, protectSystemPages } from '../hooks/deleteGuard'
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate'
+
+/** Adresse von Systemseiten (Impressum, Datenschutz …) nicht änderbar: Footer, Cookie-Banner und Mails verlinken darauf. */
+const slugEditable: FieldAccess = ({ doc }) => !PROTECTED_PAGES.includes(String(doc?.slug || ''))
+const baseSlug = slugField('title') as TextField
 
 /** Freie Seiten & Landingpages (inkl. Impressum, Datenschutz, AGB, Awareness). */
 export const Pages: CollectionConfig = {
   slug: 'pages',
-  labels: { singular: 'Seite', plural: 'Seiten & Landingpages' },
+  labels: { singular: 'Seite', plural: 'Seiten' },
   admin: {
     useAsTitle: 'title',
-    group: 'Inhalte',
+    group: 'Website',
     defaultColumns: ['title', 'slug', 'updatedAt', '_status'],
-    description: 'Jede Seite ist unter constructs.ch/<slug> erreichbar. Baue Landingpages aus Bausteinen (Hero, Text, Events, FAQ, Newsletter …).',
-    livePreview: { url: ({ data }) => `${process.env.NEXT_PUBLIC_SERVER_URL || ''}/${data?.slug || ''}` },
-    preview: (doc) => `${process.env.NEXT_PUBLIC_SERVER_URL || ''}/${doc?.slug || ''}`,
+    listSearchableFields: ['title', 'slug'],
+    description: 'Jede Seite ist unter constructs.ch/<adresse> erreichbar. Baue Landingpages aus Bausteinen (Titelbild, Text, Events, FAQ, Newsletter …). Rechtstexte und Newsletter-Seiten können bearbeitet, aber nicht gelöscht werden.',
+    livePreview: { url: ({ data }) => previewPath(`/${data?.slug || ''}`) },
+    preview: (doc) => (doc?.slug ? previewPath(`/${doc.slug}`) : null),
+    pagination: { defaultLimit: 25, limits: [10, 25, 50, 100] },
+    hideAPIURL: true,
   },
-  versions: { drafts: true, maxPerDoc: 30 },
+  versions: { drafts: { validate: true }, maxPerDoc: 30 },
   access: { read: publishedOrLoggedIn, create: loggedIn, update: loggedIn, delete: loggedIn },
-  hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
+  hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete], beforeDelete: [protectSystemPages] },
   fields: [
-    { name: 'title', type: 'text', required: true, label: 'Titel' },
-    { name: 'intro', type: 'textarea', label: 'Lead-Text' },
-    { name: 'layout', type: 'blocks', label: 'Inhalt (Bausteine)', blocks: pageBlocks },
+    { name: 'title', type: 'text', required: true, label: 'Titel', hooks: { beforeDuplicate: [({ value }) => (value ? `${value} (Kopie)` : value)] } },
+    { name: 'intro', type: 'textarea', label: 'Einleitung', admin: { description: 'Ein bis zwei Sätze unter dem Titel.' } },
+    { name: 'layout', type: 'blocks', label: 'Inhalt (Bausteine)', labels: { singular: 'Baustein', plural: 'Bausteine' }, blocks: pageBlocks },
     {
       name: 'legalNotice',
       type: 'checkbox',
-      label: 'Rechtstext (zeigt Stand-Datum, schlichtes Layout)',
-      admin: { position: 'sidebar' },
+      label: 'Rechtstext',
+      admin: { position: 'sidebar', description: 'Schlichtes Layout mit Stand-Datum.' },
     },
     { name: 'showInFooter', type: 'checkbox', label: 'Im Footer verlinken', admin: { position: 'sidebar' } },
-    slugField('title'),
+    {
+      ...baseSlug,
+      access: { update: slugEditable },
+      admin: { ...baseSlug.admin, description: 'Wird beim ersten Speichern automatisch erzeugt. Bei Rechtstexten und Newsletter-Seiten fest.' },
+    },
     seoField,
   ],
 }

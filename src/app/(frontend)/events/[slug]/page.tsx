@@ -14,6 +14,7 @@ import { getEvent, getSettings, getUpcomingEvents } from '../../../../lib/payloa
 import { breadcrumbSchema, eventSchema } from '../../../../lib/schema'
 import { StickyCta } from '../../../../components/site/StickyCta'
 import { ShareButton } from '../../../../components/site/ShareButton'
+import { LivePreviewListener } from '../../../../components/site/LivePreviewListener'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -55,6 +56,7 @@ export default async function EventPage({ params }: Props) {
 
   return (
     <article className="page wrap band evp">
+      {draft && <LivePreviewListener />}
       <div className="in">
         <nav className="crumbs" aria-label="Brotkrumen"><Link href="/events">Events</Link>{label && <> / <Link href={`/labels/${label.slug}`}>{label.name}</Link></>}</nav>
         <div className="evp-grid">

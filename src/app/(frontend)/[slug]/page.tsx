@@ -6,6 +6,7 @@ import { fmtDate } from '../../../lib/format'
 import { buildMetadata } from '../../../lib/meta'
 import { getPage } from '../../../lib/payload'
 import { breadcrumbSchema } from '../../../lib/schema'
+import { LivePreviewListener } from '../../../components/site/LivePreviewListener'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -27,6 +28,7 @@ export default async function FreePage({ params }: Props) {
   if (!p) notFound()
   return (
     <>
+      {isEnabled && <LivePreviewListener />}
       <section className={`page wrap band ${p.legalNotice ? 'legal' : ''}`}><div className="in">
         <h1 className={p.legalNotice ? 'h-xl' : undefined}>{p.title}</h1>
         {p.intro && <p className="lead">{p.intro}</p>}

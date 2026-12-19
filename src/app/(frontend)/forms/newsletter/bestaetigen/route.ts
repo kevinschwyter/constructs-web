@@ -1,14 +1,23 @@
-import { NextResponse } from 'next/server'
 import { payloadClient } from '../../../../../lib/payload'
+import { isToken } from '../../../../../lib/newsletter/config'
+import { confirm } from '../../../../../lib/newsletter/subscribe'
+import { rateLimited } from '../../../../../lib/rate'
 
 export const dynamic = 'force-dynamic'
+
+const go = (req: Request, path: string) => Response.redirect(new URL(path, req.url), 303)
+
+/** Alte/direkte Links: auf die Bestätigungsseite mit Button weiterleiten (GET bestätigt nie selbst). */
 export async function GET(req: Request) {
   const t = new URL(req.url).searchParams.get('t') || ''
-  if (!/^[a-f0-9]{48}$/.test(t)) return NextResponse.redirect(new URL('/', req.url))
-  const p = await payloadClient()
-  const { docs } = await p.find({ collection: 'subscribers', where: { token: { equals: t } }, limit: 1, depth: 0, overrideAccess: true })
-  if (docs[0]) {
-    await p.update({ collection: 'subscribers', id: docs[0].id, data: { confirmed: true, confirmedAt: new Date().toISOString(), token: `u_${t}` }, overrideAccess: true })
-  }
-  return NextResponse.redirect(new URL('/newsletter-bestaetigt', req.url))
+  return go(req, isToken(t) ? `/newsletter/bestaetigen?t=${t}` : '/newsletter/abgelaufen')
+}
+
+/** Button «Anmeldung bestätigen» auf /newsletter/bestaetigen (Double-Opt-in). */
+export async function POST(req: Request) {
+  if (rateLimited(req, 20)) return go(req, '/newsletter/fehler?grund=limit')
+  const t = new URLSearchParams((await req.text().catch(() => '')).slice(0, 2_000)).get('t') || ''
+  if (!isToken(t)) return go(req, '/newsletter/abgelaufen')
+  const r = await confirm(await payloadClient(), t)
+  return go(req, r === 'ok' ? '/newsletter/bestaetigt' : '/newsletter/abgelaufen')
 }

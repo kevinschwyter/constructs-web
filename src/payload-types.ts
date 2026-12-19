@@ -12,54 +12,7 @@
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "supportedTimezones".
  */
-export type SupportedTimezones =
-  | 'Pacific/Midway'
-  | 'Pacific/Niue'
-  | 'Pacific/Honolulu'
-  | 'Pacific/Rarotonga'
-  | 'America/Anchorage'
-  | 'Pacific/Gambier'
-  | 'America/Los_Angeles'
-  | 'America/Tijuana'
-  | 'America/Denver'
-  | 'America/Phoenix'
-  | 'America/Chicago'
-  | 'America/Guatemala'
-  | 'America/New_York'
-  | 'America/Bogota'
-  | 'America/Caracas'
-  | 'America/Santiago'
-  | 'America/Buenos_Aires'
-  | 'America/Sao_Paulo'
-  | 'Atlantic/South_Georgia'
-  | 'Atlantic/Azores'
-  | 'Atlantic/Cape_Verde'
-  | 'Europe/London'
-  | 'Europe/Berlin'
-  | 'Africa/Lagos'
-  | 'Europe/Athens'
-  | 'Africa/Cairo'
-  | 'Europe/Moscow'
-  | 'Asia/Riyadh'
-  | 'Asia/Dubai'
-  | 'Asia/Baku'
-  | 'Asia/Karachi'
-  | 'Asia/Tashkent'
-  | 'Asia/Calcutta'
-  | 'Asia/Dhaka'
-  | 'Asia/Almaty'
-  | 'Asia/Jakarta'
-  | 'Asia/Bangkok'
-  | 'Asia/Shanghai'
-  | 'Asia/Singapore'
-  | 'Asia/Tokyo'
-  | 'Asia/Seoul'
-  | 'Australia/Brisbane'
-  | 'Australia/Sydney'
-  | 'Pacific/Guam'
-  | 'Pacific/Noumea'
-  | 'Pacific/Auckland'
-  | 'Pacific/Fiji';
+export type SupportedTimezones = 'Europe/Zurich';
 
 export interface Config {
   auth: {
@@ -75,9 +28,11 @@ export interface Config {
     team: Team;
     partners: Partner;
     media: Media;
-    links: Link;
     inquiries: Inquiry;
+    newsletters: Newsletter;
     subscribers: Subscriber;
+    'newsletter-deliveries': NewsletterDelivery;
+    links: Link;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -94,9 +49,11 @@ export interface Config {
     team: TeamSelect<false> | TeamSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
-    links: LinksSelect<false> | LinksSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
+    newsletters: NewslettersSelect<false> | NewslettersSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    'newsletter-deliveries': NewsletterDeliveriesSelect<false> | NewsletterDeliveriesSelect<true>;
+    links: LinksSelect<false> | LinksSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -146,7 +103,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Events erscheinen automatisch auf der Startseite, bei «Events», auf der Label-Seite, in der Sitemap und als Google-Event (Rich Result).
+ * Neue Events zuerst als Entwurf speichern, mit dem Auge-Symbol in der Vorschau prüfen, dann «Änderungen veröffentlichen». Veröffentlichte Events erscheinen automatisch auf der Startseite, unter «Events», auf der Label-Seite und bei Google. Nach dem Datum wandern sie von selbst ins Archiv.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
@@ -156,7 +113,15 @@ export interface Event {
   title: string;
   subtitle?: string | null;
   startDate: string;
+  startDate_tz: SupportedTimezones;
+  /**
+   * Optional. Leer = Google nimmt 6 Stunden nach Beginn an.
+   */
   endDate?: string | null;
+  endDate_tz?: SupportedTimezones;
+  /**
+   * Neue Location direkt mit «+» anlegen.
+   */
   venue?: (number | null) | Venue;
   lineup?:
     | {
@@ -166,6 +131,9 @@ export interface Event {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Ein bis zwei Sätze. Erscheint in Listen, bei Google und beim Teilen.
+   */
   excerpt?: string | null;
   description?: {
     root: {
@@ -182,50 +150,74 @@ export interface Event {
     };
     [k: string]: unknown;
   } | null;
-  flyer?: (number | null) | Media;
-  ticketStatus: 'soon' | 'onsale' | 'few' | 'soldout' | 'door' | 'free' | 'cancelled' | 'postponed';
+  /**
+   * Erscheint auf dem Button als «VVK ab …».
+   */
   presaleStart?: string | null;
+  presaleStart_tz?: SupportedTimezones;
   priceFrom?: number | null;
   ageLimit?: string | null;
+  /**
+   * Der erste Link ist der Haupt-Button. Weitere Links erscheinen darunter.
+   */
   ticketLinks?:
     | {
         label?: string | null;
         provider?: ('eventfrog' | 'ra' | 'seetickets' | 'ticketcorner' | 'petzi' | 'own' | 'other') | null;
         url: string;
+        /**
+         * Wird automatisch gezählt und beim Speichern nicht verändert.
+         */
         clicks?: number | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Nur bei «Ausverkauft»: Der Button führt dann hierhin.
+   */
   waitlistUrl?: string | null;
   aftermovieUrl?: string | null;
   gallery?: (number | Media)[] | null;
   recap?: string | null;
   /**
-   * Leer lassen = wird automatisch aus Titel, Text und Bild erzeugt.
+   * Alles optional. Leer lassen = wird automatisch aus Titel, Text und Bild erzeugt.
    */
   seo?: {
     /**
-     * Max. 60–70 Zeichen.
+     * Höchstens 60–70 Zeichen.
      */
     title?: string | null;
     /**
-     * Max. 150–160 Zeichen. Erscheint bei Google unter dem Titel.
+     * Höchstens 150–160 Zeichen. Erscheint bei Google unter dem Titel.
      */
     description?: string | null;
+    /**
+     * Erscheint, wenn die Seite auf WhatsApp, Instagram oder Facebook geteilt wird.
+     */
     image?: (number | null) | Media;
     noindex?: boolean | null;
   };
   /**
-   * Wird automatisch aus dem Titel erzeugt. Nur Kleinbuchstaben, Zahlen und Bindestriche.
+   * Ändern und «Änderungen veröffentlichen». Bei «Abgesagt» oder «Verschoben» verschwindet der Ticket-Button.
    */
-  slug?: string | null;
+  ticketStatus: 'onsale' | 'few' | 'soldout' | 'soon' | 'door' | 'free' | 'postponed' | 'cancelled';
+  /**
+   * Hochformat (4:5) ideal.
+   */
+  flyer?: (number | null) | Media;
   label?: (number | null) | Label;
   featured?: boolean | null;
+  /**
+   * Wird beim ersten Speichern automatisch erzeugt. Nach dem Veröffentlichen nicht mehr ändern, sonst funktionieren alte Links und QR-Codes nicht mehr.
+   */
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Clubs und Orte, an denen Events stattfinden. Die Adresse erscheint auf der Eventseite, im Kalender-Eintrag und bei Google.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "venues".
  */
@@ -235,17 +227,25 @@ export interface Venue {
   street?: string | null;
   zip?: string | null;
   city?: string | null;
+  /**
+   * Länderkürzel, z. B. CH, DE.
+   */
   country?: string | null;
   website?: string | null;
   /**
    * Leer = wird aus der Adresse erzeugt.
    */
   mapsUrl?: string | null;
+  /**
+   * Angehakt = Strasse und Karte bleiben öffentlich verborgen, nur der Ort wird gezeigt.
+   */
   secretLocation?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * JPG, PNG, WebP, AVIF, GIF, MP4 oder WebM bis 50 MB. Bilder werden automatisch verkleinert und als WebP ausgeliefert. Der Dateiname entsteht aus dem Alt-Text.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -255,11 +255,11 @@ export interface Media {
    * Beschreibe, was zu sehen ist, inkl. Ort/Event. Wichtig für Google, KI-Suche und Barrierefreiheit. Daraus wird auch der Dateiname.
    */
   alt: string;
+  caption?: string | null;
   /**
-   * Leer = aus dem Alt-Text. Ohne Endung.
+   * Leer = aus der Bildbeschreibung. Ohne Endung.
    */
   seoFilename?: string | null;
-  caption?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -307,6 +307,8 @@ export interface Media {
   };
 }
 /**
+ * Eure Eventreihen (Impact Rave, Mode17). Jedes Label hat eine eigene Seite unter /labels/<adresse>.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "labels".
  */
@@ -314,15 +316,12 @@ export interface Label {
   id: number;
   name: string;
   /**
-   * Wird automatisch aus dem Titel erzeugt. Nur Kleinbuchstaben, Zahlen und Bindestriche.
-   */
-  slug?: string | null;
-  /**
    * Ein Satz, erscheint auf der Startseite.
    */
   tagline?: string | null;
   genre?: string | null;
   audience?: string | null;
+  heroImage?: (number | null) | Media;
   description?: {
     root: {
       type: string;
@@ -338,7 +337,6 @@ export interface Label {
     };
     [k: string]: unknown;
   } | null;
-  heroImage?: (number | null) | Media;
   /**
    * Kurze Fakten wie «Gegründet: 2023» oder «Gäste pro Event: 600–1000».
    */
@@ -356,19 +354,29 @@ export interface Label {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Kleinere Zahl = weiter oben.
+   */
   order?: number | null;
   /**
-   * Leer lassen = wird automatisch aus Titel, Text und Bild erzeugt.
+   * Wird beim ersten Speichern automatisch erzeugt. Nach dem Veröffentlichen nicht mehr ändern, sonst funktionieren alte Links und QR-Codes nicht mehr.
+   */
+  slug?: string | null;
+  /**
+   * Alles optional. Leer lassen = wird automatisch aus Titel, Text und Bild erzeugt.
    */
   seo?: {
     /**
-     * Max. 60–70 Zeichen.
+     * Höchstens 60–70 Zeichen.
      */
     title?: string | null;
     /**
-     * Max. 150–160 Zeichen. Erscheint bei Google unter dem Titel.
+     * Höchstens 150–160 Zeichen. Erscheint bei Google unter dem Titel.
      */
     description?: string | null;
+    /**
+     * Erscheint, wenn die Seite auf WhatsApp, Instagram oder Facebook geteilt wird.
+     */
     image?: (number | null) | Media;
     noindex?: boolean | null;
   };
@@ -376,7 +384,7 @@ export interface Label {
   createdAt: string;
 }
 /**
- * Jede Seite ist unter constructs.ch/<slug> erreichbar. Baue Landingpages aus Bausteinen (Hero, Text, Events, FAQ, Newsletter …).
+ * Jede Seite ist unter constructs.ch/<adresse> erreichbar. Baue Landingpages aus Bausteinen (Titelbild, Text, Events, FAQ, Newsletter …). Rechtstexte und Newsletter-Seiten können bearbeitet, aber nicht gelöscht werden.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -384,6 +392,9 @@ export interface Label {
 export interface Page {
   id: number;
   title: string;
+  /**
+   * Ein bis zwei Sätze unter dem Titel.
+   */
   intro?: string | null;
   layout?:
     | (
@@ -393,6 +404,9 @@ export interface Page {
             text?: string | null;
             image?: (number | null) | Media;
             ctaLabel?: string | null;
+            /**
+             * z. B. /events, /go/tickets oder https://…
+             */
             ctaHref?: string | null;
             id?: string | null;
             blockName?: string | null;
@@ -446,7 +460,7 @@ export interface Page {
         | {
             heading?: string | null;
             /**
-             * Wird zusätzlich als FAQ-Schema ausgegeben: gut für Google und KI-Antworten (GEO).
+             * Wird zusätzlich als FAQ-Schema ausgegeben: gut für Google und KI-Antworten.
              */
             items: {
               question: string;
@@ -466,24 +480,30 @@ export interface Page {
           }
       )[]
     | null;
+  /**
+   * Schlichtes Layout mit Stand-Datum.
+   */
   legalNotice?: boolean | null;
   showInFooter?: boolean | null;
   /**
-   * Wird automatisch aus dem Titel erzeugt. Nur Kleinbuchstaben, Zahlen und Bindestriche.
+   * Wird beim ersten Speichern automatisch erzeugt. Bei Rechtstexten und Newsletter-Seiten fest.
    */
   slug?: string | null;
   /**
-   * Leer lassen = wird automatisch aus Titel, Text und Bild erzeugt.
+   * Alles optional. Leer lassen = wird automatisch aus Titel, Text und Bild erzeugt.
    */
   seo?: {
     /**
-     * Max. 60–70 Zeichen.
+     * Höchstens 60–70 Zeichen.
      */
     title?: string | null;
     /**
-     * Max. 150–160 Zeichen. Erscheint bei Google unter dem Titel.
+     * Höchstens 150–160 Zeichen. Erscheint bei Google unter dem Titel.
      */
     description?: string | null;
+    /**
+     * Erscheint, wenn die Seite auf WhatsApp, Instagram oder Facebook geteilt wird.
+     */
     image?: (number | null) | Media;
     noindex?: boolean | null;
   };
@@ -492,6 +512,8 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Referenzen für Firmenkunden (Brand Experiences, Produktionen). Erscheinen unter /projekte.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
  */
@@ -503,6 +525,9 @@ export interface Project {
   client?: string | null;
   location?: string | null;
   services?: ('production' | 'booking' | 'stage' | 'bar' | 'brand' | 'marketing')[] | null;
+  /**
+   * Ein bis zwei Sätze für die Übersicht und Google.
+   */
   summary?: string | null;
   body?: {
     root: {
@@ -522,21 +547,24 @@ export interface Project {
   cover?: (number | null) | Media;
   gallery?: (number | Media)[] | null;
   /**
-   * Wird automatisch aus dem Titel erzeugt. Nur Kleinbuchstaben, Zahlen und Bindestriche.
+   * Wird beim ersten Speichern automatisch erzeugt. Nach dem Veröffentlichen nicht mehr ändern, sonst funktionieren alte Links und QR-Codes nicht mehr.
    */
   slug?: string | null;
   /**
-   * Leer lassen = wird automatisch aus Titel, Text und Bild erzeugt.
+   * Alles optional. Leer lassen = wird automatisch aus Titel, Text und Bild erzeugt.
    */
   seo?: {
     /**
-     * Max. 60–70 Zeichen.
+     * Höchstens 60–70 Zeichen.
      */
     title?: string | null;
     /**
-     * Max. 150–160 Zeichen. Erscheint bei Google unter dem Titel.
+     * Höchstens 150–160 Zeichen. Erscheint bei Google unter dem Titel.
      */
     description?: string | null;
+    /**
+     * Erscheint, wenn die Seite auf WhatsApp, Instagram oder Facebook geteilt wird.
+     */
     image?: (number | null) | Media;
     noindex?: boolean | null;
   };
@@ -545,23 +573,31 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Erscheint unter «Über uns». Das Gruppenbild wird gross oben gezeigt, alle anderen als Portraits.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "team".
  */
 export interface Team {
   id: number;
   /**
-   * Leer lassen = nur Foto.
+   * Angehakt = dieses Foto erscheint gross oben auf «Über uns».
    */
+  isGroupPhoto?: boolean | null;
   name?: string | null;
   role?: string | null;
   photo?: (number | null) | Media;
   instagram?: string | null;
+  /**
+   * Kleinere Zahl = weiter vorne.
+   */
   order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Venues und Brands, mit denen ihr gearbeitet habt. Erscheinen unter «Über uns».
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "partners".
  */
@@ -569,50 +605,26 @@ export interface Partner {
   id: number;
   name: string;
   type?: ('venue' | 'brand' | 'ticketing' | 'service') | null;
+  /**
+   * Am besten PNG oder WebP mit transparentem Hintergrund.
+   */
   logo?: (number | null) | Media;
   url?: string | null;
+  /**
+   * Kleinere Zahl = weiter vorne.
+   */
   order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Kurzlinks wie constructs.ch/go/impact-tickets für Bio, QR-Codes und Stories. Ziel jederzeit änderbar, ohne neuen QR-Code.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "links".
- */
-export interface Link {
-  id: number;
-  title: string;
-  destination: string;
-  /**
-   * Wenn gesetzt, führt der Link immer zum aktuellen Haupt-Ticketlink dieses Events.
-   */
-  event?: (number | null) | Event;
-  utm?: {
-    source?: string | null;
-    medium?: string | null;
-    campaign?: string | null;
-  };
-  /**
-   * Wird automatisch aus dem Titel erzeugt. Nur Kleinbuchstaben, Zahlen und Bindestriche.
-   */
-  slug?: string | null;
-  active?: boolean | null;
-  clicks?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Alle Anfragen aus dem Kontaktformular. Status pflegen, damit nichts liegen bleibt.
+ * Alle Anfragen aus dem Kontaktformular. Status nachführen, damit nichts liegen bleibt. Anfragen ohne Auftrag werden 24 Monate nach dem letzten Kontakt automatisch gelöscht (Datenschutz).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inquiries".
  */
 export interface Inquiry {
   id: number;
-  status?: ('new' | 'open' | 'offer' | 'done' | 'declined') | null;
-  type?: ('production' | 'brand' | 'booking' | 'venue' | 'press' | 'jobs' | 'other') | null;
   name: string;
   company?: string | null;
   email: string;
@@ -621,13 +633,76 @@ export interface Inquiry {
   guests?: string | null;
   budget?: string | null;
   message: string;
+  /**
+   * Nur fürs Team sichtbar: was besprochen, offeriert, abgemacht wurde.
+   */
   internalNotes?: string | null;
+  /**
+   * «Auftrag erhalten» = wird nicht automatisch gelöscht.
+   */
+  status?: ('new' | 'open' | 'offer' | 'won' | 'done' | 'declined') | null;
+  type?: ('production' | 'brand' | 'booking' | 'venue' | 'press' | 'jobs' | 'other') | null;
+  /**
+   * Wird bei Status- oder Notiz-Änderung automatisch gesetzt. Davon hängt die Löschfrist ab.
+   */
+  lastContact?: string | null;
+  /**
+   * Formular, über das die Anfrage kam.
+   */
   source?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Anmeldungen mit Double-Opt-in. Export als CSV über /api/export/subscribers (eingeloggt).
+ * Neue Ausgabe anlegen, Events auswählen, rechts die Vorschau prüfen, Testmail an dich schicken, dann «An alle senden». Verschickte Ausgaben bleiben als Archiv; für eine ähnliche Ausgabe «Duplizieren».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletters".
+ */
+export interface Newsletter {
+  id: number;
+  /**
+   * Kurz und konkret, z. B. «Impact Rave am 31.01. – Vorverkauf läuft». Erscheint auch als grosse Überschrift in der Mail.
+   */
+  subject: string;
+  /**
+   * Ein Satz, der im Posteingang neben dem Betreff erscheint, z. B. «Line-up, Location und Early-Bird-Tickets».
+   */
+  preheader?: string | null;
+  /**
+   * Ein paar Sätze zum Einstieg. Leerzeile = neuer Absatz. Links (https://…) werden automatisch klickbar. Hat jemand einen Vornamen angegeben, steht davor «Hi Vorname».
+   */
+  intro?: string | null;
+  /**
+   * Events auswählen, die du anpreisen willst (Reihenfolge per Ziehen). Flyer, Datum, Ort, Label, Line-up und der Ticket-Button mit aktuellem Status kommen automatisch aus dem Event.
+   */
+  events?: (number | Event)[] | null;
+  textTitle?: string | null;
+  /**
+   * Erscheint unter den Events. Leerzeile = neuer Absatz.
+   */
+  text?: string | null;
+  ctaLabel?: string | null;
+  ctaUrl?: string | null;
+  status?: ('draft' | 'sending' | 'paused' | 'sent' | 'partial' | 'failed') | null;
+  finishedAt?: string | null;
+  sentCount?: number | null;
+  failedCount?: number | null;
+  skippedCount?: number | null;
+  recipients?: number | null;
+  startedAt?: string | null;
+  heartbeatAt?: string | null;
+  stopRequested?: boolean | null;
+  lastError?: string | null;
+  sentBy?: string | null;
+  snapshotSubject?: string | null;
+  snapshotHtml?: string | null;
+  snapshotText?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Wer sich auf der Webseite anmeldet und den Link in der Bestätigungsmail klickt, ist «Aktiv» und bekommt den Newsletter. Neue Adressen kommen nur über das Anmeldeformular dazu (Einwilligungsnachweis). Wer sich abmeldet, wird sofort gelöscht. Export der aktiven Adressen (Excel/CSV) für Admins auf der OS-Startseite.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subscribers".
@@ -636,20 +711,91 @@ export interface Subscriber {
   id: number;
   email: string;
   firstName?: string | null;
+  /**
+   * Nur «Aktiv» bekommt den Newsletter. Zum Abmelden einer Person den Eintrag löschen.
+   */
+  status: 'pending' | 'active';
   confirmed?: boolean | null;
+  requestedAt?: string | null;
   confirmedAt?: string | null;
+  /**
+   * Wo die Anmeldung stattfand, z. B. footer = Fusszeile.
+   */
   source?: string | null;
+  consentVersion?: string | null;
   consentText?: string | null;
-  token?: string | null;
+  confirmTokenHash?: string | null;
+  confirmExpires?: string | null;
+  unsubToken?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-deliveries".
+ */
+export interface NewsletterDelivery {
+  id: number;
+  newsletterId: number;
+  subscriberId: number;
+  email?: string | null;
+  status: 'queued' | 'sending' | 'sent' | 'failed' | 'skipped';
+  error?: string | null;
+  sentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Kurzlinks wie constructs.ch/go/impact-tickets für Instagram-Bio, QR-Codes und Stories. Das Ziel kannst du jederzeit ändern, der gedruckte QR-Code bleibt gültig.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "links".
+ */
+export interface Link {
+  id: number;
+  title: string;
+  /**
+   * Wohin der Link führt: https://… oder eine Seite hier wie /events.
+   */
+  destination: string;
+  /**
+   * Wenn gesetzt, führt der Link zum aktuellen Haupt-Ticketlink des Events (das Ziel oben gilt dann nur als Ersatz).
+   */
+  event?: (number | null) | Event;
+  /**
+   * Damit Google Analytics und der Ticketanbieter sehen, woher die Klicks kommen. Leer lassen geht auch.
+   */
+  utm?: {
+    source?: string | null;
+    medium?: string | null;
+    /**
+     * Leer = Adresse des Links
+     */
+    campaign?: string | null;
+  };
+  /**
+   * Der Teil nach constructs.ch/go/. Nach dem Drucken eines QR-Codes nicht mehr ändern.
+   */
+  slug?: string | null;
+  /**
+   * Inaktive Links führen auf die Startseite.
+   */
+  active?: boolean | null;
+  clicks?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Wer sich im OS anmelden darf. «Redaktion» kann Inhalte, Events und Anfragen bearbeiten, «Admin» zusätzlich Benutzer und Einstellungen.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  /**
+   * Vorname reicht. Erscheint in der Begrüssung im OS.
+   */
   name: string;
   role: 'admin' | 'editor';
   updatedAt: string;
@@ -729,16 +875,24 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
-        relationTo: 'links';
-        value: number | Link;
-      } | null)
-    | ({
         relationTo: 'inquiries';
         value: number | Inquiry;
       } | null)
     | ({
+        relationTo: 'newsletters';
+        value: number | Newsletter;
+      } | null)
+    | ({
         relationTo: 'subscribers';
         value: number | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'newsletter-deliveries';
+        value: number | NewsletterDelivery;
+      } | null)
+    | ({
+        relationTo: 'links';
+        value: number | Link;
       } | null)
     | ({
         relationTo: 'users';
@@ -794,7 +948,9 @@ export interface EventsSelect<T extends boolean = true> {
   title?: T;
   subtitle?: T;
   startDate?: T;
+  startDate_tz?: T;
   endDate?: T;
+  endDate_tz?: T;
   venue?: T;
   lineup?:
     | T
@@ -806,9 +962,8 @@ export interface EventsSelect<T extends boolean = true> {
       };
   excerpt?: T;
   description?: T;
-  flyer?: T;
-  ticketStatus?: T;
   presaleStart?: T;
+  presaleStart_tz?: T;
   priceFrom?: T;
   ageLimit?: T;
   ticketLinks?:
@@ -832,9 +987,11 @@ export interface EventsSelect<T extends boolean = true> {
         image?: T;
         noindex?: T;
       };
-  slug?: T;
+  ticketStatus?: T;
+  flyer?: T;
   label?: T;
   featured?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -845,12 +1002,11 @@ export interface EventsSelect<T extends boolean = true> {
  */
 export interface LabelsSelect<T extends boolean = true> {
   name?: T;
-  slug?: T;
   tagline?: T;
   genre?: T;
   audience?: T;
-  description?: T;
   heroImage?: T;
+  description?: T;
   facts?:
     | T
     | {
@@ -866,6 +1022,7 @@ export interface LabelsSelect<T extends boolean = true> {
         id?: T;
       };
   order?: T;
+  slug?: T;
   seo?:
     | T
     | {
@@ -1021,6 +1178,7 @@ export interface ProjectsSelect<T extends boolean = true> {
  * via the `definition` "team_select".
  */
 export interface TeamSelect<T extends boolean = true> {
+  isGroupPhoto?: T;
   name?: T;
   role?: T;
   photo?: T;
@@ -1048,8 +1206,8 @@ export interface PartnersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  seoFilename?: T;
   caption?: T;
+  seoFilename?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1108,6 +1266,91 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries_select".
+ */
+export interface InquiriesSelect<T extends boolean = true> {
+  name?: T;
+  company?: T;
+  email?: T;
+  phone?: T;
+  eventDate?: T;
+  guests?: T;
+  budget?: T;
+  message?: T;
+  internalNotes?: T;
+  status?: T;
+  type?: T;
+  lastContact?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletters_select".
+ */
+export interface NewslettersSelect<T extends boolean = true> {
+  subject?: T;
+  preheader?: T;
+  intro?: T;
+  events?: T;
+  textTitle?: T;
+  text?: T;
+  ctaLabel?: T;
+  ctaUrl?: T;
+  status?: T;
+  finishedAt?: T;
+  sentCount?: T;
+  failedCount?: T;
+  skippedCount?: T;
+  recipients?: T;
+  startedAt?: T;
+  heartbeatAt?: T;
+  stopRequested?: T;
+  lastError?: T;
+  sentBy?: T;
+  snapshotSubject?: T;
+  snapshotHtml?: T;
+  snapshotText?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  firstName?: T;
+  status?: T;
+  confirmed?: T;
+  requestedAt?: T;
+  confirmedAt?: T;
+  source?: T;
+  consentVersion?: T;
+  consentText?: T;
+  confirmTokenHash?: T;
+  confirmExpires?: T;
+  unsubToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-deliveries_select".
+ */
+export interface NewsletterDeliveriesSelect<T extends boolean = true> {
+  newsletterId?: T;
+  subscriberId?: T;
+  email?: T;
+  status?: T;
+  error?: T;
+  sentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "links_select".
  */
 export interface LinksSelect<T extends boolean = true> {
@@ -1124,41 +1367,6 @@ export interface LinksSelect<T extends boolean = true> {
   slug?: T;
   active?: T;
   clicks?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "inquiries_select".
- */
-export interface InquiriesSelect<T extends boolean = true> {
-  status?: T;
-  type?: T;
-  name?: T;
-  company?: T;
-  email?: T;
-  phone?: T;
-  eventDate?: T;
-  guests?: T;
-  budget?: T;
-  message?: T;
-  internalNotes?: T;
-  source?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subscribers_select".
- */
-export interface SubscribersSelect<T extends boolean = true> {
-  email?: T;
-  firstName?: T;
-  confirmed?: T;
-  confirmedAt?: T;
-  source?: T;
-  consentText?: T;
-  token?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1228,6 +1436,8 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Texte der Startseite. Events, Labels und Partner erscheinen automatisch, hier nur die festen Texte.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home".
  */
@@ -1252,6 +1462,9 @@ export interface Home {
             text?: string | null;
             image?: (number | null) | Media;
             ctaLabel?: string | null;
+            /**
+             * z. B. /events, /go/tickets oder https://…
+             */
             ctaHref?: string | null;
             id?: string | null;
             blockName?: string | null;
@@ -1305,7 +1518,7 @@ export interface Home {
         | {
             heading?: string | null;
             /**
-             * Wird zusätzlich als FAQ-Schema ausgegeben: gut für Google und KI-Antworten (GEO).
+             * Wird zusätzlich als FAQ-Schema ausgegeben: gut für Google und KI-Antworten.
              */
             items: {
               question: string;
@@ -1329,6 +1542,8 @@ export interface Home {
   createdAt?: string | null;
 }
 /**
+ * Menü oben auf jeder Seite. Reihenfolge per Ziehen ändern.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "navigation".
  */
@@ -1338,14 +1553,14 @@ export interface Navigation {
     | {
         label: string;
         /**
-         * Intern: /events · Extern: https://… · Smart Link: /go/slug
+         * Intern: /events · Extern: https://… · Smart Link: /go/name
          */
         href: string;
         children?:
           | {
               label: string;
               /**
-               * Intern: /events · Extern: https://… · Smart Link: /go/slug
+               * Intern: /events · Extern: https://… · Smart Link: /go/name
                */
               href: string;
               id?: string | null;
@@ -1360,7 +1575,7 @@ export interface Navigation {
   createdAt?: string | null;
 }
 /**
- * Firmendaten, Social Links, Tracking-IDs und Google-Verknüpfungen.
+ * Firmendaten, Social Links, Tracking-IDs und Google-Verknüpfungen. Nur für Admins.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings".
@@ -1369,6 +1584,9 @@ export interface Setting {
   id: number;
   siteName: string;
   claim?: string | null;
+  /**
+   * Gilt für Seiten ohne eigene Beschreibung. Höchstens 170 Zeichen.
+   */
   description?: string | null;
   company?: {
     legalName?: string | null;
@@ -1376,6 +1594,9 @@ export interface Setting {
     zip?: string | null;
     city?: string | null;
     region?: string | null;
+    /**
+     * Länderkürzel, z. B. CH.
+     */
     country?: string | null;
     email?: string | null;
     phone?: string | null;
@@ -1395,6 +1616,9 @@ export interface Setting {
     | null;
   whatsappCommunity?: string | null;
   ga4Id?: string | null;
+  /**
+   * Achtung: Der Tag Manager lädt alles, was in ihm eingerichtet ist. Jedes Tag im GTM muss den Consent Mode beachten (Einwilligungsprüfung aktiv), sonst wird ohne Zustimmung getrackt. Im Zweifel leer lassen und nur die IDs oben nutzen.
+   */
   gtmId?: string | null;
   metaPixelId?: string | null;
   tiktokPixelId?: string | null;
@@ -1413,6 +1637,9 @@ export interface Setting {
    * Erhöhen, wenn neue Dienste dazukommen: Banner erscheint dann bei allen erneut.
    */
   consentVersion?: number | null;
+  /**
+   * Erscheint nur, wenn oben unter «Tracking & Pixel» eine ID eingetragen ist.
+   */
   consentText?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;

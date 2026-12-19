@@ -54,12 +54,12 @@ const siteCsp = csp({
   'frame-ancestors': ["'self'"], // eigene Domain: Live-Vorschau im OS
 })
 
-/** CONSTRUCTS OS (Payload-Admin): keine Tracker, sonst wie die Seite. Gravatar = Profilbild im OS. */
+/** CONSTRUCTS OS (Payload-Admin): keine Tracker, kein Gravatar (Avatar 'default'). Newsletter-Vorschau = iframe mit srcdoc (erbt diese CSP). */
 const adminCsp = csp({
   'default-src': ["'self'"],
   'script-src': ["'self'", "'unsafe-inline'"],
   'style-src': ["'self'", "'unsafe-inline'"],
-  'img-src': ["'self'", 'data:', 'blob:', 'https://www.gravatar.com'],
+  'img-src': ["'self'", 'data:', 'blob:'],
   'font-src': ["'self'", 'data:'],
   'connect-src': ["'self'"],
   'media-src': ["'self'", 'blob:'],
@@ -99,6 +99,8 @@ const security = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
+  // Uploads im OS bis 50 MB (Payload-Limit); Next begrenzt Anfragen durch den Proxy sonst auf 10 MB
+  experimental: { proxyClientMaxBodySize: '60mb' },
   images: {
     formats: ['image/avif', 'image/webp'],
     localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/**' }],
@@ -126,6 +128,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/admin', destination: '/os', permanent: false },
+      { source: '/login', destination: '/os/login', permanent: false },
+      { source: '/dashboard', destination: '/os', permanent: false },
+      { source: '/cms', destination: '/os', permanent: false },
       { source: '/legal', destination: '/impressum', permanent: true },
       { source: '/labels/sidequest', destination: '/events', permanent: false },
       { source: '/labels/students-zh', destination: '/events', permanent: false },

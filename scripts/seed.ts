@@ -9,6 +9,7 @@ import path from 'path'
 import { getPayload } from 'payload'
 import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
 import config from '../src/payload.config'
+import { CONSENT_TEXT } from '../src/globals/Settings'
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const md = (f: string) => fs.readFileSync(path.join(root, 'seed/legal', f), 'utf8')
@@ -28,7 +29,8 @@ async function run() {
   const password = process.env.SEED_ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url')
   if (users.totalDocs === 0) {
     await payload.create({ collection: 'users', data: { email, password, name: 'CONSTRUCTS Admin', role: 'admin' } })
-    console.log(`\n  OS-Login: ${email} / ${password}\n  (Passwort nach dem ersten Login ändern)\n`)
+    if (process.env.SEED_ADMIN_PASSWORD) console.log(`\n  OS-Login: ${email} (Passwort aus SEED_ADMIN_PASSWORD)\n`)
+    else console.log(`\n  OS-Login: ${email} / ${password}\n  Einmal-Passwort: wird nur jetzt angezeigt. Nach dem ersten Login unter «Konto» ändern.\n`)
   }
 
   // Bilder (SEO-Dateinamen)
@@ -67,6 +69,7 @@ async function run() {
         { label: 'Mode17', url: 'https://www.instagram.com/mode17.zurich/' },
       ],
       consentVersion: 1,
+      consentText: CONSENT_TEXT,
     },
   })
   await payload.updateGlobal({
@@ -93,7 +96,7 @@ async function run() {
       kicker: 'Brand experience & event agency, Zürich',
       headline: 'We construct your nightlife experience.',
       labelsTitle: 'Unsere Labels',
-      labelsText: 'Vier Crowds, vier Sounds, eine Crew hinter der Produktion.',
+      labelsText: 'Zwei Labels, zwei Sounds, eine Crew hinter der Produktion.',
       services: [
         { title: 'Eventproduktion', text: 'Konzept, Bewilligungen, Planung, technische Koordination und Ablauf am Abend.' },
         { title: 'Artist Booking', text: 'Internationale und lokale Line-ups: Angebote, Rider, Reisen, Hotel und Hospitality.' },
@@ -133,13 +136,13 @@ async function run() {
 
   // Events
   const E = async (data: Record<string, unknown>) => payload.create({ collection: 'events', data: { _status: 'published', ...data } as never })
-  await E({
+  const evMode17 = await E({
     title: 'Mode17', subtitle: 'Trance & Bounce, full local', label: mode17.id, venue: dynamo.id,
     startDate: '2026-12-26T21:00:00.000Z', endDate: '2026-12-27T03:00:00.000Z', ageLimit: '18+', ticketStatus: 'onsale', featured: true,
     excerpt: 'Mode17 am 26. Dezember im Dynamo Zürich: Trance und Bounce mit lokalen b2b-Sets.',
     ticketLinks: [{ label: 'Tickets sichern', provider: 'eventfrog', url: 'https://eventfrog.ch/mode17' }],
   })
-  await E({
+  const evImpact = await E({
     title: 'Impact Rave', subtitle: 'Off-Location im Tram Depot', label: impact.id, venue: tram.id,
     startDate: '2027-02-13T21:00:00.000Z', endDate: '2027-02-14T05:00:00.000Z', ageLimit: '18+', ticketStatus: 'soon',
     lineup: [{ name: 'ECZODIA' }, { name: 'KAAI' }, { name: 'Locals' }],
@@ -156,7 +159,7 @@ async function run() {
   await P({ title: 'Impact Rave', date: '2026-04-03', location: 'MÄX, Zürich', services: ['production', 'booking'], summary: 'Hard-Techno-Nacht im MÄX.' })
 
   // Team
-  await payload.create({ collection: 'team', data: { name: 'CONSTRUCTS Crew', role: 'Gruppenbild', photo: groupPhoto.id, order: 0 } })
+  await payload.create({ collection: 'team', data: { name: 'CONSTRUCTS Crew', role: 'Gruppenbild', isGroupPhoto: true, photo: groupPhoto.id, order: 0 } })
   for (let i = 0; i < portraits.length; i++) await payload.create({ collection: 'team', data: { name: crew[i].name, role: crew[i].role, photo: portraits[i].id, order: i + 1 } as never })
 
   // Partner
@@ -187,8 +190,19 @@ async function run() {
       ] },
     ],
   })
-  await page('Anmeldung bestätigt', 'newsletter-bestaetigt', null, { intro: 'Danke! Deine Anmeldung ist bestätigt. Du hörst von uns, sobald das nächste Event ansteht.', seo: { noindex: true }, layout: [{ blockType: 'events', heading: 'Nächste Events', limit: 4 }] })
-  await page('Abgemeldet', 'newsletter-abgemeldet', null, { intro: 'Du bist vom Newsletter abgemeldet und wir haben deine Daten gelöscht.', seo: { noindex: true } })
+  // Newsletter: Bestätigungs-/Abmeldeseiten sind feste Seiten unter /newsletter/… (src/app/(frontend)/newsletter)
+  // Beispiel-Ausgabe als Entwurf, damit der Builder im OS nicht leer ist
+  await payload.create({
+    collection: 'newsletters',
+    data: {
+      subject: 'Mode17 im Dynamo und Impact Rave im Tram Depot',
+      preheader: 'Zwei Nächte, zwei Sounds: Trance & Bounce am 26.12., Hard Techno an der Off-Location im Februar.',
+      intro: 'Das Jahr ist noch nicht vorbei. Am 26. Dezember holt Mode17 Trance und Bounce ins Dynamo, und im Februar geht Impact Rave zurück an eine Off-Location: das Tram Depot.\n\nTickets für Mode17 gibt es jetzt, der Vorverkauf für Impact Rave startet bald. Wer angemeldet ist, erfährt es zuerst.',
+      events: [evMode17.id, evImpact.id],
+      ctaLabel: 'Alle Events ansehen',
+      ctaUrl: '/events',
+    },
+  })
 
   // Smart Links (Beispiele)
   await payload.create({ collection: 'links', data: { title: 'Instagram Bio', slug: 'bio', destination: '/events', utm: { source: 'instagram', medium: 'bio', campaign: 'bio' }, active: true } })

@@ -1,10 +1,12 @@
+import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { Img } from '../../../../components/site/Img'
 import { JsonLd } from '../../../../components/site/JsonLd'
 import { RichText } from '../../../../components/site/RichText'
 import { fmtDate } from '../../../../lib/format'
 import { buildMetadata } from '../../../../lib/meta'
-import { getProject } from '../../../../lib/payload'
+import { getProject, payloadClient } from '../../../../lib/payload'
+import { LivePreviewListener } from '../../../../components/site/LivePreviewListener'
 import { breadcrumbSchema } from '../../../../lib/schema'
 import Link from 'next/link'
 
@@ -26,10 +28,14 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function ProjectPage({ params }: Props) {
-  const p = await getProject((await params).slug)
+  const { slug } = await params
+  const { isEnabled: draft } = await draftMode()
+  // Vorschau aus dem OS: auch Entwürfe zeigen
+  const p = draft ? (await (await payloadClient()).find({ collection: 'projects', where: { slug: { equals: slug } }, draft: true, overrideAccess: true, limit: 1, depth: 2 })).docs[0] : await getProject(slug)
   if (!p) notFound()
   return (
     <article className="page wrap band"><div className="in">
+      {draft && <LivePreviewListener />}
       <nav className="crumbs" aria-label="Brotkrumen"><Link href="/projekte">Projekte</Link></nav>
       <h1>{p.title}</h1>
       <dl className="facts facts-row">
