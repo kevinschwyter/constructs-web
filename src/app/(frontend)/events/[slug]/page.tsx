@@ -8,9 +8,9 @@ import { RichText } from '../../../../components/site/RichText'
 import { SmartLink } from '../../../../components/site/SmartLink'
 import { TicketButton } from '../../../../components/site/TicketButton'
 import type { Label } from '../../../../payload-types'
-import { abs, fmtLong, fmtTime, isVenue, mapsUrl, mediaUrl } from '../../../../lib/format'
+import { abs, fmtDayMonthYear, fmtLong, fmtTime, isVenue, mapsUrl, mediaUrl } from '../../../../lib/format'
 import { buildMetadata } from '../../../../lib/meta'
-import { getEvent, getUpcomingEvents } from '../../../../lib/payload'
+import { getEvent, getSettings, getUpcomingEvents } from '../../../../lib/payload'
 import { breadcrumbSchema, eventSchema } from '../../../../lib/schema'
 import { StickyCta } from '../../../../components/site/StickyCta'
 import { ShareButton } from '../../../../components/site/ShareButton'
@@ -22,8 +22,25 @@ export async function generateMetadata({ params }: Props) {
   const e = await getEvent(slug)
   if (!e) return {}
   const v = isVenue(e.venue) ? e.venue : null
-  const desc = e.excerpt || `${e.title} am ${fmtLong(e.startDate)}${v ? ` im ${v.name}, ${v.city}` : ''}. Line-up, Infos und Tickets.`
-  return buildMetadata({ title: `${e.title} – ${fmtLong(e.startDate)}${v ? `, ${v.name}` : ''}`, description: desc, path: `/events/${e.slug}`, image: e.flyer, seo: e.seo })
+  const label = e.label && typeof e.label === 'object' ? (e.label as Label) : null
+  const past = new Date(e.startDate).getTime() < Date.now() - 6 * 3600e3
+  const where = v ? `${v.name}${v.city ? ` ${v.city}` : ''}` : 'Zürich'
+  const acts = (e.lineup || []).map((a) => a.name).filter(Boolean)
+  const base =
+    e.excerpt ||
+    `${e.title}${e.subtitle ? ` (${e.subtitle})` : ''} am ${fmtLong(e.startDate)} ab ${fmtTime(e.startDate)} Uhr im ${where}${label?.genre ? `: ${label.genre}` : ''}${acts.length ? ` mit ${acts.join(', ')}` : ''}.`
+  const tail = past
+    ? ''
+    : ({ soon: ' Vorverkauf folgt.', soldout: ' Ausverkauft.', cancelled: ' Abgesagt.', postponed: ' Verschoben.', door: ' Tickets an der Abendkasse.', free: ' Gästeliste und Infos.' } as Record<string, string>)[e.ticketStatus] ??
+      `${e.priceFrom != null ? ` Tickets ab CHF ${e.priceFrom}.` : ' Alle Infos und Tickets.'}`
+  return buildMetadata({
+    title: `${e.title} – ${fmtDayMonthYear(e.startDate)}, ${where}`,
+    description: base + tail,
+    path: `/events/${e.slug}`,
+    image: e.flyer,
+    imageAlt: `Flyer ${e.title}, ${fmtLong(e.startDate)}, ${where}`,
+    seo: e.seo,
+  })
 }
 
 export default async function EventPage({ params }: Props) {
@@ -108,7 +125,7 @@ export default async function EventPage({ params }: Props) {
           </section>
         )}
       </div>
-      <JsonLd data={eventSchema(e)} />
+      <JsonLd data={eventSchema(e, await getSettings())} />
       <JsonLd data={breadcrumbSchema([{ name: 'Start', path: '/' }, { name: 'Events', path: '/events' }, { name: e.title, path: `/events/${e.slug}` }])} />
     </article>
   )

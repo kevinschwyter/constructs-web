@@ -4,13 +4,14 @@ import { EventList } from '../../components/site/EventList'
 import { Logo3D } from '../../components/site/Logo3D'
 import { Ticker } from '../../components/site/Ticker'
 import { FitSide } from '../../components/site/FitSide'
+import { JsonLd } from '../../components/site/JsonLd'
 import { buildMetadata } from '../../lib/meta'
+import { eventListSchema } from '../../lib/schema'
 import { getHome, getLabels, getSettings, getUpcomingEvents } from '../../lib/payload'
 
 export async function generateMetadata() {
   const s = await getSettings()
-  const m = await buildMetadata({ title: `${s.siteName || 'CONSTRUCTS'} – Eventagentur & Techno-Raves in Zürich`, description: s.description, path: '/' })
-  return { ...m, title: { absolute: m.title as string } }
+  return buildMetadata({ title: `${s.siteName || 'CONSTRUCTS'} – Eventagentur & Techno-Raves in Zürich`, description: s.description, path: '/', absoluteTitle: true })
 }
 
 export default async function HomePage() {
@@ -81,6 +82,7 @@ export default async function HomePage() {
       </section>
 
       <Blocks blocks={home.extraBlocks} />
+      {events.length > 0 && <JsonLd data={eventListSchema(events, 'Kommende Events von CONSTRUCTS')} />}
     </>
   )
 }

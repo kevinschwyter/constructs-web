@@ -3,14 +3,19 @@ import { EventList } from '../../../components/site/EventList'
 import { JsonLd } from '../../../components/site/JsonLd'
 import { fmtDate, venueLine } from '../../../lib/format'
 import { buildMetadata } from '../../../lib/meta'
-import { getPastEvents, getUpcomingEvents } from '../../../lib/payload'
-import { breadcrumbSchema, eventSchema } from '../../../lib/schema'
+import { getPastEvents, getSettings, getUpcomingEvents } from '../../../lib/payload'
+import { breadcrumbSchema, eventListSchema, eventSchema } from '../../../lib/schema'
 
 export const generateMetadata = () =>
-  buildMetadata({ title: 'Events & Tickets – Hard Techno & Trance in Zürich', description: 'Alle kommenden Events von CONSTRUCTS: Impact Rave und Mode17. Datum, Line-up, Location und Tickets auf einen Blick.', path: '/events' })
+  buildMetadata({
+    title: 'Events & Tickets – Hard Techno & Trance Zürich',
+    description: 'Alle kommenden Raves von CONSTRUCTS in Zürich: Hard Techno mit Impact Rave, Trance und Bounce mit Mode17. Datum, Line-up, Location und Tickets.',
+    path: '/events',
+  })
 
 export default async function EventsPage() {
   const [up, past] = await Promise.all([getUpcomingEvents(50), getPastEvents(40)])
+  const s = await getSettings() // für JSON-LD (gecacht)
   return (
     <section className="page wrap band">
       <div className="in">
@@ -33,7 +38,8 @@ export default async function EventsPage() {
           </div>
         )}
       </div>
-      {up.map((e) => <JsonLd key={e.id} data={eventSchema(e)} />)}
+      {up.map((e) => <JsonLd key={e.id} data={eventSchema(e, s)} />)}
+      {up.length > 0 && <JsonLd data={eventListSchema(up, 'Kommende Events')} />}
       <JsonLd data={breadcrumbSchema([{ name: 'Start', path: '/' }, { name: 'Events', path: '/events' }])} />
     </section>
   )

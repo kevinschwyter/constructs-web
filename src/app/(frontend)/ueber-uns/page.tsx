@@ -2,10 +2,16 @@ import { Img } from '../../../components/site/Img'
 import { buildMetadata } from '../../../lib/meta'
 import { getHome, getPartners, getSettings, getTeam } from '../../../lib/payload'
 import { mediaUrl } from '../../../lib/format'
+import { JsonLd } from '../../../components/site/JsonLd'
+import { aboutPageSchema, breadcrumbSchema } from '../../../lib/schema'
 import Link from 'next/link'
 
 export const generateMetadata = () =>
-  buildMetadata({ title: 'Über uns – Eventagentur aus Zürich', description: 'CONSTRUCTS ist eine Zürcher Agentur für Raves, Clubnächte und Brand Experiences. Konzept, Artists, Bühne, Licht, Bar und Crew aus einer Hand.', path: '/ueber-uns' })
+  buildMetadata({
+    title: 'Über uns – Eventagentur in Zürich',
+    description: 'CONSTRUCTS ist eine Zürcher Eventagentur für Raves, Clubnächte und Brand Experiences: Konzept, Artists, Bühne, Licht, Bar und Crew aus einer Hand.',
+    path: '/ueber-uns',
+  })
 
 export default async function AboutPage() {
   const [home, team, partners, s] = await Promise.all([getHome(), getTeam(), getPartners(), getSettings()])
@@ -42,6 +48,8 @@ export default async function AboutPage() {
         </div>
       </div></section>
 
+      <JsonLd data={aboutPageSchema(s, team)} />
+      <JsonLd data={breadcrumbSchema([{ name: 'Start', path: '/' }, { name: 'Über uns', path: '/ueber-uns' }])} />
       <section className="wrap band pt0" id="partner"><div className="in">
         <div className="sec-h"><h2 className="h-xl">Partner</h2><p>Venues und Brands, mit denen wir Nächte gebaut haben.</p></div>
         <ul className="wall">

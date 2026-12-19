@@ -14,7 +14,15 @@ const SVC: Record<string, string> = { production: 'Eventproduktion', booking: 'A
 export async function generateMetadata({ params }: Props) {
   const p = await getProject((await params).slug)
   if (!p) return {}
-  return buildMetadata({ title: p.title, description: p.summary, path: `/projekte/${p.slug}`, image: p.cover, seo: p.seo, type: 'article' })
+  const svc = (p.services || []).map((s) => SVC[s] || s)
+  return buildMetadata({
+    title: `${p.title}${p.location ? ` (${p.location})` : ''} – Projekt`,
+    description: [p.summary, p.client ? `Partner: ${p.client}.` : '', svc.length ? `Leistungen: ${svc.join(', ')}.` : ''].filter(Boolean).join(' '),
+    path: `/projekte/${p.slug}`,
+    image: p.cover,
+    seo: p.seo,
+    type: 'article',
+  })
 }
 
 export default async function ProjectPage({ params }: Props) {

@@ -12,7 +12,12 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props) {
   const p = await getPage((await params).slug)
   if (!p) return {}
-  return buildMetadata({ title: p.title, description: p.intro, path: `/${p.slug}`, seo: p.seo })
+  return buildMetadata({
+    title: p.title,
+    description: p.intro || `${p.title} der CONSTRUCTS GmbH, Eventagentur aus Zürich für Raves, Clubnächte und Brand Experiences.`,
+    path: `/${p.slug}`,
+    seo: p.seo,
+  })
 }
 
 export default async function FreePage({ params }: Props) {

@@ -8,7 +8,7 @@ import { JsonLd } from '../../components/site/JsonLd'
 import { Preloader } from '../../components/site/Preloader'
 import { Tracking } from '../../components/site/Tracking'
 import { SITE_URL } from '../../lib/format'
-import { getSettings } from '../../lib/payload'
+import { getHome, getLabels, getSettings } from '../../lib/payload'
 import { organizationSchema, websiteSchema } from '../../lib/schema'
 import './styles.css'
 
@@ -34,6 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${name} – Eventagentur & Techno-Raves in Zürich`, template: `%s | ${name}` },
     description: s.description || undefined,
     applicationName: name,
+    creator: s.company?.legalName || 'CONSTRUCTS GmbH',
+    publisher: s.company?.legalName || 'CONSTRUCTS GmbH',
+    category: 'Events',
     authors: [{ name: s.company?.legalName || 'CONSTRUCTS GmbH' }],
     formatDetection: { telephone: false },
     icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }, { url: '/favicon-32.png', sizes: '32x32' }], apple: '/apple-touch-icon.png' },
@@ -48,13 +51,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: '#0a0a0a', colorScheme: 'dark', width: 'device-width', initialScale: 1, viewportFit: 'cover' }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const s = await getSettings()
+  const [s, labels, home] = await Promise.all([getSettings(), getLabels(), getHome()])
   return (
     <html lang="de-CH" className={kanit.variable} suppressHydrationWarning>
       <head>
         {/* Preloader nur beim ersten Seitenaufruf pro Sitzung */}
         <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('cx_seen'))document.documentElement.classList.add('seen')}catch(e){}" }} />
-        <JsonLd data={organizationSchema(s)} />
+        <JsonLd data={organizationSchema(s, { labels, home })} />
         <JsonLd data={websiteSchema(s)} />
       </head>
       <body>

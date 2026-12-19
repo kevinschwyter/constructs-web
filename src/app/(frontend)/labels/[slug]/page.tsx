@@ -7,9 +7,8 @@ import { RichText } from '../../../../components/site/RichText'
 import { SmartLink } from '../../../../components/site/SmartLink'
 import { fmtDate, venueLine } from '../../../../lib/format'
 import { buildMetadata } from '../../../../lib/meta'
-import { getLabel, getLabels, getPastEvents, getUpcomingEvents } from '../../../../lib/payload'
-import { abs } from '../../../../lib/format'
-import { breadcrumbSchema } from '../../../../lib/schema'
+import { getLabel, getLabels, getPastEvents, getSettings, getUpcomingEvents } from '../../../../lib/payload'
+import { breadcrumbSchema, eventSchema, labelSchema } from '../../../../lib/schema'
 import Link from 'next/link'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -21,7 +20,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const l = await getLabel((await params).slug)
   if (!l) return {}
-  return buildMetadata({ title: `${l.name} – ${l.genre || 'Events'} in Zürich`, description: l.tagline, path: `/labels/${l.slug}`, image: l.heroImage, seo: l.seo })
+  return buildMetadata({
+    title: `${l.name} – ${l.genre ? `${l.genre} Raves` : 'Raves'} in Zürich`,
+    description: `${l.name}${l.genre ? ` (${l.genre})` : ''}: Raves in Zürich, ein Label von CONSTRUCTS. ${l.tagline || ''} Nächste Daten, Line-ups und Tickets.`,
+    path: `/labels/${l.slug}`,
+    image: l.heroImage,
+    imageAlt: `${l.name} – ${l.genre || 'Rave'} in Zürich`,
+    seo: l.seo,
+  })
 }
 
 export default async function LabelPage({ params }: Props) {
@@ -68,7 +74,8 @@ export default async function LabelPage({ params }: Props) {
         <div><h2 className="h-m">Newsletter</h2><p className="muted">Vorverkauf, Line-ups und Locations von allen CONSTRUCTS Events zuerst im Postfach.</p></div>
         <NewsletterForm source={`label-${l.slug}`} />
       </div></section>
-      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Brand', name: l.name, description: l.tagline, url: abs(`/labels/${l.slug}`), sameAs: (l.socials || []).map((s) => s.url), parentOrganization: { '@id': abs('/#organization') } }} />
+      <JsonLd data={labelSchema(l, await getSettings())} />
+      {up.map((e) => <JsonLd key={e.id} data={eventSchema(e, null)} />)}
       <JsonLd data={breadcrumbSchema([{ name: 'Start', path: '/' }, { name: l.name, path: `/labels/${l.slug}` }])} />
     </>
   )

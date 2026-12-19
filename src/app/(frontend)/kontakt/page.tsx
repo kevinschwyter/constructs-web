@@ -1,9 +1,15 @@
 import { ContactForm } from '../../../components/site/ContactForm'
 import { buildMetadata } from '../../../lib/meta'
 import { getSettings } from '../../../lib/payload'
+import { JsonLd } from '../../../components/site/JsonLd'
+import { breadcrumbSchema, contactPageSchema } from '../../../lib/schema'
 
 export const generateMetadata = () =>
-  buildMetadata({ title: 'Kontakt – Event anfragen', description: 'Eventproduktion, Brand Experience, Artist Booking oder Presse: Schreib CONSTRUCTS in Zürich. Wir melden uns innert zwei Arbeitstagen.', path: '/kontakt' })
+  buildMetadata({
+    title: 'Kontakt – Eventagentur Zürich anfragen',
+    description: 'Eventproduktion, Brand Experience, Artist Booking oder Presse: Schreib CONSTRUCTS in Zürich an info@constructs.ch. Antwort innert zwei Arbeitstagen.',
+    path: '/kontakt',
+  })
 
 export default async function ContactPage() {
   const s = await getSettings()
@@ -21,6 +27,8 @@ export default async function ContactPage() {
         </div>
         <ContactForm />
       </div>
+      <JsonLd data={contactPageSchema(s)} />
+      <JsonLd data={breadcrumbSchema([{ name: 'Start', path: '/' }, { name: 'Kontakt', path: '/kontakt' }])} />
     </div></section>
   )
 }

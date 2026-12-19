@@ -56,7 +56,7 @@ async function run() {
     data: {
       siteName: 'CONSTRUCTS',
       claim: 'We construct your nightlife experience.',
-      description: 'CONSTRUCTS ist eine Eventagentur aus Zürich: Hardtechno- und Trance-Raves mit eigenen Labels sowie Eventproduktion und Brand Experiences für Venues und Brands.',
+      description: 'CONSTRUCTS ist eine Eventagentur aus Zürich: Hard-Techno- und Trance-Raves mit eigenen Labels sowie Eventproduktion und Brand Experiences für Venues und Brands.',
       company: {
         legalName: 'CONSTRUCTS GmbH', street: 'Altbadstrasse 3', zip: '8725', city: 'Ernetschwil', region: 'SG', country: 'CH',
         email: 'info@constructs.ch', uid: 'CHE-434.190.171', register: 'Handelsregister des Kantons St. Gallen', seat: 'Gommiswald SG',
@@ -113,6 +113,7 @@ async function run() {
     description: rt('Impact Rave ist das Hauptlabel von CONSTRUCTS und steht seit 2023 für Hard Techno in Zürich. Clubnächte, Street-Parade-Afterpartys und Off-Location-Shows, bei denen die Location selbst Teil der Nacht ist.\n\nDer Fokus liegt auf einem klaren Sound, einer starken lokalen Szene und ausgewählten internationalen Namen.'),
     facts: [{ label: 'Sound', value: 'Hard Techno' }, { label: 'Seit', value: '2023' }, { label: 'Gäste pro Event', value: '600–1000' }, { label: 'Alter', value: '18+' }],
     socials: [{ platform: 'instagram', url: 'https://www.instagram.com/impact_rave/' }],
+    seo: { description: 'Impact Rave ist das Hard-Techno-Label von CONSTRUCTS: Clubnächte und Off-Location-Raves in Zürich seit 2023, 600 bis 1000 Gäste, ab 18. Alle Daten und Tickets.' },
   })
   const mode17 = await L({
     name: 'Mode17', order: 2, genre: 'Trance & Bounce', audience: '18+',
@@ -120,6 +121,7 @@ async function run() {
     description: rt('Mode17 baut in Zürich die Szene für Trance und Bounce auf. Weniger Show, mehr Sound: lokale b2b-Line-ups und ausgewählte Headliner.'),
     facts: [{ label: 'Sound', value: 'Trance, Bounce' }, { label: 'Motto', value: "It's all about the music" }],
     socials: [{ platform: 'instagram', url: 'https://www.instagram.com/mode17.zurich/' }],
+    seo: { description: 'Mode17 ist das Trance- und Bounce-Label von CONSTRUCTS in Zürich: lokale b2b-Line-ups und ausgewählte Headliner, ab 18. Nächste Daten, Line-ups und Tickets.' },
   })
 
   // Locations
@@ -167,13 +169,14 @@ async function run() {
       collection: 'pages',
       data: { title, slug, _status: 'published', ...(file ? { layout: [{ blockType: 'text', body: rt(md(file)) }] } : {}), ...extra } as never,
     })
-  await page('Impressum', 'impressum', 'impressum.md', { legalNotice: true, showInFooter: true })
-  await page('Datenschutz', 'datenschutz', 'datenschutz.md', { legalNotice: true, showInFooter: true })
-  await page('AGB', 'agb', 'agb.md', { legalNotice: true, showInFooter: true })
-  await page('Cookies', 'cookies', 'cookies.md', { legalNotice: true, showInFooter: true })
+  await page('Impressum', 'impressum', 'impressum.md', { legalNotice: true, showInFooter: true, seo: { description: 'Impressum der CONSTRUCTS GmbH, Eventagentur für Raves und Brand Experiences: Altbadstrasse 3, 8725 Ernetschwil, UID CHE-434.190.171, Kontakt info@constructs.ch.' } })
+  await page('Datenschutz', 'datenschutz', 'datenschutz.md', { legalNotice: true, showInFooter: true, seo: { description: 'Datenschutzerklärung der CONSTRUCTS GmbH: welche Daten wir bei Webseite, Newsletter, Kontaktformular und Ticketkauf bearbeiten und welche Rechte du hast.' } })
+  await page('AGB', 'agb', 'agb.md', { legalNotice: true, showInFooter: true, seo: { description: 'AGB der CONSTRUCTS GmbH: Regeln für den Besuch unserer Events (Tickets, Einlass, Alter, Verhalten) und für Agentur- und Produktionsleistungen.' } })
+  await page('Cookies', 'cookies', 'cookies.md', { legalNotice: true, showInFooter: true, seo: { description: 'Cookie-Richtlinie von constructs.ch: notwendige Cookies, Statistik und Marketing nur mit deiner Zustimmung, jederzeit änderbar.' } })
   await page('Awareness', 'awareness', null, {
     showInFooter: true,
     intro: 'Alle auf unseren Floors sollen sicher loslassen können.',
+    seo: { description: 'Awareness an CONSTRUCTS Events in Zürich: keine Toleranz für Belästigung, Awareness-Team vor Ort, Gratis-Wasser an jeder Bar. So erreichst du uns.' },
     layout: [
       { blockType: 'text', heading: 'Unsere Haltung', body: rt('Wir dulden keine Belästigung, Diskriminierung oder Gewalt, weder auf dem Floor noch an der Bar oder backstage.') },
       { blockType: 'text', heading: 'An unseren Events', body: rt('- Unser Awareness-Team ist vor Ort und leicht zu finden. Sprich es an, die Security oder jemanden vom Personal.\n- Gratis Wasser gibt es an jeder Bar.\n- Keine Fotos von Personen, die das nicht wollen.\n- Wer eine Grenze überschreitet, geht. Ohne Diskussion.') },

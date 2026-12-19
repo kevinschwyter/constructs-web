@@ -12,6 +12,31 @@ export const fmtWeekday = (d: string | Date) => f(d, { weekday: 'long' })
 export const fmtTime = (d: string | Date) => f(d, { hour: '2-digit', minute: '2-digit' })
 export const fmtLong = (d: string | Date) => f(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
+export const fmtDayMonthYear = (d: string | Date) => f(d, { day: 'numeric', month: 'long', year: 'numeric' })
+
+/** ISO 8601 in Schweizer Ortszeit mit Offset, z. B. 2026-12-26T22:00:00+01:00 (für JSON-LD). */
+export function isoZurich(d: string | Date): string {
+  const date = new Date(d)
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+      .formatToParts(date)
+      .map((x) => [x.type, x.value]),
+  )
+  const local = `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`
+  const off = Math.round((Date.parse(`${local}Z`) - Math.floor(date.getTime() / 1000) * 1000) / 60000)
+  const sign = off >= 0 ? '+' : '-'
+  const a = Math.abs(off)
+  return `${local}${sign}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`
+}
+
+/** Text für Meta-Beschreibungen kürzen, ohne Wort abzuschneiden. */
+export function clip(s: string, max = 158): string {
+  const t = s.replace(/\s+/g, ' ').trim()
+  if (t.length <= max) return t
+  const cut = t.slice(0, max - 1)
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 20)).replace(/[\s,;:.–-]+$/, '')}…`
+}
+
 export const isMedia = (m: unknown): m is Media => !!m && typeof m === 'object' && 'url' in (m as object)
 export const isVenue = (v: unknown): v is Venue => !!v && typeof v === 'object' && 'name' in (v as object)
 
