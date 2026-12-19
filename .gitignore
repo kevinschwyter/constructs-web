@@ -6,3 +6,6 @@ media
 *.log
 backups
 tsconfig.tsbuildinfo
+
+# Claude Code (lokale Worktrees der Unteragenten)
+.claude/worktrees/
