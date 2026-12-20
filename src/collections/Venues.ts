@@ -4,8 +4,12 @@ import { linkField } from '../fields'
 import { preventDeleteIfUsed } from '../hooks/deleteGuard'
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate'
 
-/** Off-Location: Adresse über die öffentliche API erst zeigen, wenn «Adresse später» nicht mehr angehakt ist. */
-const hideIfSecret: FieldAccess = ({ req, doc }) => Boolean(req.user) || !doc?.secretLocation
+/**
+ * Off-Location: Strasse, PLZ und Karte über die öffentliche API erst zeigen, wenn «Adresse später» nicht mehr angehakt ist.
+ * Ohne Dokument (Filter/Sortierung per `where`/`sort`) prüft Payload nur das Feld, nicht den Eintrag: dann für Besucher
+ * immer verweigern, sonst liesse sich die geheime Adresse mit `where[street][like]=…` Buchstabe für Buchstabe erraten.
+ */
+const hideIfSecret: FieldAccess = ({ req, doc }) => Boolean(req.user) || (doc ? !doc.secretLocation : false)
 
 export const Venues: CollectionConfig = {
   slug: 'venues',
@@ -31,7 +35,7 @@ export const Venues: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'street', type: 'text', label: 'Strasse', access: { read: hideIfSecret } },
-        { name: 'zip', type: 'text', label: 'PLZ', admin: { width: '20%' } },
+        { name: 'zip', type: 'text', label: 'PLZ', access: { read: hideIfSecret }, admin: { width: '20%' } },
         { name: 'city', type: 'text', label: 'Ort', defaultValue: 'Zürich' },
       ],
     },
@@ -42,7 +46,7 @@ export const Venues: CollectionConfig = {
       name: 'secretLocation',
       type: 'checkbox',
       label: 'Off-Location: Adresse erst später bekanntgeben',
-      admin: { description: 'Angehakt = Strasse und Karte bleiben öffentlich verborgen, nur der Ort wird gezeigt.' },
+      admin: { description: 'Angehakt = Strasse, PLZ und Karte bleiben öffentlich verborgen, nur der Ort wird gezeigt.' },
     },
   ],
 }

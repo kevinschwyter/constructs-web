@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { abs, mediaUrl } from '../lib/format'
+import { isPastEvent } from '../lib/eventTime'
 import { payloadClient } from '../lib/payload'
 
 export const revalidate = 3600
@@ -13,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pub = { _status: { equals: 'published' } } as const
   const idx = { 'seo.noindex': { not_equals: true } } as const
   const [events, labels, projects, pages, home, settings] = await Promise.all([
-    p.find({ collection: 'events', where: { and: [pub, idx] }, sort: '-startDate', limit: 1000, depth: 1, select: { slug: true, updatedAt: true, startDate: true, flyer: true } }),
+    p.find({ collection: 'events', where: { and: [pub, idx] }, sort: '-startDate', limit: 1000, depth: 1, select: { slug: true, updatedAt: true, startDate: true, endDate: true, flyer: true } }),
     p.find({ collection: 'labels', where: idx, sort: 'order', limit: 100, depth: 1, select: { slug: true, updatedAt: true, heroImage: true } }),
     p.find({ collection: 'projects', where: { and: [pub, idx] }, limit: 500, depth: 1, select: { slug: true, updatedAt: true, cover: true, gallery: true } }),
     p.find({ collection: 'pages', where: { and: [pub, idx] }, limit: 200, depth: 0, select: { slug: true, updatedAt: true } }),
@@ -43,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...events.docs
       .filter((d) => d.slug)
       .map((d) => {
-        const upcoming = new Date(d.startDate!) > now
+        const upcoming = !isPastEvent(d, now.getTime())
         return {
           url: abs(`/events/${d.slug}`),
           lastModified: new Date(d.updatedAt),

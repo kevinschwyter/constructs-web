@@ -1,6 +1,7 @@
 import type { Payload, TypedUser } from 'payload'
 import React from 'react'
 import { TICKET_STATUS } from '../../collections/Events'
+import { upcomingWhere } from '../../lib/eventTime'
 
 type Props = { payload: Payload; user?: TypedUser | null }
 
@@ -18,12 +19,11 @@ const statusTone: Record<string, string> = { onsale: 'green', few: 'amber', sold
 
 /** Startseite des OS: was ansteht, was fehlt, was neu ist. */
 export async function Dashboard({ payload, user }: Props) {
-  const now = new Date().toISOString()
   const isAdminUser = user?.role === 'admin'
   const draft = { _status: { equals: 'draft' } } as const
   const [settings, upcoming, newInq, subs, links, draftEvents, draftPages, draftProjects] = await Promise.all([
     payload.findGlobal({ slug: 'settings', depth: 0 }),
-    payload.find({ collection: 'events', where: { startDate: { greater_than: now } }, sort: 'startDate', limit: 6, depth: 0, draft: true }),
+    payload.find({ collection: 'events', where: upcomingWhere(), sort: 'startDate', limit: 6, depth: 0, draft: true }),
     payload.find({ collection: 'inquiries', where: { status: { equals: 'new' } }, sort: '-createdAt', limit: 3, depth: 0 }),
     payload.count({ collection: 'subscribers', where: { status: { equals: 'active' } } }),
     payload.find({ collection: 'links', sort: '-clicks', limit: 3, depth: 0 }),

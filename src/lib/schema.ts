@@ -1,6 +1,7 @@
 import type { Event, Label, Media, Setting, Team } from '../payload-types'
 import { abs, isMedia, isVenue, isoZurich, mediaUrl } from './format'
 import { SCHEMA_AVAILABILITY } from './tickets'
+import { isGroupPhoto } from './team'
 
 /**
  * Strukturierte Daten (schema.org, JSON-LD) für Google, Bing und KI-Antwortmaschinen.
@@ -219,7 +220,7 @@ export function labelSchema(l: Label, s?: Setting | null) {
 }
 
 export function aboutPageSchema(s: Setting, team: Team[]) {
-  const people = team.filter((t) => t.name && t.role !== 'Gruppenbild')
+  const people = team.filter((t) => t.name && !isGroupPhoto(t))
   return {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',

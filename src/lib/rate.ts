@@ -99,6 +99,42 @@ export async function readJson(req: Request, maxBytes = 20_000): Promise<Record<
   }
 }
 
-export const isEmail = (s: unknown): s is string => typeof s === 'string' && s.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)
+/**
+ * Dieselbe Regel wie Payloads Feldtyp «email» (payload/dist/fields/validations.js), damit eine Adresse, die das
+ * Formular annimmt, nie erst beim Speichern scheitert (sonst 500 bzw. irreführende Meldung).
+ */
+const PAYLOAD_EMAIL = /^(?!.*\.\.)[\w!#$%&'*+/=?^`{|}~-](?:[\w!#$%&'*+/=?^`{|}~.-]*[\w!#$%&'*+/=?^`{|}~-])?@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i
+
+/**
+ * Prüft und vereinheitlicht eine E-Mail-Adresse; `null` = ungültig.
+ * Umlaut-Domains (info@müller.ch) werden in die ASCII-Form (Punycode, info@xn--mller-kva.ch) umgewandelt:
+ * So versteht sie jeder Mailserver, Payload speichert sie, und dieselbe Adresse gibt es nur einmal.
+ * Umlaute vor dem @ (jürg@…) brauchen SMTPUTF8, das nicht jeder Mailserver kann: abgelehnt, mit Hinweis.
+ */
+export function normalizeEmail(s: unknown): string | null {
+  if (typeof s !== 'string') return null
+  const t = s.trim()
+  const at = t.lastIndexOf('@')
+  if (at < 1 || t.length > 254) return null
+  const local = t.slice(0, at)
+  let domain = t.slice(at + 1)
+  if (!domain || /[\s/?#:@[\]\\%]/.test(domain)) return null
+  if (/[^\x00-\x7f]/.test(domain)) {
+    try {
+      domain = new URL(`http://${domain}`).hostname // WHATWG-URL wandelt IDN in Punycode um
+    } catch {
+      return null
+    }
+  }
+  const out = `${local}@${domain.toLowerCase()}`
+  return out.length <= 200 && PAYLOAD_EMAIL.test(out) ? out : null
+}
+
+/** Meldung für ungültige Adressen, mit Hinweis bei Umlauten vor dem @. */
+export const emailError = (s: unknown) =>
+  typeof s === 'string' && /[^\x00-\x7f]/.test(s.slice(0, Math.max(0, s.lastIndexOf('@'))))
+    ? 'Bitte gib eine gültige E-Mail-Adresse ein. Umlaute und Sonderzeichen vor dem @ können wir leider nicht verarbeiten.'
+    : 'Bitte gib eine gültige E-Mail-Adresse ein.'
+
 export const clean = (s: unknown, max = 2000) => (typeof s === 'string' ? s.trim().slice(0, max) : '')
 export const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)

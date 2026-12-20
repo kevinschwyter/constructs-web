@@ -8,7 +8,7 @@ import { readConsent, type Consent } from './CookieConsent'
  * Tracking nach Opt-in (revDSG/DSGVO, Google Consent Mode v2).
  * - Ohne gesetzte ID wird nichts geladen (und das Banner erscheint gar nicht).
  * - Vor der Zustimmung: kein einziger Request an Google, Meta oder TikTok.
- * - Statistik  → GA4 (und GTM, falls gesetzt)
+ * - Statistik  → GA4 und GTM (falls gesetzt); der Tag Manager lädt nie ohne Statistik-Zustimmung
  * - Marketing  → Google Ads, Meta-Pixel, TikTok-Pixel; Google-Werbesignale nur mit Marketing-Zustimmung
  * - Widerruf   → Seite lädt neu, Skripte sind weg
  *
@@ -182,7 +182,7 @@ export function Tracking(p: Props) {
     if (noStats && noMkt) return
     if (ids.ga4 || ids.gtm || (ids.ads && c.marketing)) googleConsent(c)
     if (c.statistics && ids.ga4) loadGtagId(ids.ga4, { send_page_view: false })
-    if (ids.gtm) loadGtm(ids.gtm)
+    if (c.statistics && ids.gtm) loadGtm(ids.gtm) // Tag Manager nur mit Statistik (wie Banner und Cookie-Richtlinie)
     if (c.marketing) {
       if (ids.ads) loadGtagId(ids.ads)
       if (ids.meta) loadMeta(ids.meta)

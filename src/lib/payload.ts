@@ -2,14 +2,13 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 import type { Event, Label, Page } from '../payload-types'
+import { pastWhere, upcomingWhere } from './eventTime'
 
 export const payloadClient = cache(async () => getPayload({ config: configPromise }))
 
 export const getSettings = cache(async () => (await payloadClient()).findGlobal({ slug: 'settings', depth: 1 }))
 export const getNavigation = cache(async () => (await payloadClient()).findGlobal({ slug: 'navigation', depth: 0 }))
 export const getHome = cache(async () => (await payloadClient()).findGlobal({ slug: 'home', depth: 2 }))
-
-const nowIso = () => new Date(Date.now() - 6 * 3600 * 1000).toISOString() // Events bleiben bis 6h nach Beginn «upcoming»
 
 export const getUpcomingEvents = cache(async (limit = 20, labelId?: number | string) => {
   const p = await payloadClient()
@@ -18,7 +17,7 @@ export const getUpcomingEvents = cache(async (limit = 20, labelId?: number | str
     where: {
       and: [
         { _status: { equals: 'published' } },
-        { startDate: { greater_than: nowIso() } },
+        upcomingWhere(), // bis zum Ende (ohne Ende: 6 h nach Beginn)
         ...(labelId ? [{ label: { equals: labelId } }] : []),
       ],
     },
@@ -36,7 +35,7 @@ export const getPastEvents = cache(async (limit = 24, labelId?: number | string)
     where: {
       and: [
         { _status: { equals: 'published' } },
-        { startDate: { less_than_equal: nowIso() } },
+        pastWhere(),
         ...(labelId ? [{ label: { equals: labelId } }] : []),
       ],
     },

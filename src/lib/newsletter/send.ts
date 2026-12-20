@@ -13,6 +13,11 @@ import { personalize, renderCampaign } from './template'
  * - Jede Zeile läuft queued → sending → sent | failed | skipped. Nur «queued» wird verschickt.
  *   Bricht der Server mitten in einer Mail ab, bleibt die Zeile «sending» und wird beim Fortsetzen
  *   als «unklar» markiert statt nochmals gesendet (lieber einmal zu wenig als doppelt).
+ *   «Erneut versuchen» reiht nur sicher nicht zugestellte Zeilen neu ein, nie die unklaren.
+ * - Das Einreihen läuft bei jedem Start und Fortsetzen (idempotent): Ein Neustart mitten im Einreihen
+ *   hinterlässt so keine unvollständige Empfängerliste. Eingereiht wird nur, wer beim ersten Start
+ *   schon bestätigt war (Momentaufnahme), spätere Anmeldungen bekommen die nächste Ausgabe.
+ * - Meldet sich jemand während des Versands ab, wird seine Zeile gelöscht; der Versand überspringt ihn.
  * - Pakete mit Pause (Drosselung), läuft im Server weiter, auch wenn das OS geschlossen ist.
  * - Temporäre Fehler (Limit, Verbindung, Login) pausieren den Versand automatisch,
  *   dauerhafte Fehler einer Adresse (z. B. 550 «gibt es nicht») markieren nur diese Zeile.
@@ -53,6 +58,10 @@ export function classify(err: unknown): 'recipient' | 'temporary' {
   return 'temporary'
 }
 
+/** Fehlertext unklarer Zustellungen. Am Anfang erkennbar, damit «Erneut versuchen» sie auslässt (keine Doppelmails). */
+export const UNCLEAR_PREFIX = 'Zustellung unklar'
+const UNCLEAR_ERROR = `${UNCLEAR_PREFIX}: Abbruch während des Versands, vielleicht schon zugestellt (nicht automatisch erneut gesendet)`
+
 const errText = (err: unknown) => {
   const e = err as SmtpError
   return [e?.responseCode, e?.message].filter(Boolean).join(' ').slice(0, 300) || 'Unbekannter Fehler'
@@ -60,6 +69,21 @@ const errText = (err: unknown) => {
 
 async function setNl(payload: Payload, id: number, data: Partial<Newsletter>) {
   return payload.update({ collection: 'newsletters', id, data: data as never, overrideAccess: true, context: CTX, depth: 0 })
+}
+
+type RowData = { status: 'queued' | 'sending' | 'sent' | 'failed' | 'skipped'; error?: string | null; sentAt?: string }
+/**
+ * Zustellungszeile ändern. Fehlt sie (Abonnent hat sich inzwischen abgemeldet, Zeile mitgelöscht),
+ * gibt es `false` statt eines Fehlers: der Versand läuft für alle anderen weiter.
+ */
+async function setRow(payload: Payload, id: number, data: RowData): Promise<boolean> {
+  try {
+    await payload.update({ collection: 'newsletter-deliveries', id, data, overrideAccess: true, context: CTX, depth: 0 })
+    return true
+  } catch (err) {
+    if ((err as { status?: number })?.status === 404) return false
+    throw err
+  }
 }
 
 export async function counts(payload: Payload, id: number) {
@@ -113,10 +137,21 @@ export async function startSending(payload: Payload, id: number, user: { email?:
       })
     } else {
       if (doc.status === 'failed') {
-        // «Erneut versuchen»: fehlgeschlagene Empfänger nochmals in die Warteschlange
+        // «Erneut versuchen»: nur sicher nicht zugestellte Empfänger nochmals in die Warteschlange.
+        // Unklare (Abbruch nach dem Absenden) bleiben, sonst bekämen manche die Mail doppelt.
+        // (`not_like` filtert mit SQLite nicht zuverlässig, deshalb die unklaren Zeilen per `like` suchen und ausnehmen.)
+        const unclear = await payload.find({
+          collection: 'newsletter-deliveries',
+          where: { and: [{ newsletterId: { equals: id } }, { status: { equals: 'failed' } }, { error: { like: UNCLEAR_PREFIX } }] },
+          pagination: false,
+          depth: 0,
+          overrideAccess: true,
+          select: { error: true },
+        })
+        const keep = unclear.docs.filter((d) => d.error?.startsWith(UNCLEAR_PREFIX)).map((d) => d.id)
         await payload.update({
           collection: 'newsletter-deliveries',
-          where: { and: [{ newsletterId: { equals: id } }, { status: { equals: 'failed' } }] },
+          where: { and: [{ newsletterId: { equals: id } }, { status: { equals: 'failed' } }, ...(keep.length ? [{ id: { not_in: keep } }] : [])] },
           data: { status: 'queued' },
           overrideAccess: true,
           context: CTX,
@@ -124,7 +159,7 @@ export async function startSending(payload: Payload, id: number, user: { email?:
       }
       await setNl(payload, id, { status: 'sending', heartbeatAt: new Date().toISOString(), lastError: null, stopRequested: false })
     }
-    void run(payload, id, firstStart).catch(async (err) => {
+    void run(payload, id).catch(async (err) => {
       payload.logger.error({ err }, `Newsletter ${id}: Versand abgebrochen`)
       running.delete(String(id))
       await setNl(payload, id, { status: 'paused', lastError: `Interner Fehler: ${errText(err)}` }).catch(() => {})
@@ -149,45 +184,70 @@ export async function stopSending(payload: Payload, id: number) {
   }
 }
 
-async function queueRecipients(payload: Payload, id: number) {
+/**
+ * Legt für jeden aktiven Abonnenten, der beim ersten Start (`startedAt`) schon bestätigt war, eine Zeile an.
+ * Idempotent: bestehende Zeilen bleiben, der eindeutige Index verhindert Doppel. Gelesen wird mit einem
+ * Cursor (`id` > letzte), damit Abmeldungen während des Einreihens niemanden überspringen lassen.
+ */
+async function queueRecipients(payload: Payload, id: number, startedAt: string) {
+  const PAGE = 500
   const existing = new Set<number>()
-  let page = 1
+  let last = 0
   for (;;) {
-    const r = await payload.find({ collection: 'newsletter-deliveries', where: { newsletterId: { equals: id } }, limit: 1000, page, depth: 0, overrideAccess: true, select: { subscriberId: true } })
+    const r = await payload.find({ collection: 'newsletter-deliveries', where: { and: [{ newsletterId: { equals: id } }, { id: { greater_than: last } }] }, sort: 'id', limit: 1000, depth: 0, overrideAccess: true, select: { subscriberId: true } })
     r.docs.forEach((d) => existing.add(d.subscriberId))
-    if (!r.hasNextPage) break
-    page++
+    if (r.docs.length < 1000) break
+    last = r.docs[r.docs.length - 1].id
   }
-  page = 1
+  last = 0
   for (;;) {
-    const r = await payload.find({ collection: 'subscribers', where: { status: { equals: 'active' } }, sort: 'id', limit: 500, page, depth: 0, overrideAccess: true, select: { email: true } })
+    const r = await payload.find({
+      collection: 'subscribers',
+      where: {
+        and: [
+          { status: { equals: 'active' } },
+          { or: [{ confirmedAt: { less_than_equal: startedAt } }, { confirmedAt: { exists: false } }] },
+          { id: { greater_than: last } },
+        ],
+      },
+      sort: 'id',
+      limit: PAGE,
+      depth: 0,
+      overrideAccess: true,
+      select: { email: true },
+    })
     for (const s of r.docs) {
       if (existing.has(s.id)) continue
       try {
         await payload.create({ collection: 'newsletter-deliveries', data: { newsletterId: id, subscriberId: s.id, email: s.email, status: 'queued' }, overrideAccess: true, context: CTX, depth: 0 })
-      } catch {
-        /* eindeutiger Index: Zeile existiert schon */
+      } catch (err) {
+        // Nur «Zeile gibt es schon» (eindeutiger Index) ist harmlos. Alles andere (z. B. Datenbank besetzt)
+        // bricht ab: run() pausiert dann mit Fehlertext, und «Fortsetzen» reiht den Rest ein.
+        const dup = await payload.count({ collection: 'newsletter-deliveries', where: { and: [{ newsletterId: { equals: id } }, { subscriberId: { equals: s.id } }] }, overrideAccess: true })
+        if (!dup.totalDocs) throw err
       }
     }
-    if (!r.hasNextPage) break
-    page++
+    if (r.docs.length < PAGE) break
+    last = r.docs[r.docs.length - 1].id
+    await setNl(payload, id, { heartbeatAt: new Date().toISOString() })
   }
 }
 
-async function run(payload: Payload, id: number, firstStart: boolean) {
+async function run(payload: Payload, id: number) {
   const flag = running.get(String(id))!
   const cfg = sendConfig()
   try {
-    if (firstStart) await queueRecipients(payload, id)
     // Zeilen, die bei einem früheren Abbruch mitten im Senden hängen blieben: Zustellung unklar, nicht nochmals senden
     await payload.update({
       collection: 'newsletter-deliveries',
       where: { and: [{ newsletterId: { equals: id } }, { status: { equals: 'sending' } }] },
-      data: { status: 'failed', error: 'Abbruch während des Versands, Zustellung unklar (nicht erneut gesendet)' },
+      data: { status: 'failed', error: UNCLEAR_ERROR },
       overrideAccess: true,
       context: CTX,
     })
     const nl = (await payload.findByID({ collection: 'newsletters', id, depth: 0, overrideAccess: true })) as Newsletter
+    // Bei jedem Start und Fortsetzen: fehlende Empfänger nachtragen (z. B. nach Neustart mitten im Einreihen)
+    await queueRecipients(payload, id, nl.startedAt || new Date().toISOString())
     const snap = { html: nl.snapshotHtml || '', text: nl.snapshotText || '' }
     const subject = nl.snapshotSubject || nl.subject
     let tempFailures = 0
@@ -208,12 +268,13 @@ async function run(payload: Payload, id: number, firstStart: boolean) {
           paused = true
           break
         }
-        await payload.update({ collection: 'newsletter-deliveries', id: row.id, data: { status: 'sending' }, overrideAccess: true, context: CTX, depth: 0 })
+        // Zeile weg = inzwischen abgemeldet (mitgelöscht): überspringen
+        if (!(await setRow(payload, row.id, { status: 'sending' }))) continue
         const sub = (await payload
           .find({ collection: 'subscribers', where: { id: { equals: row.subscriberId } }, limit: 1, depth: 0, overrideAccess: true })
           .then((r) => r.docs[0] as Subscriber | undefined)) || null
         if (!sub || sub.status !== 'active' || !sub.unsubToken) {
-          await payload.update({ collection: 'newsletter-deliveries', id: row.id, data: { status: 'skipped', error: 'Inzwischen abgemeldet' }, overrideAccess: true, context: CTX, depth: 0 })
+          await setRow(payload, row.id, { status: 'skipped', error: 'Inzwischen abgemeldet' })
           continue
         }
         const unsub = unsubscribeUrl(sub.unsubToken)
@@ -229,13 +290,13 @@ async function run(payload: Payload, id: number, firstStart: boolean) {
             headers: listHeaders(unsub),
           })
           tempFailures = 0
-          await payload.update({ collection: 'newsletter-deliveries', id: row.id, data: { status: 'sent', sentAt: new Date().toISOString(), error: null }, overrideAccess: true, context: CTX, depth: 0 })
+          await setRow(payload, row.id, { status: 'sent', sentAt: new Date().toISOString(), error: null })
         } catch (err) {
           if (classify(err) === 'recipient') {
-            await payload.update({ collection: 'newsletter-deliveries', id: row.id, data: { status: 'failed', error: errText(err) }, overrideAccess: true, context: CTX, depth: 0 })
+            await setRow(payload, row.id, { status: 'failed', error: errText(err) })
           } else {
             // zurück in die Warteschlange, später erneut versuchen
-            await payload.update({ collection: 'newsletter-deliveries', id: row.id, data: { status: 'queued', error: errText(err) }, overrideAccess: true, context: CTX, depth: 0 })
+            await setRow(payload, row.id, { status: 'queued', error: errText(err) })
             tempFailures++
             payload.logger.warn({ err }, `Newsletter ${id}: temporärer Fehler (${tempFailures})`)
             if (tempFailures >= 3) {

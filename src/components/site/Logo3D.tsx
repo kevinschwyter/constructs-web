@@ -13,6 +13,8 @@ import { LOGO_PATH } from '../../lib/logo'
  *   Splitter liegen hinter dem Text und werden vor dem Textblock und unter dem Header weich ausmaskiert.
  * - Ruhe: langsamer Lichtlauf, minimale Neigung zum Zeiger; Touch: kaum merkliche Eigenbewegung.
  * - Gerendert wird nur, solange die Szene sichtbar und der Tab aktiv ist.
+ * - WebGL-Kontext: beim Verlassen der Seite sofort freigeben (sonst stauen sich Kontexte bei vielen Seitenwechseln);
+ *   geht er verloren (Browser, iOS im Hintergrund), steht wieder das SVG da, bei Wiederherstellung baut sich das 3D neu auf.
  */
 export function Logo3D() {
   const stage = useRef<HTMLDivElement>(null)
@@ -73,6 +75,8 @@ export function Logo3D() {
         r.toneMapping = THREE.ACESFilmicToneMapping
         r.toneMappingExposure = 1.25
         const canvas = r.domElement
+        let lost = false
+        let stale = false
         canvas.className = 'hero-gl'
         canvas.setAttribute('aria-hidden', 'true')
         pin.prepend(canvas)
@@ -206,7 +210,7 @@ gl_FragColor.a *= cxA;`)
         const t0 = performance.now()
         const tick = (now: number) => {
           raf = 0
-          if (!visible || document.hidden) return
+          if (lost || !visible || document.hidden) return
           const s = (now - t0) / 1000
           const rest = 1 - Math.min(1, prog * 3)
           // Ruhe: minimale Neigung zum Zeiger (Maus) bzw. kaum merkliche Eigenbewegung (Touch). Kein Dauer-Drehen.
@@ -225,16 +229,40 @@ gl_FragColor.a *= cxA;`)
           if (op > 0) r.render(scene, cam)
           raf = requestAnimationFrame(tick)
         }
-        const wake = () => { if (!raf) raf = requestAnimationFrame(tick) }
+        const wake = () => { if (!raf && !lost) raf = requestAnimationFrame(tick) }
+        // Kontextverlust: nicht ins Leere rendern, sofort wieder das SVG-Zeichen zeigen (kein dunkles Loch)
+        const onLost = (e: Event) => {
+          e.preventDefault() // erlaubt dem Browser, den Kontext wiederherzustellen
+          lost = true
+          cancelAnimationFrame(raf); raf = 0
+          el.classList.remove('ready')
+        }
+        // Wiederhergestellt: alles frisch aufbauen (Umgebungs-Textur und Shader sind mit dem alten Kontext weg)
+        const onRestored = () => {
+          if (disposed) return
+          stale = true // Puffer und Texturen gehörten zum alten Kontext: nicht mehr freigeben, nur verwerfen
+          cleanup()
+          cleanup = () => {}
+          void init()
+        }
+        canvas.addEventListener('webglcontextlost', onLost)
+        canvas.addEventListener('webglcontextrestored', onRestored)
         wake()
         // erst einblenden, wenn das erste Bild gerendert ist: kein Flackern
         requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('ready')))
 
         cleanup = () => {
-          cancelAnimationFrame(raf); ro.disconnect(); io.disconnect()
+          cancelAnimationFrame(raf); raf = 0; ro.disconnect(); io.disconnect()
           removeEventListener('pointermove', onMove); removeEventListener('scroll', onScroll)
           document.removeEventListener('visibilitychange', onVis)
-          geo.dispose(); if (geo !== ext) ext.dispose(); mat.dispose(); env.dispose(); pm.dispose(); r.dispose(); canvas.remove()
+          canvas.removeEventListener('webglcontextlost', onLost)
+          canvas.removeEventListener('webglcontextrestored', onRestored)
+          if (!stale) {
+            geo.dispose(); if (geo !== ext) ext.dispose(); mat.dispose(); env.dispose(); pm.dispose(); r.dispose()
+            // Kontext sofort freigeben, nicht erst bei der Garbage Collection (Browser erlauben nur ~16 gleichzeitig)
+            if (!lost) { try { r.forceContextLoss() } catch { /* schon weg */ } }
+          }
+          canvas.remove()
           el.classList.remove('ready')
         }
       } catch {

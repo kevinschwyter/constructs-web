@@ -2,6 +2,7 @@ import type { Event, Label, Page } from '../../payload-types'
 import { abs, fmtDate, fmtLong, fmtTime, isVenue } from '../../lib/format'
 import { getHome, getLabels, getPartners, getPastEvents, getProjects, getSettings, getTeam, getUpcomingEvents, payloadClient } from '../../lib/payload'
 import { richTextToPlain } from '../../lib/schema'
+import { isGroupPhoto } from '../../lib/team'
 
 /**
  * Inhalte für /llms.txt (kurz) und /llms-full.txt (vollständig), nach llmstxt.org:
@@ -131,7 +132,7 @@ export async function buildLlms(full: boolean): Promise<string> {
       add('## Projekte', '')
       add(...projects.map((p) => `- [${p.title}](${abs(`/projekte/${p.slug}`)}): ${[p.dateLabel || (p.date ? fmtDate(p.date) : ''), p.location, p.client ? `Partner: ${p.client}` : '', p.summary].filter(Boolean).join('. ')}`), '')
     }
-    const people = team.filter((t) => t.name && t.role !== 'Gruppenbild')
+    const people = team.filter((t) => t.name && !isGroupPhoto(t))
     if (people.length) add('## Team', '', ...people.map((t) => `- ${t.name}${t.role ? `: ${t.role}` : ''}`), '')
     if (partners.length) add('## Partner (Venues und Brands)', '', partners.map((p) => p.name).join(', '), '')
     // FAQ aus Seiten-Blöcken (z. B. Awareness)

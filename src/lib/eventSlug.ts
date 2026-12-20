@@ -1,4 +1,5 @@
 import { cache } from 'react'
+import { isPastEvent } from './eventTime'
 import { payloadClient } from './payload'
 
 /**
@@ -15,11 +16,10 @@ export const findEventSlugByPrefix = cache(async (slug: string): Promise<string 
     limit: 50,
     depth: 0,
     sort: 'startDate',
-    select: { slug: true, startDate: true },
+    select: { slug: true, startDate: true, endDate: true },
   })
   const hits = docs.filter((d) => typeof d.slug === 'string' && d.slug.startsWith(`${slug}-`))
   if (!hits.length) return null
-  const now = Date.now() - 6 * 3600e3
-  const next = hits.find((d) => new Date(d.startDate).getTime() >= now)
+  const next = hits.find((d) => !isPastEvent(d))
   return (next || hits[hits.length - 1]).slug || null
 })

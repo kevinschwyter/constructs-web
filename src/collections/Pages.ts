@@ -19,7 +19,7 @@ export const Pages: CollectionConfig = {
     group: 'Website',
     defaultColumns: ['title', 'slug', 'updatedAt', '_status'],
     listSearchableFields: ['title', 'slug'],
-    description: 'Jede Seite ist unter constructs.ch/<adresse> erreichbar. Baue Landingpages aus Bausteinen (Titelbild, Text, Events, FAQ, Newsletter …). Rechtstexte und Newsletter-Seiten können bearbeitet, aber nicht gelöscht werden.',
+    description: 'Jede Seite ist unter constructs.ch/<adresse> erreichbar. Baue Landingpages aus Bausteinen (Titelbild, Text, Events, FAQ, Newsletter …). Rechtstexte können bearbeitet, aber nicht gelöscht werden.',
     livePreview: { url: ({ data }) => previewPath(`/${data?.slug || ''}`) },
     preview: (doc) => (doc?.slug ? previewPath(`/${doc.slug}`) : null),
     pagination: { defaultLimit: 25, limits: [10, 25, 50, 100] },
@@ -48,7 +48,7 @@ export const Pages: CollectionConfig = {
     {
       ...baseSlug,
       access: { update: slugEditable },
-      admin: { ...baseSlug.admin, description: 'Wird beim ersten Speichern automatisch erzeugt. Bei Rechtstexten und Newsletter-Seiten fest.' },
+      admin: { ...baseSlug.admin, description: 'Wird beim ersten Speichern automatisch erzeugt. Bei Rechtstexten fest.' },
     },
     seoField,
   ],

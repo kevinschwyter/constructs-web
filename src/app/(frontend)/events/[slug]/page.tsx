@@ -19,6 +19,7 @@ import { Countdown } from '../../../../components/site/Countdown'
 import { FlyerArt } from '../../../../components/site/FlyerArt'
 import { FlyerZoom } from '../../../../components/site/FlyerZoom'
 import { LivePreviewListener } from '../../../../components/site/LivePreviewListener'
+import { isPastEvent } from '../../../../lib/eventTime'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props) {
   if (!e) return {}
   const v = isVenue(e.venue) ? e.venue : null
   const label = e.label && typeof e.label === 'object' ? (e.label as Label) : null
-  const past = new Date(e.startDate).getTime() < Date.now() - 6 * 3600e3
+  const past = isPastEvent(e)
   const where = v ? `${v.name}${v.city ? ` ${v.city}` : ''}` : 'Zürich'
   const acts = (e.lineup || []).map((a) => a.name).filter(Boolean)
   const base =
@@ -60,7 +61,7 @@ export default async function EventPage({ params }: Props) {
   }
   const v = isVenue(e.venue) ? e.venue : null
   const label = typeof e.label === 'object' ? (e.label as Label) : null
-  const past = new Date(e.startDate).getTime() < Date.now() - 6 * 3600e3
+  const past = isPastEvent(e)
   const more = (await getUpcomingEvents(4)).filter((x) => x.id !== e.id).slice(0, 3)
 
   const flyerSrc = mediaUrl(e.flyer)
@@ -93,7 +94,7 @@ export default async function EventPage({ params }: Props) {
               <div><dt>Zeit</dt><dd>{fmtTime(e.startDate)}{e.endDate ? ` – ${fmtTime(e.endDate)}` : ''}</dd></div>
               {v && (
                 <div><dt>Location</dt><dd>
-                  {v.name}{!v.secretLocation && v.street ? `, ${v.street}` : ''}{v.zip || v.city ? `, ${[v.zip, v.city].filter(Boolean).join(' ')}` : ''}
+                  {v.name}{!v.secretLocation && v.street ? `, ${v.street}` : ''}{(!v.secretLocation && v.zip) || v.city ? `, ${[v.secretLocation ? null : v.zip, v.city].filter(Boolean).join(' ')}` : ''}
                   {v.secretLocation ? <span className="muted"> (genaue Adresse folgt)</span> : <> <SmartLink href={mapsUrl(v)} className="ulink">Route planen</SmartLink></>}
                 </dd></div>
               )}

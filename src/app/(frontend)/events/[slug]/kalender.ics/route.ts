@@ -1,3 +1,4 @@
+import { eventEndMs } from '../../../../../lib/eventTime'
 import { abs, isVenue } from '../../../../../lib/format'
 import { getEvent } from '../../../../../lib/payload'
 import { findEventSlugByPrefix } from '../../../../../lib/eventSlug'
@@ -13,7 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     return alt ? Response.redirect(new URL(`/events/${alt}/kalender.ics`, req.url), 307) : new Response('Not found', { status: 404 })
   }
   const v = isVenue(e.venue) ? e.venue : null
-  const end = e.endDate || new Date(new Date(e.startDate).getTime() + 6 * 3600e3).toISOString()
+  const end = new Date(eventEndMs(e)).toISOString()
   const ics = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CONSTRUCTS//Events//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -23,7 +24,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     `DTEND:${d(end)}`,
     `SUMMARY:${esc(e.title)}`,
     `DESCRIPTION:${esc(`${e.excerpt || ''}\nTickets & Infos: ${abs(`/events/${e.slug}`)}`)}`,
-    v ? `LOCATION:${esc([v.name, v.secretLocation ? '' : v.street, `${v.zip || ''} ${v.city || ''}`].filter(Boolean).join(', '))}` : '',
+    v ? `LOCATION:${esc([v.name, v.secretLocation ? '' : v.street, `${v.secretLocation ? '' : v.zip || ''} ${v.city || ''}`.trim()].filter(Boolean).join(', '))}` : '',
     `URL:${abs(`/events/${e.slug}`)}`,
     'END:VEVENT', 'END:VCALENDAR',
   ].filter(Boolean).join('\r\n')

@@ -22,7 +22,7 @@ Diese Speicher braucht die Website, um zu funktionieren. Sie erfassen kein Nutzu
 - **TikTok-Pixel** (TikTok Technology Limited, Irland; Cookies **\_ttp**, **\_tt\_enable\_cookie**): Zweck wie beim Meta-Pixel, für TikTok. Speicherdauer: bis 13 Monate.
 - **Google Ads** (Google Ireland Limited, Irland; Cookie **\_gcl\_au**): misst, ob unsere Google-Anzeigen zu Ticketklicks führen. Speicherdauer: bis 3 Monate.
 
-Ist bei uns der **Google Tag Manager** eingerichtet, lädt er erst, wenn du Statistik oder Marketing zustimmst. Die darüber eingebundenen Dienste richten sich nach deiner Wahl.
+Ist bei uns der **Google Tag Manager** eingerichtet, lädt er erst, wenn du der Statistik zustimmst. Die darüber eingebundenen Dienste richten sich nach deiner Wahl.
 
 Die Speicherdauern der Statistik- und Marketing-Cookies legen die Anbieter fest; wir nennen hier ihre Standardwerte. Welche Daten diese Anbieter erhalten und wohin sie gehen, steht in der [Datenschutzerklärung](/datenschutz) unter Ziffer 3.
 

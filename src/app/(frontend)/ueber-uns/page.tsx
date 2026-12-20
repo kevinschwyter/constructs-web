@@ -5,6 +5,7 @@ import { mediaUrl } from '../../../lib/format'
 import { JsonLd } from '../../../components/site/JsonLd'
 import { aboutPageSchema, breadcrumbSchema } from '../../../lib/schema'
 import Link from 'next/link'
+import { isGroupPhoto } from '../../../lib/team'
 
 export const generateMetadata = () =>
   buildMetadata({
@@ -15,9 +16,8 @@ export const generateMetadata = () =>
 
 export default async function AboutPage() {
   const [home, team, partners, s] = await Promise.all([getHome(), getTeam(), getPartners(), getSettings()])
-  const isGroup = (t: (typeof team)[number]) => Boolean(t.isGroupPhoto) || t.role === 'Gruppenbild'
-  const group = team.find(isGroup)
-  const people = team.filter((t) => !isGroup(t) && (t.name || t.photo))
+  const group = team.find(isGroupPhoto)
+  const people = team.filter((t) => !isGroupPhoto(t) && (t.name || t.photo))
   return (
     <>
       <section className="page wrap band"><div className="in">

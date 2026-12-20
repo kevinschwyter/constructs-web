@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { CONSENT_TEXT } from '../../lib/cookieText'
 
 /**
  * Gespeicherte Wahl. `exp` (ISO, neu) = Ablauf der Einwilligung nach 12 Monaten.
@@ -10,9 +11,6 @@ export type Consent = { v: number; statistics: boolean; marketing: boolean; ts: 
 const KEY = 'cx_consent'
 const EVT = 'cx-consent'
 const YEAR = 365 * 24 * 3600 * 1000
-
-export const DEFAULT_CONSENT_TEXT =
-  'Wir verwenden notwendige Speicher, damit die Seite funktioniert. Mit deiner Zustimmung messen wir zusätzlich, wie die Seite genutzt wird (Statistik), und messen den Erfolg unserer Werbung auf Instagram, Facebook und TikTok (Marketing). Dabei können Daten an Google, Meta und TikTok gehen, auch in die USA und, bei TikTok, nach China. Du kannst deine Wahl jederzeit unter «Cookie-Einstellungen» im Footer ändern.'
 
 /** Gültige Einwilligung oder null (keine, andere Version oder abgelaufen). Schnittstelle zu Tracking.tsx. */
 export function readConsent(version: number): Consent | null {
@@ -51,7 +49,10 @@ type Props = { version: number; text: string; hasStats: boolean; hasMarketing: b
 
 /**
  * Cookie-Banner nach revDSG/FMG und DSGVO: drei gleichwertige Knöpfe, keine Vorauswahl, Kategorien einzeln,
- * Esc = «Nur notwendige», Wahl gilt 12 Monate. Erscheint nur, wenn Tracking eingerichtet ist.
+ * Wahl gilt 12 Monate. Erscheint nur, wenn Tracking eingerichtet ist.
+ * Escape: Das erste Banner ist nicht modal und entscheidet nie per Escape (Ablehnen bewusst per Knopf; sonst würde
+ * Escape im Menü oder Flyer-Dialog still «Nur notwendige» speichern). Das wieder geöffnete Fenster schliesst Escape,
+ * die bestehende Wahl bleibt, aber nur wenn der Fokus im Fenster liegt.
  */
 export function CookieConsent({ version, text, hasStats, hasMarketing, marketingTools }: Props) {
   const [open, setOpen] = useState(false)
@@ -100,13 +101,14 @@ export function CookieConsent({ version, text, hasStats, hasMarketing, marketing
     // Fokus ins Banner (Tastatur, Screenreader), ohne die Seite zu verschieben
     requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(details ? 'input:not([disabled]), button' : '#cc-t')?.focus({ preventScroll: true }))
     const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      if (reopened) close() // bestehende Wahl bleibt
-      else done(false, false) // Schliessen ohne Wahl = nur notwendige
+      if (e.key !== 'Escape' || !reopened || e.defaultPrevented) return
+      const a = document.activeElement
+      if (a && a !== document.body && !box.current?.contains(a)) return // Escape gehört einem Menü oder Dialog
+      close() // bestehende Wahl bleibt
     }
     addEventListener('keydown', key)
     return () => { removeEventListener('keydown', key); root.classList.remove('cc-open') }
-  }, [open, details, reopened, close, done])
+  }, [open, details, reopened, close])
 
   if (!open) return null
   const mk = marketingTools?.length ? marketingTools.join(', ') : 'Meta-Pixel, TikTok-Pixel'
@@ -116,7 +118,7 @@ export function CookieConsent({ version, text, hasStats, hasMarketing, marketing
       <div className="cc-box" ref={box}>
         <h2 id="cc-t" tabIndex={-1}>Cookies & Privatsphäre</h2>
         <p id="cc-d">
-          {text || DEFAULT_CONSENT_TEXT}{' '}
+          {text || CONSENT_TEXT}{' '}
           <span className="cc-links"><Link href="/cookies">Cookie-Richtlinie</Link> <Link href="/datenschutz">Datenschutzerklärung</Link></span>
         </p>
         {details && (

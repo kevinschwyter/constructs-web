@@ -1,5 +1,5 @@
 import { payloadClient } from '../../../../lib/payload'
-import { clean, escHtml, isEmail, rateLimited, readJson } from '../../../../lib/rate'
+import { clean, emailError, escHtml, normalizeEmail, rateLimited, readJson } from '../../../../lib/rate'
 
 const TYPES = ['production', 'brand', 'booking', 'venue', 'press', 'jobs', 'other'] as const
 
@@ -13,12 +13,24 @@ export async function POST(req: Request) {
   const b = (await readJson(req)) as Record<string, any> | null
   if (!b) return Response.json({ error: 'Anfrage zu gross.' }, { status: 413 })
   if (b.website) return Response.json({ message: 'Danke!' })
-  const name = clean(b.name, 120), email = clean(b.email, 200), message = clean(b.message, 5000)
-  if (!name || !isEmail(email) || message.length < 10) return Response.json({ error: 'Bitte Name, gültige E-Mail und eine Nachricht (mind. 10 Zeichen) angeben.' }, { status: 400 })
+  const name = clean(b.name, 120), rawEmail = clean(b.email, 254), message = clean(b.message, 5000)
+  const email = normalizeEmail(rawEmail)
+  if (!name) return Response.json({ error: 'Bitte gib deinen Namen ein.' }, { status: 400 })
+  if (!email) return Response.json({ error: emailError(rawEmail) }, { status: 400 })
+  if (message.length < 10) return Response.json({ error: 'Bitte schreib eine Nachricht (mindestens 10 Zeichen).' }, { status: 400 })
   const type = (TYPES as readonly string[]).includes(b.type) ? (b.type as (typeof TYPES)[number]) : 'other'
   const data = { name, email, message, type, company: clean(b.company, 120), phone: clean(b.phone, 40), eventDate: clean(b.eventDate, 60), guests: clean(b.guests, 30), budget: clean(b.budget, 60), status: 'new' as const, source: 'kontakt' }
   const p = await payloadClient()
-  await p.create({ collection: 'inquiries', data, overrideAccess: true })
+  try {
+    await p.create({ collection: 'inquiries', data, overrideAccess: true })
+  } catch (err) {
+    p.logger.error({ err }, 'Kontaktanfrage konnte nicht gespeichert werden')
+    const invalid = (err as { name?: string })?.name === 'ValidationError'
+    return Response.json(
+      { error: invalid ? 'Bitte prüf deine Angaben (E-Mail, Telefon) und versuch es nochmals.' : 'Deine Anfrage konnte gerade nicht gespeichert werden. Bitte versuch es später nochmals oder schreib uns an info@constructs.ch.' },
+      { status: invalid ? 400 : 500 },
+    )
+  }
   const notify = process.env.NOTIFY_EMAIL
   if (notify) {
     const rows = Object.entries(data).map(([k, v]) => `<tr><td><b>${k}</b></td><td>${escHtml(String(v)).replace(/\n/g, '<br>')}</td></tr>`).join('')

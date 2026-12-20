@@ -1,7 +1,7 @@
 import { payloadClient } from '../../../../lib/payload'
 import { smtpReady } from '../../../../lib/newsletter/config'
 import { purgePending, subscribe } from '../../../../lib/newsletter/subscribe'
-import { clean, isEmail, keyLimited, rateLimited, readJson, readText } from '../../../../lib/rate'
+import { clean, emailError, keyLimited, normalizeEmail, rateLimited, readJson, readText } from '../../../../lib/rate'
 
 export const dynamic = 'force-dynamic'
 
@@ -55,8 +55,9 @@ export async function POST(req: Request) {
   if (rateLimited(req, 5)) return reply(429, { error: 'Zu viele Versuche. Bitte versuch es in ein paar Minuten nochmals.' }, '/newsletter/fehler?grund=limit')
   if (!b) return reply(413, { error: 'Anfrage zu gross.' }, '/newsletter/fehler?grund=technik')
   if (b.website) return reply(200, { message: OK }, '/newsletter/pruefen') // Honeypot: Bots bekommen «Erfolg»
-  const email = clean(b.email, 200).toLowerCase()
-  if (!isEmail(email)) return reply(400, { error: 'Bitte gib eine gültige E-Mail-Adresse ein.' }, '/newsletter/fehler?grund=email')
+  const raw = clean(b.email, 254)
+  const email = normalizeEmail(raw)?.toLowerCase()
+  if (!email) return reply(400, { error: emailError(raw) }, '/newsletter/fehler?grund=email')
   if (b.consent !== true) return reply(400, { error: 'Bitte setze das Häkchen bei der Einwilligung.' }, '/newsletter/fehler?grund=einwilligung')
   if (!smtpReady()) {
     return reply(503, { error: 'Die Anmeldung ist gerade nicht möglich. Bitte versuch es später nochmals oder schreib uns an info@constructs.ch.' }, '/newsletter/fehler?grund=technik')

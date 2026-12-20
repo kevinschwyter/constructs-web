@@ -51,6 +51,8 @@ export function mediaUrl(m: unknown, size?: 'thumb' | 'card' | 'hero' | 'og'): s
 }
 
 export function mapsUrl(v: Venue): string {
+  // Off-Location: nie die geheime Adresse in den Link packen, nur Name und Ort
+  if (v.secretLocation) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([v.name, v.city].filter(Boolean).join(', '))}`
   if (v.mapsUrl) return v.mapsUrl
   const q = [v.name, v.street, `${v.zip || ''} ${v.city || ''}`.trim()].filter(Boolean).join(', ')
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
