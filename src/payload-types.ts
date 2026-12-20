@@ -240,7 +240,7 @@ export interface Venue {
    */
   mapsUrl?: string | null;
   /**
-   * Angehakt = Strasse und Karte bleiben öffentlich verborgen, nur der Ort wird gezeigt.
+   * Angehakt = Strasse, PLZ und Karte bleiben öffentlich verborgen, nur der Ort wird gezeigt.
    */
   secretLocation?: boolean | null;
   updatedAt: string;
@@ -387,7 +387,7 @@ export interface Label {
   createdAt: string;
 }
 /**
- * Jede Seite ist unter constructs.ch/<adresse> erreichbar. Baue Landingpages aus Bausteinen (Titelbild, Text, Events, FAQ, Newsletter …). Rechtstexte und Newsletter-Seiten können bearbeitet, aber nicht gelöscht werden.
+ * Jede Seite ist unter constructs.ch/<adresse> erreichbar. Baue Landingpages aus Bausteinen (Titelbild, Text, Events, FAQ, Newsletter …). Rechtstexte können bearbeitet, aber nicht gelöscht werden.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -493,7 +493,7 @@ export interface Page {
   legalDate?: string | null;
   showInFooter?: boolean | null;
   /**
-   * Wird beim ersten Speichern automatisch erzeugt. Bei Rechtstexten und Newsletter-Seiten fest.
+   * Wird beim ersten Speichern automatisch erzeugt. Bei Rechtstexten fest.
    */
   slug?: string | null;
   /**

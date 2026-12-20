@@ -13,8 +13,10 @@ Webseite der CONSTRUCTS GmbH (Eventagentur Zürich: Raves, Clubnächte, Brand Ex
 - Payload CMS 3 als Admin unter `/os` (German i18n). Route-Gruppen `src/app/(frontend)` und `src/app/(payload)`
 - DB: SQLite (`constructs.db`, via `@payloadcms/db-sqlite`); Postgres, wenn `DATABASE_URI` mit `postgres` beginnt
 - Medien: `media/` (Upload benennt Datei nach Alt-Text, erzeugt WebP-Grössen); keine SVG-Uploads (XSS)
-- Mail: nodemailer, nur wenn `SMTP_HOST` gesetzt
+- Mail: nodemailer, nur wenn `SMTP_HOST` gesetzt (ohne SMTP ist der Newsletter-Versand im OS gesperrt)
 - Inhalte und Startdaten: `scripts/seed.ts` + `seed/` (Bilder, Rechtstexte als Markdown)
+- Env-Variablen: alle mit Erklärung in `.env.example`
+- Unterlagen für Kevin: `docs/UEBERGABE.md` (Stand, Entscheide), `docs/ANBINDUNGEN.md` (Google, Pixel, Verzeichnisse), `docs/RECHT-OFFEN.md` (Fragen an Kevin und Fachperson)
 
 ## Befehle
 ```
@@ -23,6 +25,7 @@ cp .env.example .env        # PAYLOAD_SECRET setzen
 npm run seed                # legt DB + Admin an (SEED_ADMIN_PASSWORD, sonst zufällig, wird ausgegeben); --force überschreibt
 npm run dev                 # http://localhost:3000, OS unter /os
 npm run build && npm start  # Produktion
+npm run start:test          # wie auf Render: Seed falls keine DB, Start auf 0.0.0.0:$PORT, sparsamer Speicher
 npm run generate:types      # nach Änderungen an Collections/Globals
 npm run generate:importmap  # nach neuen Admin-Komponenten
 npx tsc --noEmit            # Typecheck
@@ -34,21 +37,42 @@ Seed läuft mit `NODE_ENV=development`, damit Payload das Schema anlegt. **Der B
 - Schrift Kanit (lokal, `src/fonts`): Titel 600 SemiBold, Text 200/300 ExtraLight/Light.
 - Referenzen: 40 % untzig.ch (Event-Liste, Ticket-Buttons, Newsletter, Archiv), 30 % flightmode.ch (Effekte), 30 % teletech.events (Corner-Brackets, Glitch).
 - Design-System in `src/app/(frontend)/styles.css`. Mobile zuerst prüfen. Ziel: Lighthouse Mobile ≥ 95, Rest 100.
+- Hero: Chrom-Logo zerfällt beim Scrollen in Splitter (`Logo3D.tsx`, Sticky-Szene, SVG als Rückfall ohne WebGL/JS, aus bei `prefers-reduced-motion`). Kein Mauszeiger-Effekt, kein Preloader, kein Laufband (auf Kevins Wunsch entfernt, nicht wieder einbauen).
+- Keine doppelten Elemente: ein Newsletter-Formular pro Seite, ein Cookie-Link im Footer.
 
 ## Funktionen, die nicht kaputtgehen dürfen
 - Ticket-CTA mit Status (`src/lib/tickets.ts`), Ticket-Klickzähler `/go/t/<event>/<i>`, Smart Links `/go/<slug>`, `.ics`-Kalender
-- **Ein** Newsletter (keine Auswahl nach Label), Double-Opt-in, `/forms/newsletter`; Kontaktformular `/forms/contact`
+- **Ein** Newsletter (keine Auswahl nach Label), Double-Opt-in mit Nachweis (`src/lib/newsletter/consent.ts`), `/forms/newsletter`, Seiten `/newsletter`, `/newsletter/bestaetigen`, `/newsletter/abmelden`; Abmelden per Link und per Ein-Klick im Mailprogramm (RFC 8058)
+- Newsletter-Builder im OS (Ausgabe mit Events, Live-Vorschau, Testmail an sich selbst, «An alle senden» mit Abfrage, Versand im Hintergrund, Anhalten/Fortsetzen; nach Neustart «unterbrochen» und fortsetzbar ohne Doppelversand). Logik in `src/lib/newsletter/send.ts`.
+- Kontaktformular `/forms/contact` (Hinweistext statt Checkbox; funktioniert auch ohne JavaScript: `/kontakt/danke`, `/kontakt/fehler`)
+- Vorschau aus dem OS: `/preview?path=…`; Entwürfe sieht nur, wer im OS eingeloggt ist (`src/lib/draft.ts`)
+- Event-Adressen mit Datum (`/events/<name>-TT-MM-JJJJ`); alte Adressen ohne Datum (Event, `/go/t/…`, `.ics`) leiten auf das aktuelle Event weiter (`src/lib/eventSlug.ts`). «Vergangen» ist ein Event nach seinem Ende, ohne Ende 6 h nach Beginn (`src/lib/eventTime.ts`, einzige Quelle).
+- Geheime Off-Location: Strasse und PLZ erscheinen nirgends öffentlich und sind über die API nicht filterbar (`src/collections/Venues.ts`)
+- Löschfristen: unbestätigte Newsletter-Anmeldungen nach 30 Tagen, Anfragen ohne Auftrag nach 24 Monaten (täglicher Lauf im Serverprozess). Die Datenschutzerklärung nennt dieselben Fristen.
 - SEO/GEO: JSON-LD (`src/lib/schema.ts`), `sitemap.ts`, `robots.ts` (NOINDEX=1 sperrt alles), `llms.txt`
 - Cookie-Banner nur wenn eine Tracking-ID gesetzt ist; Tracker laden erst nach Opt-in (Consent Mode v2)
-- Rechtstexte sind Entwürfe, bis im OS «Rechtstexte geprüft» angehakt ist
+- Rechtstexte sind Entwürfe, bis im OS «Rechtstexte geprüft» angehakt ist (bis dahin steht «Entwurf» auf den vier Seiten)
+
+## Regeln im Code
+- Weiterleitungen in Route-Handlern nur über `src/lib/redirect.ts` (relatives Ziel), nie `new URL(pfad, req.url)`: Auf Render (`-H 0.0.0.0`) zeigt `req.url` auf 0.0.0.0, die Weiterleitung liefe ins Leere.
+- Links aus dem OS immer mit `validateHref` (`src/access/index.ts`) prüfen; E-Mail-Adressen mit `normalizeEmail` (`src/lib/rate.ts`).
+- Upload-Grenze 25 MB an einer Stelle: `src/lib/uploadLimit.ts`; `proxyClientMaxBodySize` in `next.config.ts` mitziehen.
+- CSP in `next.config.ts` (Seite, OS, API getrennt). Neue externe Quellen dort eintragen und im Browser auf Verstösse prüfen.
+- Texte der Rechtsseiten und Code müssen übereinstimmen (Cookies, Fristen, Dienste). Wer das eine ändert, ändert das andere.
+
+## Rollen im OS
+- **Admin:** alles, inkl. Benutzer, Einstellungen, Abonnenten, Exporte, Newsletter an alle senden.
+- **Redaktion:** Inhalte, Events, Anfragen, Newsletter-Entwürfe und Testmail. Kein Versand an alle, keine Abonnenten-Adressen, keine Benutzer, keine Einstellungen.
 
 ## Testversion auf Render
 - Blueprint `render.yaml`, Dienst `constructs-test-3ali` (https://constructs-test-3ali.onrender.com), Gratis-Plan, autoDeploy bei jedem Push auf `main`
 - Build: `npm ci && npm run seed && npm run build`; Start: `npm run start:test`; Health-Check `/healthz`
-- Env-Variablen in Render: `PAYLOAD_SECRET`, `RATE_SALT`, `NOINDEX=1`, `SITE_PASSWORD` (Basic-Auth), `SEED_ADMIN_PASSWORD`, optional `DEBUG_REQUESTS=1`. Passwörter stehen nur in Render, nicht im Repo.
+- Env-Variablen in Render: `PAYLOAD_SECRET`, `RATE_SALT`, `NOINDEX=1`, `SITE_PASSWORD` (Basic-Auth), `SEED_ADMIN_PASSWORD`, `EPHEMERAL_DATA=1` (gelber Hinweis «Testversion» im OS), optional `DEBUG_REQUESTS=1`. Passwörter stehen nur in Render, nicht im Repo.
+- Speicher: Normalbetrieb rund 200–450 MB bei 512 MB Limit. Sehr grosse Bild-Uploads können das Limit kurz überschreiten (dann Neustart, Daten weg). Flyer unter 10 MB halten.
+- `render.yaml` nennt den Dienst `constructs-test`, live ist `constructs-test-3ali`: Änderungen an `render.yaml` (z. B. neue Env-Variablen) im Render-Dashboard nachprüfen und nötigenfalls von Hand setzen.
 - `NEXT_PUBLIC_SERVER_URL` kommt automatisch aus `RENDER_EXTERNAL_URL`
 - **DB und Uploads sind flüchtig**: Jeder Deploy und jeder Schlaf (15 Min. ohne Besucher) setzt auf die Seed-Daten zurück. Inhalte, die Kevin behalten will, deshalb immer in `scripts/seed.ts` übernehmen (z. B. Teamnamen).
-- Ausnahmen vom Passwortschutz in `src/proxy.ts`: `/healthz` und `/api/media/file/` (der Next-Bildoptimierer lädt Bilder intern ohne Passwort). Neue interne Fetches ebenfalls prüfen.
+- Ausnahmen vom Passwortschutz in `src/proxy.ts`: `/healthz`, `/api/media/file/` (der Next-Bildoptimierer lädt Bilder intern ohne Passwort), Mailbilder (`/forms/newsletter/bild|plakat/<id>`, `/logo-512.png`) und die Ein-Klick-Abmeldung (POST `/forms/newsletter/abmelden`). Neue interne Fetches ebenfalls prüfen.
 - Deploys und Logs über den Render-MCP prüfen (in Cloud-Sessions als Connector vorhanden, lokal mit `/mcp` verbinden). Er zeigt nur die Namen der Env-Variablen, nie die Werte: Passwörter liest Kevin selbst im Render-Dashboard unter «Environment» ab. `*.onrender.com` ist aus Cloud-Sessions nicht erreichbar.
 - Logins Testversion: Passwortschutz mit beliebigem Benutzer und `SITE_PASSWORD`; OS unter `/os` mit `info@constructs.ch` und `SEED_ADMIN_PASSWORD`.
 - Commit nur mit Doku-Änderungen: `[skip render]` in die Commit-Nachricht, damit kein Deploy startet.
@@ -75,7 +99,8 @@ Seed läuft mit `NODE_ENV=development`, damit Payload das Schema anlegt. **Der B
 - Hosting-Entscheid für die echte Seite (Vorschlag: Infomaniak Node.js, CH, dauerhafte DB und Uploads), dann Domain, SSL, Backups (`npm run backup`). Kevin klärt mit seinem Vater, ob Hoststar in Frage kommt: Das normale Webhosting dort nennt kein Node.js (unbestätigt, beim Support nachfragen), ein virtueller Server ginge, braucht aber Betreuung. Die Seite braucht einen dauerhaft laufenden Node.js-Prozess und dauerhaften Speicher für `constructs.db` und `media/`.
 - GA4, Meta-/TikTok-Pixel, Google Search Console (Code im OS, Sitemap einreichen), Google Business Profile
 - SMTP-Zugang für Mails
-- Content-Security-Policy ausbauen (Basis-CSP in next.config.ts vorhanden; script-src/img-src fehlen noch)
-- Strix-Scan (Security) durchführen
+- Strix-Scan (Security) durchführen; bisher zwei Audits durch Unteragenten plus Code-Review (keine kritische oder hohe Lücke offen). Restrisiko: `'unsafe-inline'` in `script-src` (wegen statischem Rendering), Rate-Limits nur im Speicher, keine 2FA im OS, `TRUSTED_PROXY_HOPS` beim Hoster richtig setzen
+- Echte Mailprogramme (Gmail, Apple Mail, Outlook), Safari/iOS, Firefox und echte Handy-GPU sind nicht getestet (nur Chromium in der Cloud)
+- Vor dem Livegang: Datenbank-Migration statt Seed (Schema hat neue Felder), SMTP mit SPF/DKIM/DMARC, mindestens 1 GB RAM
 - Alter Doppel-Dienst `constructs-test` auf Render: nur nach Kevins Okay löschen
 - Flyer, Impact-Rave-Ticketlink, Mode17-Eventfrog-Link und Venue-Adressen (MÄX, Tram Depot) prüfen
