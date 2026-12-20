@@ -1,4 +1,4 @@
-import { draftMode } from 'next/headers'
+import { isDraft } from '../../lib/draft'
 import Link from 'next/link'
 import { Blocks } from '../../components/site/Blocks'
 import { EventList } from '../../components/site/EventList'
@@ -19,7 +19,7 @@ export async function generateMetadata() {
 export default async function HomePage() {
   const [home, events, labels, projects, team, s] = await Promise.all([getHome(), getUpcomingEvents(12), getLabels(), getProjects(), getTeam(), getSettings()])
   const group = team.find((t) => Boolean(t.isGroupPhoto) || t.role === 'Gruppenbild')
-  const { isEnabled: draft } = await draftMode()
+  const draft = await isDraft()
   const since = s.company?.foundingYear || '2023'
   const labelNames = labels.map((l) => l.name)
   return (

@@ -1,3 +1,4 @@
+import { redirectTo } from '../../../../../lib/redirect'
 import { payloadClient } from '../../../../../lib/payload'
 import { isToken } from '../../../../../lib/newsletter/config'
 import { confirm } from '../../../../../lib/newsletter/subscribe'
@@ -5,7 +6,7 @@ import { rateLimited, readText } from '../../../../../lib/rate'
 
 export const dynamic = 'force-dynamic'
 
-const go = (req: Request, path: string) => Response.redirect(new URL(path, req.url), 303)
+const go = (_req: Request, path: string) => redirectTo(path, 303)
 
 /** Alte/direkte Links: auf die Bestätigungsseite mit Button weiterleiten (GET bestätigt nie selbst). */
 export async function GET(req: Request) {

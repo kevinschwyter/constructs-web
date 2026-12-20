@@ -4,9 +4,10 @@ import { anyone, loggedIn } from '../access'
 import { preventDeleteIfUsed } from '../hooks/deleteGuard'
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate'
 import { slugify } from '../lib/slug'
+import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB } from '../lib/uploadLimit'
 
 const MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'video/mp4', 'video/webm'] // kein SVG (Script-Risiko)
-const MAX_MB = 50
+const MAX_MB = UPLOAD_MAX_MB
 
 /**
  * Bilder & Videos. Beim Hochladen wird die Datei automatisch SEO-freundlich umbenannt
@@ -39,7 +40,7 @@ export const Media: CollectionConfig = {
               true,
             )
           }
-          if (req.file.size > MAX_MB * 1_000_000) {
+          if (req.file.size > UPLOAD_MAX_BYTES) {
             throw new APIError(`Die Datei ist zu gross (${Math.round(req.file.size / 1_000_000)} MB). Maximal ${MAX_MB} MB, Bilder am besten unter 10 MB.`, 413, undefined, true)
           }
           const data = (args as { data?: Record<string, unknown> }).data || {}

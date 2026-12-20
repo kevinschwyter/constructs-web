@@ -1,11 +1,11 @@
-import { NextResponse } from 'next/server'
+import { redirectExternal, redirectTo } from '../../../../lib/redirect'
 import { payloadClient } from '../../../../lib/payload'
 import { clientIp, keyLimited } from '../../../../lib/rate'
 import { withUtm } from '../../../../lib/tickets'
 
 export const dynamic = 'force-dynamic'
 
-const home = (req: Request) => NextResponse.redirect(new URL('/', req.url), 302)
+const home = (_req: Request) => redirectTo('/', 302)
 
 /** Smart Link: /go/<slug> → Ziel (mit UTM), Klick wird gezählt. */
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -33,8 +33,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
       return home(req)
     }
     if (u.origin !== base.origin) return home(req)
-    return NextResponse.redirect(u.toString(), 302)
+    return redirectTo(u.pathname + u.search + u.hash, 302)
   }
   if (!/^https?:\/\//i.test(target)) return home(req)
-  return NextResponse.redirect(withUtm(target, { source: link.utm?.source, medium: link.utm?.medium, campaign: link.utm?.campaign || link.slug }), 302)
+  return redirectExternal(withUtm(target, { source: link.utm?.source, medium: link.utm?.medium, campaign: link.utm?.campaign || link.slug }), 302)
 }

@@ -1,5 +1,5 @@
 'use client'
-import { useAllFormFields, useDocumentInfo, useFormModified } from '@payloadcms/ui'
+import { useAllFormFields, useAuth, useDocumentInfo, useFormModified } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -17,7 +17,7 @@ type Versand = {
   smtp: boolean
   active: number
 }
-type Info = { smtp: boolean; active: number; me: string }
+type Info = { smtp: boolean; active: number; me: string; canSend?: boolean }
 
 const API = '/api/newsletters'
 const fmt = (d?: string | null) =>
@@ -45,6 +45,9 @@ export function NewsletterPanel() {
   const [fields] = useAllFormFields()
   const modified = useFormModified()
   const router = useRouter()
+  // Versand an alle, Anhalten und Fortsetzen nur für Admins (der Server prüft das ebenfalls)
+  const { user } = useAuth<{ role?: string }>()
+  const isAdmin = user?.role === 'admin'
 
   const data = useMemo(() => {
     const v = (k: string) => fields?.[k]?.value
@@ -209,10 +212,11 @@ export function NewsletterPanel() {
             <button type="button" className="nlp-btn" onClick={sendTest} disabled={!smtp || !!busy || empty}>
               {busy === 'test' ? 'Sende …' : 'Testmail an mich senden'}
             </button>
-            <button type="button" className="nlp-btn nlp-btn-primary" onClick={() => { setMsg(null); setConfirm(true) }} disabled={!smtp || !!busy || modified || empty || active === 0}>
+            <button type="button" className="nlp-btn nlp-btn-primary" onClick={() => { setMsg(null); setConfirm(true) }} disabled={!isAdmin || !smtp || !!busy || modified || empty || active === 0} aria-describedby={isAdmin ? undefined : 'nlp-admin-only'}>
               An alle senden
             </button>
           </div>
+          {!isAdmin && <p className="nlp-hint" id="nlp-admin-only">Nur Admins können an alle senden. Testmail und Entwürfe gehen auch mit deinem Zugang.</p>}
           {modified && <p className="nlp-hint">Ungespeicherte Änderungen: Zum Senden an alle zuerst speichern. Die Testmail nimmt den aktuellen Stand.</p>}
           {!modified && empty && <p className="nlp-hint">Betreff und mindestens ein Event oder eine Einleitung fehlen noch.</p>}
           {!modified && !empty && active === 0 && smtp && <p className="nlp-hint">Noch keine bestätigten Abonnenten.</p>}
@@ -239,17 +243,19 @@ export function NewsletterPanel() {
           </p>
           {versand?.lastError && status !== 'sent' && <p className="nlp-err">{versand.lastError}</p>}
           <div className="nlp-actions">
-            {live && (
+            {live && isAdmin && (
               <button type="button" className="nlp-btn" onClick={stop} disabled={!!busy}>
                 {busy === 'stop' ? 'Halte an …' : 'Versand anhalten'}
               </button>
             )}
-            {canStart && (
+            {canStart && isAdmin && (
               <button type="button" className="nlp-btn nlp-btn-primary" onClick={sendAll} disabled={!smtp || !!busy}>
                 {busy === 'send' ? 'Starte …' : status === 'failed' ? 'Erneut versuchen' : 'Versand fortsetzen'}
               </button>
             )}
           </div>
+          {!isAdmin && (live || canStart) && <p className="nlp-hint">Nur Admins können den Versand anhalten oder fortsetzen.</p>}
+          {!isAdmin && c.failed > 0 && <p className="nlp-hint">Die Adressen mit Fehler sehen nur Admins.</p>}
           {versand?.failures?.length ? (
             <details className="nlp-fail">
               <summary>{n(c.failed)} Adresse{c.failed === 1 ? '' : 'n'} mit Fehler</summary>

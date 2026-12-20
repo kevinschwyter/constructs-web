@@ -59,6 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((d) => d.slug)
       .map((d) => ({ url: abs(`/projekte/${d.slug}`), lastModified: new Date(d.updatedAt), changeFrequency: 'yearly' as const, priority: 0.5, images: imgs(d.cover, ...(d.gallery || [])) })),
     { url: abs('/kontakt'), lastModified: latest(settings.updatedAt), changeFrequency: 'yearly', priority: 0.5 },
+    { url: abs('/newsletter'), lastModified: latest(settings.updatedAt), changeFrequency: 'yearly', priority: 0.4 },
     ...pages.docs.filter((d) => d.slug).map((d) => ({ url: abs(`/${d.slug}`), lastModified: new Date(d.updatedAt), changeFrequency: 'yearly' as const, priority: 0.3 })),
   ]
 }

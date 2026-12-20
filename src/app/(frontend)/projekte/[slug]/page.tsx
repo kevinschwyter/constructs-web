@@ -1,4 +1,4 @@
-import { draftMode } from 'next/headers'
+import { isDraft } from '../../../../lib/draft'
 import { notFound } from 'next/navigation'
 import { Img } from '../../../../components/site/Img'
 import { JsonLd } from '../../../../components/site/JsonLd'
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params
-  const { isEnabled: draft } = await draftMode()
+  const draft = await isDraft()
   // Vorschau aus dem OS: auch Entwürfe zeigen
   const p = draft ? (await (await payloadClient()).find({ collection: 'projects', where: { slug: { equals: slug } }, draft: true, overrideAccess: true, limit: 1, depth: 2 })).docs[0] : await getProject(slug)
   if (!p) notFound()

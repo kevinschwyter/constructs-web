@@ -11,7 +11,8 @@ const fmt = (d: string) =>
   new Date(d).toLocaleDateString('de-CH', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Zurich' })
 
 const greeting = () => {
-  const h = Number(new Intl.DateTimeFormat('de-CH', { hour: 'numeric', hour12: false, timeZone: 'Europe/Zurich' }).format(new Date()))
+  // formatToParts: format() liefert in de-CH «05 Uhr» (Number() wäre NaN, dann hiess es immer «Guten Abend»)
+  const h = Number(new Intl.DateTimeFormat('de-CH', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Zurich' }).formatToParts(new Date()).find((x) => x.type === 'hour')?.value)
   return h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend'
 }
 

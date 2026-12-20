@@ -1,4 +1,4 @@
-import { draftMode } from 'next/headers'
+import { isDraft } from '../../../lib/draft'
 import { notFound } from 'next/navigation'
 import { Blocks } from '../../../components/site/Blocks'
 import { JsonLd } from '../../../components/site/JsonLd'
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function FreePage({ params }: Props) {
   const { slug } = await params
-  const { isEnabled } = await draftMode()
+  const isEnabled = await isDraft()
   const p = await getPage(slug, isEnabled)
   if (!p) notFound()
   const settings = p.legalNotice || p.slug === 'cookies' ? await getSettings() : null

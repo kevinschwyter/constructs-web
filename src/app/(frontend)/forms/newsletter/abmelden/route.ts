@@ -1,3 +1,4 @@
+import { redirectTo } from '../../../../../lib/redirect'
 import { payloadClient } from '../../../../../lib/payload'
 import { unsubscribe } from '../../../../../lib/newsletter/subscribe'
 import { rateLimited, readText } from '../../../../../lib/rate'
@@ -12,7 +13,7 @@ const valid = (t: unknown): t is string => typeof t === 'string' && /^[A-Za-z0-9
  */
 export async function GET(req: Request) {
   const t = new URL(req.url).searchParams.get('t')
-  return Response.redirect(new URL(valid(t) ? `/newsletter/abmelden?t=${t}` : '/newsletter/abgemeldet', req.url), 303)
+  return redirectTo(valid(t) ? `/newsletter/abmelden?t=${t}` : '/newsletter/abgemeldet', 303)
 }
 
 /**
@@ -30,6 +31,6 @@ export async function POST(req: Request) {
   }
   const t = fromPage ?? new URL(req.url).searchParams.get('t')
   if (valid(t)) await unsubscribe(await payloadClient(), t)
-  if (fromPage !== null) return Response.redirect(new URL('/newsletter/abgemeldet', req.url), 303)
+  if (fromPage !== null) return redirectTo('/newsletter/abgemeldet', 303)
   return new Response('Abgemeldet.', { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } })
 }

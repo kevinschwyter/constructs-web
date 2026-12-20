@@ -247,7 +247,7 @@ export interface Venue {
   createdAt: string;
 }
 /**
- * JPG, PNG, WebP, AVIF, GIF, MP4 oder WebM bis 50 MB. Bilder werden automatisch verkleinert und als WebP ausgeliefert. Der Dateiname entsteht aus dem Alt-Text.
+ * JPG, PNG, WebP, AVIF, GIF, MP4 oder WebM bis 25 MB. Bilder werden automatisch verkleinert und als WebP ausgeliefert. Der Dateiname entsteht aus dem Alt-Text.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".

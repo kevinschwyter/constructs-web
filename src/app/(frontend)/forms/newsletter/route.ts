@@ -1,3 +1,4 @@
+import { redirectTo } from '../../../../lib/redirect'
 import { payloadClient } from '../../../../lib/payload'
 import { smtpReady } from '../../../../lib/newsletter/config'
 import { purgePending, subscribe } from '../../../../lib/newsletter/subscribe'
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
   if (bad === 415) return Response.json({ error: 'Nicht unterstützt.' }, { status: 415 })
   if (bad === 403) return new Response('Nicht erlaubt.', { status: 403 })
   const reply = (status: number, body: { message?: string; error?: string }, page: string) =>
-    html ? Response.redirect(new URL(page, req.url), 303) : Response.json(body, { status })
+    html ? redirectTo(page, 303) : Response.json(body, { status })
 
   if (rateLimited(req, 5)) return reply(429, { error: 'Zu viele Versuche. Bitte versuch es in ein paar Minuten nochmals.' }, '/newsletter/fehler?grund=limit')
   if (!b) return reply(413, { error: 'Anfrage zu gross.' }, '/newsletter/fehler?grund=technik')

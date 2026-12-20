@@ -99,8 +99,10 @@ const security = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
-  // Uploads im OS bis 50 MB (Payload-Limit); Next begrenzt Anfragen durch den Proxy sonst auf 10 MB
-  experimental: { proxyClientMaxBodySize: '60mb' },
+  // Uploads im OS bis 25 MB (src/lib/uploadLimit.ts) + 1 MB Reserve für die Formularfelder.
+  // Next puffert jeden Body bis zu dieser Grenze im Speicher: nicht erhöhen (Render Free: 512 MB RAM).
+  // globalNotFound: 404 im Seitendesign auch für Adressen ohne passende Route (src/app/global-not-found.tsx)
+  experimental: { proxyClientMaxBodySize: '26mb', globalNotFound: true },
   images: {
     formats: ['image/avif', 'image/webp'],
     localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/**' }],
@@ -138,6 +140,8 @@ const nextConfig: NextConfig = {
       { source: '/legal', destination: '/impressum', permanent: true },
       { source: '/labels/sidequest', destination: '/events', permanent: false },
       { source: '/labels/students-zh', destination: '/events', permanent: false },
+      { source: '/sidequest', destination: '/events', permanent: false },
+      { source: '/students-zh', destination: '/events', permanent: false },
       { source: '/team', destination: '/ueber-uns#team', permanent: true },
       { source: '/partners', destination: '/ueber-uns#partner', permanent: true },
       { source: '/about', destination: '/ueber-uns', permanent: true },

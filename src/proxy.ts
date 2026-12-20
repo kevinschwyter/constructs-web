@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 import { scopeLimited } from './lib/rate'
+import { UPLOAD_REQUEST_MAX_BYTES, UPLOAD_TOO_BIG } from './lib/uploadLimit'
 
 /**
  * Läuft vor jeder Anfrage (ausser statischen Next-Dateien und Bildoptimierer).
@@ -19,11 +20,12 @@ export function proxy(req: NextRequest) {
   // (der Next-Bildoptimierer lädt /api/media/file/... intern ohne Passwort)
   if (path === '/healthz' || path.startsWith('/api/media/file/')) return next()
 
-  // Zu grosse Anfragen früh abweisen (Next puffert Bodies sonst bis 60 MB, siehe next.config.ts).
-  // 60 MB nur für Uploads im OS; Formulare brauchen wenige KB.
+  // Zu grosse Anfragen früh abweisen (Next puffert Bodies bis 26 MB, siehe next.config.ts und lib/uploadLimit.ts).
+  // 25 MB (+ Reserve) nur für Uploads im OS; Formulare brauchen wenige KB.
   const len = Number(req.headers.get('content-length') || 0)
   if (len > bodyLimit(path)) {
-    return NextResponse.json({ errors: [{ message: 'Anfrage zu gross.' }] }, { status: 413, headers: { 'Cache-Control': 'no-store' } })
+    const message = isMediaPath(path) ? UPLOAD_TOO_BIG : 'Anfrage zu gross.'
+    return NextResponse.json({ errors: [{ message }], error: message }, { status: 413, headers: { 'Cache-Control': 'no-store' } })
   }
 
   // www.constructs.ch und constructs.ch: alles auf die Adresse aus NEXT_PUBLIC_SERVER_URL bündeln
@@ -57,8 +59,9 @@ export function proxy(req: NextRequest) {
 }
 
 const MB = 1024 * 1024
+const isMediaPath = (path: string) => path === '/api/media' || path.startsWith('/api/media/')
 function bodyLimit(path: string) {
-  if (path === '/api/media' || path.startsWith('/api/media/')) return 60 * MB
+  if (isMediaPath(path)) return UPLOAD_REQUEST_MAX_BYTES
   if (path.startsWith('/forms/')) return 64 * 1024
   return 10 * MB
 }

@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { redirectExternal, redirectTo } from '../../../../../../lib/redirect'
 import { payloadClient } from '../../../../../../lib/payload'
 import { clientIp, keyLimited } from '../../../../../../lib/rate'
 import { withUtm } from '../../../../../../lib/tickets'
@@ -15,15 +15,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   if (!e) {
     // Alte Adresse ohne Datum → Ticket-Link des aktuellen Events mit diesem Slug-Anfang
     const alt = await findEventSlugByPrefix(slug)
-    if (alt) return NextResponse.redirect(new URL(`/go/t/${encodeURIComponent(alt)}/${encodeURIComponent(i)}`, req.url), 307)
+    if (alt) return redirectTo(`/go/t/${encodeURIComponent(alt)}/${encodeURIComponent(i)}`, 307)
   }
   const idx = /^\d{1,2}$/.test(i) ? Number(i) : 0
   const t = e?.ticketLinks?.[idx]
-  if (!e || !t?.url) return NextResponse.redirect(new URL(e ? `/events/${encodeURIComponent(e.slug || '')}` : '/events', req.url), 302)
-  if (!/^https?:\/\//i.test(t.url)) return NextResponse.redirect(new URL(`/events/${encodeURIComponent(e.slug || '')}`, req.url), 302)
+  if (!e || !t?.url) return redirectTo(e ? `/events/${encodeURIComponent(e.slug || '')}` : '/events', 302)
+  if (!/^https?:\/\//i.test(t.url)) return redirectTo(`/events/${encodeURIComponent(e.slug || '')}`, 302)
   // Höchstens ein gezählter Klick pro Person, Ticket-Link und 10 Minuten
   if (keyLimited(`t:${e.id}:${idx}:${clientIp(req)}`, 1, 10 * 60_000)) {
-    return NextResponse.redirect(withUtm(t.url, { source: 'constructs.ch', medium: 'website', campaign: e.slug, content: t.provider || 'ticket' }), 302)
+    return redirectExternal(withUtm(t.url, { source: 'constructs.ch', medium: 'website', campaign: e.slug, content: t.provider || 'ticket' }), 302)
   }
   const ticketLinks = (e.ticketLinks || []).map((x, n) => (n === idx ? { ...x, clicks: (x.clicks || 0) + 1 } : x))
   // direkt in die DB (ohne neue Version / ohne Cache-Neuaufbau)
@@ -39,5 +39,5 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   } catch (err) {
     p.logger.warn({ err }, 'Ticket-Klick nicht gezählt')
   }
-  return NextResponse.redirect(withUtm(t.url, { source: 'constructs.ch', medium: 'website', campaign: e.slug, content: t.provider || 'ticket' }), 302)
+  return redirectExternal(withUtm(t.url, { source: 'constructs.ch', medium: 'website', campaign: e.slug, content: t.provider || 'ticket' }), 302)
 }

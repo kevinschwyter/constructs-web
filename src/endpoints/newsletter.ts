@@ -8,6 +8,10 @@ import { personalize, renderCampaign } from '../lib/newsletter/template'
 import type { Newsletter } from '../payload-types'
 
 const deny = () => Response.json({ error: 'Bitte im OS anmelden.' }, { status: 401 })
+/** Versand an alle (und Anhalten/Fortsetzen) nur für Admins; Testmail und Entwürfe auch für die Redaktion. */
+const ADMIN_ONLY = 'Nur Admins können an alle senden.'
+const denyRole = (error = ADMIN_ONLY) => Response.json({ error }, { status: 403 })
+const isAdminUser = (req: PayloadRequest) => req.user?.role === 'admin'
 
 async function body(req: PayloadRequest): Promise<Record<string, unknown>> {
   try {
@@ -65,7 +69,7 @@ const info: Endpoint = {
   handler: async (req) => {
     if (!req.user) return deny()
     await purgePending(req.payload) // unbestätigte Anmeldungen > 30 Tage löschen, bevor gezählt wird
-    return Response.json({ smtp: smtpReady(), active: await activeCount(req.payload), me: req.user.email })
+    return Response.json({ smtp: smtpReady(), active: await activeCount(req.payload), me: req.user.email, canSend: isAdminUser(req) })
   },
 }
 
@@ -108,7 +112,8 @@ const status: Endpoint = {
       const sent = doc.sentCount || 0, failed = doc.failedCount || 0, skipped = doc.skippedCount || 0
       c = { queued: 0, sending: 0, sent, failed, skipped, total: Math.max(doc.recipients || 0, sent + failed + skipped) }
     }
-    const failures = c.failed
+    // Adressen fehlgeschlagener Empfänger sind Abonnentendaten: nur für Admins, die Redaktion sieht nur Zahlen
+    const failures = c.failed && isAdminUser(req)
       ? (await req.payload.find({ collection: 'newsletter-deliveries', where: { and: [{ newsletterId: { equals: id } }, { status: { equals: 'failed' } }] }, limit: 20, depth: 0, overrideAccess: true })).docs.map((d) => ({ email: d.email, error: d.error }))
       : []
     return Response.json({
@@ -132,6 +137,7 @@ const send: Endpoint = {
   method: 'post',
   handler: async (req) => {
     if (!req.user) return deny()
+    if (!isAdminUser(req)) return denyRole()
     const id = idOf(req)
     if (!id) return Response.json({ error: 'Bitte die Ausgabe zuerst speichern.' }, { status: 400 })
     await purgePending(req.payload)
@@ -147,6 +153,7 @@ const stop: Endpoint = {
   method: 'post',
   handler: async (req) => {
     if (!req.user) return deny()
+    if (!isAdminUser(req)) return denyRole('Nur Admins können den Versand anhalten.')
     const id = idOf(req)
     if (!id) return Response.json({ error: 'Unbekannt' }, { status: 404 })
     await stopSending(req.payload, id)

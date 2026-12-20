@@ -37,3 +37,33 @@ export async function purgeOldInquiries(payload: Payload, req?: PayloadRequest) 
     payload.logger.warn({ err }, 'Alte Anfragen konnten nicht gelöscht werden')
   }
 }
+
+/**
+ * Täglicher Löschlauf im Serverprozess (ohne externen Cron):
+ * unbestätigte Newsletter-Anmeldungen nach 30 Tagen, Anfragen nach 24 Monaten.
+ * Startet beim Initialisieren von Payload (`onInit`), erster Lauf eine Minute danach, dann alle 24 Stunden.
+ * Payload startet beim ersten Aufruf, der die Datenbank braucht (OS, Formulare, /go-Links, Neuaufbau einer
+ * Seite alle 5 Minuten bei Besuchen). Timer mit `unref()`: halten den Prozess (Build, Seed) nicht am Leben.
+ * Mehrere Instanzen sind unkritisch (Löschen ist idempotent).
+ */
+const DAY = 24 * 60 * 60_000
+const g = globalThis as typeof globalThis & { __constructsRetention?: boolean }
+
+export function scheduleRetention(payload: Payload, firstDelayMs = 60_000) {
+  if (g.__constructsRetention) return
+  if (process.env.NEXT_PHASE === 'phase-production-build') return // kein Lauf während `next build`
+  g.__constructsRetention = true
+  const run = async () => {
+    try {
+      const { purgePending } = await import('../lib/newsletter/subscribe')
+      await purgePending(payload)
+      lastRun = 0 // stündliche Bremse für den Tageslauf aufheben
+      await purgeOldInquiries(payload)
+      payload.logger.info('Datenschutz: täglicher Löschlauf erledigt.')
+    } catch (err) {
+      payload.logger.error({ err }, 'Datenschutz: täglicher Löschlauf fehlgeschlagen')
+    }
+  }
+  setTimeout(run, firstDelayMs).unref()
+  setInterval(run, DAY).unref()
+}

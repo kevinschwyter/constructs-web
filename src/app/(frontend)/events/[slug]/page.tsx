@@ -1,4 +1,4 @@
-import { draftMode } from 'next/headers'
+import { isDraft } from '../../../../lib/draft'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { EventList } from '../../../../components/site/EventList'
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function EventPage({ params }: Props) {
   const { slug } = await params
-  const { isEnabled: draft } = await draftMode()
+  const draft = await isDraft()
   const e = await getEvent(slug, draft)
   if (!e) {
     // Alte Adresse ohne Datum (z. B. /events/mode17) → aktuelles Event mit diesem Slug-Anfang

@@ -3,6 +3,9 @@ import { fmtDate } from './format'
 
 export type TicketCta = { label: string; href: string | null; state: 'buy' | 'muted' | 'off'; note?: string }
 
+/** Im Verkauf, aber noch kein Ticketlink hinterlegt: kein toter Knopf, sondern ein ehrlicher Hinweis. */
+const NO_LINK: TicketCta = { label: 'Tickets bald', href: null, state: 'muted' }
+
 /** Intelligenter Ticket-Button: Text und Ziel hängen vom Status ab. */
 export function ticketCta(e: Event): TicketCta {
   const main = e.ticketLinks?.[0]
@@ -11,7 +14,7 @@ export function ticketCta(e: Event): TicketCta {
     case 'soon':
       return { label: e.presaleStart ? `VVK ab ${fmtDate(e.presaleStart)}` : 'Tickets bald', href: null, state: 'muted' }
     case 'few':
-      return { label: 'Letzte Tickets', href, state: href ? 'buy' : 'muted', note: 'Fast ausverkauft' }
+      return href ? { label: 'Letzte Tickets', href, state: 'buy', note: 'Fast ausverkauft' } : NO_LINK
     case 'soldout':
       return e.waitlistUrl
         ? { label: 'Ausverkauft · Warteliste', href: `/go/w/${e.slug}`, state: 'muted' }
@@ -25,7 +28,7 @@ export function ticketCta(e: Event): TicketCta {
     case 'postponed':
       return { label: 'Verschoben', href: null, state: 'off' }
     default:
-      return { label: main?.label || 'Tickets sichern', href, state: href ? 'buy' : 'muted' }
+      return href ? { label: main?.label || 'Tickets sichern', href, state: 'buy' } : NO_LINK
   }
 }
 

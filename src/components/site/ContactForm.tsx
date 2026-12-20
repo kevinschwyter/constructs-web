@@ -34,7 +34,7 @@ export function ContactForm() {
   }
   if (state === 'ok') return <p className="form-ok big-ok" role="status">{msg}</p>
   return (
-    <form className="cf" onSubmit={submit}>
+    <form className="cf" method="post" action="/forms/contact" onSubmit={submit}>
       <fieldset className="cf-types">
         <legend>Worum geht es?</legend>
         {TYPES.map(([v, l], i) => (
@@ -52,7 +52,7 @@ export function ContactForm() {
         <label>Gäste<input name="guests" inputMode="numeric" placeholder="z. B. 800" /></label>
         <label>Budget<input name="budget" placeholder="z. B. CHF 20–30k" /></label>
       </div>
-      <label className="cf-msg">Nachricht*<textarea name="message" required rows={6} placeholder="Erzähl uns von deinem Vorhaben: Ort, Idee, Publikum." /></label>
+      <label className="cf-msg">Nachricht*<textarea name="message" required minLength={10} rows={6} placeholder="Erzähl uns von deinem Vorhaben: Ort, Idee, Publikum." /></label>
       <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       {state === 'err' && <p className="form-err" role="alert">{msg}</p>}
       <button className="btn btn-ink btn-lg cf-send" type="submit" disabled={state === 'busy'}>{state === 'busy' ? 'Sende …' : 'Anfrage senden'}</button>

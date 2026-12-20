@@ -26,6 +26,13 @@ import { exportEndpoint } from './endpoints/export'
 import { Home } from './globals/Home'
 import { Navigation } from './globals/Navigation'
 import { Settings } from './globals/Settings'
+import { scheduleRetention } from './hooks/retention'
+import { UPLOAD_MAX_BYTES, UPLOAD_TOO_BIG } from './lib/uploadLimit'
+
+// Speicher sparen (Render Free: 512 MB): libvips-Cache aus, höchstens 2 Bild-Threads.
+// Gilt für Uploads im OS und den Next-Bildoptimierer (gleiche sharp-Instanz).
+sharp.cache(false)
+sharp.concurrency(2)
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -128,5 +135,8 @@ export default buildConfig({
   email,
   sharp,
   graphQL: { disable: true },
-  upload: { limits: { fileSize: 50_000_000 } },
+  // Löschfristen (Newsletter 30 Tage, Anfragen 24 Monate) täglich im Serverprozess durchsetzen
+  onInit: (payload) => scheduleRetention(payload),
+  // Grösser: Payload bricht ab und meldet UPLOAD_TOO_BIG (statt englischem Standardtext)
+  upload: { limits: { fileSize: UPLOAD_MAX_BYTES }, responseOnLimit: UPLOAD_TOO_BIG },
 })
