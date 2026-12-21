@@ -14,8 +14,3 @@ export const CONSENT_PARTS = {
 }
 
 export const CONSENT_TEXT = CONSENT_PARTS.before + CONSENT_PARTS.link + CONSENT_PARTS.after
-
-/** Gültigkeit des Bestätigungslinks (Double-Opt-in): 7 Tage. */
-export const CONFIRM_DAYS = 7
-/** Unbestätigte Anmeldungen werden nach 30 Tagen automatisch gelöscht. */
-export const PENDING_KEEP_DAYS = 30

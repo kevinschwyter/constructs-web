@@ -25,8 +25,5 @@ export const sendConfig = () => ({
 export const fromAddress = () => ({ name: 'CONSTRUCTS', address: process.env.SMTP_FROM || 'info@constructs.ch' })
 export const replyTo = () => process.env.NEWSLETTER_REPLY_TO || process.env.SMTP_FROM || 'info@constructs.ch'
 
-/** Zufälliges, nicht erratbares Token (256 Bit, URL-sicher). */
+/** Zufälliges, nicht erratbares Abmelde-Token (256 Bit, URL-sicher). */
 export const newToken = () => crypto.randomBytes(32).toString('base64url')
-/** In der DB liegt nur der Hash des Bestätigungstokens (ein DB-Leck verrät keine gültigen Links). */
-export const hashToken = (t: string) => crypto.createHash('sha256').update(t).digest('hex')
-export const isToken = (t: unknown): t is string => typeof t === 'string' && /^[A-Za-z0-9_-]{43}$/.test(t)

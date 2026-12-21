@@ -43,13 +43,13 @@ Seed läuft mit `NODE_ENV=development`, damit Payload das Schema anlegt. **Der B
 
 ## Funktionen, die nicht kaputtgehen dürfen
 - Ticket-CTA mit Status (`src/lib/tickets.ts`), Ticket-Klickzähler `/go/t/<event>/<i>`, Smart Links `/go/<slug>`, `.ics`-Kalender
-- **Ein** Newsletter (keine Auswahl nach Label), Double-Opt-in mit Nachweis (`src/lib/newsletter/consent.ts`), `/forms/newsletter`, Seiten `/newsletter`, `/newsletter/bestaetigen`, `/newsletter/abmelden`; Abmelden per Link und per Ein-Klick im Mailprogramm (RFC 8058)
+- **Ein** Newsletter (keine Auswahl nach Label), **Single-Opt-in** (Entscheid Kevin 21.12.2026, nach Hinweis auf Beweis- und Zustellrisiko; nicht ungefragt zurück auf Double-Opt-in): Häkchen + Absenden = angemeldet, Nachweis (Zeit, Quelle, Text und Version aus `src/lib/newsletter/consent.ts`, keine IP), Willkommensmail mit «Nicht du? Hier abmelden» (höchstens 1 pro Adresse in 24 h), `/forms/newsletter`, Seiten `/newsletter`, `/newsletter/angemeldet`, `/newsletter/abmelden` (alte Bestätigungsadressen leiten auf `/newsletter`); Abmelden per Link und per Ein-Klick im Mailprogramm (RFC 8058)
 - Newsletter-Builder im OS (Ausgabe mit Events, Live-Vorschau, Testmail an sich selbst, «An alle senden» mit Abfrage, Versand im Hintergrund, Anhalten/Fortsetzen; nach Neustart «unterbrochen» und fortsetzbar ohne Doppelversand). Logik in `src/lib/newsletter/send.ts`.
 - Kontaktformular `/forms/contact` (Hinweistext statt Checkbox; funktioniert auch ohne JavaScript: `/kontakt/danke`, `/kontakt/fehler`)
 - Vorschau aus dem OS: `/preview?path=…`; Entwürfe sieht nur, wer im OS eingeloggt ist (`src/lib/draft.ts`)
 - Event-Adressen mit Datum (`/events/<name>-TT-MM-JJJJ`); alte Adressen ohne Datum (Event, `/go/t/…`, `.ics`) leiten auf das aktuelle Event weiter (`src/lib/eventSlug.ts`). «Vergangen» ist ein Event nach seinem Ende, ohne Ende 6 h nach Beginn (`src/lib/eventTime.ts`, einzige Quelle).
 - Geheime Off-Location: Strasse und PLZ erscheinen nirgends öffentlich und sind über die API nicht filterbar (`src/collections/Venues.ts`)
-- Löschfristen: unbestätigte Newsletter-Anmeldungen nach 30 Tagen, Anfragen ohne Auftrag nach 24 Monaten (täglicher Lauf im Serverprozess). Die Datenschutzerklärung nennt dieselben Fristen.
+- Löschfristen: Newsletter-Abonnenten bis zur Abmeldung (Abmelden löscht sofort), Anfragen ohne Auftrag nach 24 Monaten (täglicher Lauf im Serverprozess). Die Datenschutzerklärung nennt dieselben Fristen.
 - SEO/GEO: JSON-LD (`src/lib/schema.ts`), `sitemap.ts`, `robots.ts` (NOINDEX=1 sperrt alles), `llms.txt`
 - Cookie-Banner nur wenn eine Tracking-ID gesetzt ist; Tracker laden erst nach Opt-in (Consent Mode v2)
 - Rechtstexte sind Entwürfe, bis im OS «Rechtstexte geprüft» angehakt ist (bis dahin steht «Entwurf» auf den vier Seiten)

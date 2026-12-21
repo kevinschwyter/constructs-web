@@ -489,7 +489,7 @@ legend{font-size:14px;color:var(--mute);margin-bottom:10px;width:100%}
 .form-ok:focus{outline:0}
 .form-ok:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* Nie zwei Anmeldeformulare: steht eines im Inhalt (z. B. /newsletter), entfällt der Footer-Block */
-body:has(main .nl) .site-footer .news{display:none}
+body:has(main :is(.nl,.form-ok,[data-nl-page])) .site-footer .news{display:none}
 
 /* ───────── 11. Footer ───────── */
 .site-footer{background:#000;border-top:1px solid var(--hair);padding-bottom:calc(20px + env(safe-area-inset-bottom))}

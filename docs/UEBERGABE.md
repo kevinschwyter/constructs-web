@@ -1,6 +1,6 @@
 # Übergabe: CONSTRUCTS Webseite + OS
 
-Stand 20.12.2026. Für Kevin, in normaler Sprache. Technische Regeln für Claude stehen in `CLAUDE.md`.
+Stand 21.12.2026. Für Kevin, in normaler Sprache. Technische Regeln für Claude stehen in `CLAUDE.md`.
 
 ## Kurz gesagt
 Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit, SEO/GEO und Rechtstexte. Gearbeitet haben Unteragenten, jedes Paket wurde von einem zweiten Agenten oder einem echten Test gegengeprüft, am Schluss das Ganze nochmals als Einheit. Der neue Stand liegt auf dem Zweig `main-gob0di`. **Auf der Testseite (Render) ist er noch nicht**, dafür braucht es dein Okay (ein Push auf `main`).
@@ -24,7 +24,8 @@ Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit,
 
 **Newsletter**
 - Ein einziger CONSTRUCTS-Newsletter, keine Labels zur Auswahl.
-- Anmeldung mit Bestätigungsmail (Double-Opt-in). Gespeichert wird der Nachweis (wann, wo, welcher Text), keine IP. Unbestätigte Anmeldungen werden nach 30 Tagen gelöscht.
+- Anmeldung ohne Bestätigungsmail (Single-Opt-in, dein Entscheid vom 21.12.2026): Häkchen setzen und absenden genügt. Danach kommt eine Willkommensmail mit «Nicht du? Hier abmelden». Gespeichert wird der Nachweis (wann, wo, welcher Text), keine IP.
+- Das Restrisiko dabei: Jemand kann eine fremde Adresse eintragen. Im Streitfall könnt ihr belegen, wann und welchem Text zugestimmt wurde, aber nicht, dass es die Person selbst war.
 - Im OS ein Builder: Betreff, Einleitung, Events auswählen (Flyer, Datum, Ort, Ticket-Knopf kommen von selbst), rechts die Live-Vorschau für Desktop und Handy, Testmail an dich, dann «An alle senden».
 - Der Versand läuft im Hintergrund, zeigt den Fortschritt, lässt sich anhalten und fortsetzen. Getestet mit bis zu 1200 Testempfängern, auch mit Absturz mitten im Versand: niemand bekommt die Mail doppelt.
 - Abmelden mit einem Klick, im Mail und direkt im Mailprogramm (Gmail, Apple Mail).
@@ -56,7 +57,7 @@ Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit,
 1. **Testseite aktualisieren?** Sag «auf main pushen», dann geht der neue Stand auf Render und ich prüfe den Deploy.
 2. **Event-Adressen haben neu das Datum**, z. B. `/events/mode17-26-12-2026`. Alte Links wie `/events/mode17` leiten automatisch auf das aktuelle Event weiter. In Ordnung so?
 3. **Hosting für die echte Seite.** Empfehlung bleibt Infomaniak Node.js (Schweiz) mit mindestens 1 GB Arbeitsspeicher. Hoststar: nur falls ihr Support Node.js bestätigt.
-4. **Mail-Zugang (SMTP)** für Newsletter und Bestätigungsmails, z. B. Infomaniak Mail mit `info@constructs.ch`. Dazu bei der Domain SPF, DKIM und DMARC einrichten, sonst landet der Newsletter im Spam.
+4. **Mail-Zugang (SMTP)** für Newsletter und Willkommensmails, z. B. Infomaniak Mail mit `info@constructs.ch`. Dazu bei der Domain SPF, DKIM und DMARC einrichten, sonst landet der Newsletter im Spam.
 5. **Fachperson für die Rechtstexte.** Die Fragenliste liegt bereit: `docs/RECHT-OFFEN.md`.
 6. **Alter Render-Dienst `constructs-test`** (das Doppel): löschen? Ohne dein Okay fasse ich ihn nicht an.
 7. **Ablage auf OneDrive:** In der Sprachnachricht hast du eine Ordnerstruktur für Webseite und Newsletter erwähnt. Soll ich diese Unterlagen dort ablegen?

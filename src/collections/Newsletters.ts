@@ -29,7 +29,7 @@ const SYSTEM_DEFAULTS = {
 
 /**
  * Newsletter-Ausgaben: einfacher Builder (Betreff, Vorschautext, Einleitung, Events, optional Text und Button)
- * mit Live-Vorschau, Testmail und Versand an alle bestätigten Abonnenten (Panel rechts).
+ * mit Live-Vorschau, Testmail und Versand an alle Abonnenten (Panel rechts).
  */
 export const Newsletters: CollectionConfig = {
   slug: 'newsletters',

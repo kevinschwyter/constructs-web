@@ -26,7 +26,7 @@ export async function Dashboard({ payload, user }: Props) {
     payload.findGlobal({ slug: 'settings', depth: 0 }),
     payload.find({ collection: 'events', where: upcomingWhere(), sort: 'startDate', limit: 6, depth: 0, draft: true }),
     payload.find({ collection: 'inquiries', where: { status: { equals: 'new' } }, sort: '-createdAt', limit: 3, depth: 0 }),
-    payload.count({ collection: 'subscribers', where: { status: { equals: 'active' } } }),
+    payload.count({ collection: 'subscribers' }),
     payload.find({ collection: 'links', sort: '-clicks', limit: 3, depth: 0 }),
     payload.count({ collection: 'events', where: draft }),
     payload.count({ collection: 'pages', where: draft }),
@@ -64,14 +64,14 @@ export async function Dashboard({ payload, user }: Props) {
         </a>
         {/* Abonnentenliste nur für Admins (Personendaten); Redaktion sieht nur die Zahl */}
         {isAdminUser ? (
-          <a href="/os/collections/subscribers?where[status][equals]=active" className="cx-card">
+          <a href="/os/collections/subscribers" className="cx-card">
             <span className="cx-num">{subs.totalDocs}</span>
-            <span>Newsletter-Abonnenten (aktiv)</span>
+            <span>{subs.totalDocs === 1 ? 'Newsletter-Abonnent' : 'Newsletter-Abonnenten'}</span>
           </a>
         ) : (
           <div className="cx-card">
             <span className="cx-num">{subs.totalDocs}</span>
-            <span>Newsletter-Abonnenten (aktiv)</span>
+            <span>{subs.totalDocs === 1 ? 'Newsletter-Abonnent' : 'Newsletter-Abonnenten'}</span>
           </div>
         )}
         <a href="/os/collections/newsletters/create" className="cx-card">
@@ -164,7 +164,7 @@ export async function Dashboard({ payload, user }: Props) {
             ))}
           </ul>
           <p className="cx-muted cx-small">
-            Exporte (Excel/CSV): {isAdminUser && <><a href="/api/export/subscribers">Newsletter-Abonnenten (aktiv)</a> · </>}
+            Exporte (Excel/CSV): {isAdminUser && <><a href="/api/export/subscribers">Newsletter-Abonnenten</a> · </>}
             <a href="/api/export/inquiries">Anfragen</a>
           </p>
         </section>

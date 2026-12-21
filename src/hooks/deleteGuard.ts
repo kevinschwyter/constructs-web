@@ -66,7 +66,7 @@ async function mediaInGlobals(req: PayloadRequest, id: number | string): Promise
   return out
 }
 
-/** Systemseiten, auf die der Code verweist (Footer, Cookie-Banner). Die Newsletter-Bestätigung liegt fest unter /newsletter/[status]. */
+/** Systemseiten, auf die der Code verweist (Footer, Cookie-Banner). Die Newsletter-Statusseiten liegen fest unter /newsletter/[status]. */
 export const PROTECTED_PAGES = ['impressum', 'datenschutz', 'agb', 'cookies']
 
 export const protectSystemPages: CollectionBeforeDeleteHook = async ({ req, id }) => {

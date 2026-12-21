@@ -205,7 +205,7 @@ export function NewsletterPanel() {
       {id && status === 'draft' && (
         <>
           <p className="nlp-muted">
-            {n(active)} bestätigte{active === 1 ? 'r' : ''} Abonnent{active === 1 ? '' : 'en'}
+            {n(active)} Abonnent{active === 1 ? '' : 'en'}
             {info?.me ? <> · Testmail geht an {info.me}</> : null}
           </p>
           <div className="nlp-actions">
@@ -219,7 +219,7 @@ export function NewsletterPanel() {
           {!isAdmin && <p className="nlp-hint" id="nlp-admin-only">Nur Admins können an alle senden. Testmail und Entwürfe gehen auch mit deinem Zugang.</p>}
           {modified && <p className="nlp-hint">Ungespeicherte Änderungen: Zum Senden an alle zuerst speichern. Die Testmail nimmt den aktuellen Stand.</p>}
           {!modified && empty && <p className="nlp-hint">Betreff und mindestens ein Event oder eine Einleitung fehlen noch.</p>}
-          {!modified && !empty && active === 0 && smtp && <p className="nlp-hint">Noch keine bestätigten Abonnenten.</p>}
+          {!modified && !empty && active === 0 && smtp && <p className="nlp-hint">Noch keine Abonnenten.</p>}
         </>
       )}
 
@@ -306,7 +306,7 @@ export function NewsletterPanel() {
         <Overlay onClose={() => busy !== 'send' && setConfirm(false)} label="Versand bestätigen" small>
           <h2 className="nlp-dlg-title">An {n(active)} Abonnent{active === 1 ? '' : 'en'} senden?</h2>
           <p className="nlp-dlg-text">
-            «{data.subject}» geht an alle {n(active)} bestätigten Adressen. Eine verschickte Mail lässt sich nicht zurückholen. Hast du die Testmail geprüft?
+            «{data.subject}» geht an alle {n(active)} Abonnenten. Eine verschickte Mail lässt sich nicht zurückholen. Hast du die Testmail geprüft?
           </p>
           <div className="nlp-actions nlp-actions-end">
             <button type="button" className="nlp-btn" onClick={() => setConfirm(false)} disabled={busy === 'send'} autoFocus>Abbrechen</button>

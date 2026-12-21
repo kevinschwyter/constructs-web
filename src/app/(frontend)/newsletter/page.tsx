@@ -14,7 +14,7 @@ export const generateMetadata = () =>
 export default function NewsletterPage() {
   return (
     <>
-      <section className="page wrap band">
+      <section className="page wrap band" data-nl-page>
         <div className="in">
           <p className="kicker">Newsletter</p>
           <h1>Nie wieder einen Rave verpassen.</h1>
@@ -25,7 +25,7 @@ export default function NewsletterPage() {
         <div className="in two">
           <div>
             <h2 className="h-m">So funktioniert’s</h2>
-            <p className="muted">Adresse eintragen, Häkchen setzen, dann bekommst du ein Mail mit einem Bestätigungslink. Erst nach dem Klick darauf bist du angemeldet. In jedem Mail kannst du dich mit einem Klick wieder abmelden.</p>
+            <p className="muted">Adresse eintragen, Häkchen setzen, fertig: Du bist sofort dabei. In jeder Mail kannst du dich mit einem Klick wieder abmelden.</p>
           </div>
           <NewsletterForm source="newsletter-seite" />
         </div>

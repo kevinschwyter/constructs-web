@@ -182,7 +182,7 @@ async function run() {
       data: { title, slug, _status: 'published', ...(file ? { layout: [{ blockType: 'text', body: rt(md(file)) }] } : {}), ...extra } as never,
     })
   await page('Impressum', 'impressum', 'impressum.md', { legalNotice: true, legalDate: '2026-12-19T12:00:00.000Z', showInFooter: true, seo: { description: 'Impressum der CONSTRUCTS GmbH, Eventagentur für Raves und Brand Experiences: Altbadstrasse 3, 8725 Ernetschwil, UID CHE-434.190.171, Kontakt info@constructs.ch.' } })
-  await page('Datenschutz', 'datenschutz', 'datenschutz.md', { legalNotice: true, legalDate: '2026-12-19T12:00:00.000Z', showInFooter: true, seo: { description: 'Datenschutzerklärung der CONSTRUCTS GmbH: welche Daten wir bei Webseite, Newsletter, Kontaktformular und Ticketkauf bearbeiten und welche Rechte du hast.' } })
+  await page('Datenschutz', 'datenschutz', 'datenschutz.md', { legalNotice: true, legalDate: '2026-12-21T12:00:00.000Z', showInFooter: true, seo: { description: 'Datenschutzerklärung der CONSTRUCTS GmbH: welche Daten wir bei Webseite, Newsletter, Kontaktformular und Ticketkauf bearbeiten und welche Rechte du hast.' } })
   await page('AGB', 'agb', 'agb.md', { legalNotice: true, legalDate: '2026-12-19T12:00:00.000Z', showInFooter: true, seo: { description: 'AGB der CONSTRUCTS GmbH: Regeln für den Besuch unserer Events (Tickets, Einlass, Alter, Verhalten) und für Agentur- und Produktionsleistungen.' } })
   await page('Cookies', 'cookies', 'cookies.md', { legalNotice: true, legalDate: '2026-12-19T12:00:00.000Z', showInFooter: true, seo: { description: 'Cookie-Richtlinie von constructs.ch: notwendige Cookies, Statistik und Marketing nur mit deiner Zustimmung, jederzeit änderbar.' } })
   await page('Awareness', 'awareness', null, {
@@ -199,7 +199,7 @@ async function run() {
       ] },
     ],
   })
-  // Newsletter: Bestätigungs-/Abmeldeseiten sind feste Seiten unter /newsletter/… (src/app/(frontend)/newsletter)
+  // Newsletter: Status-/Abmeldeseiten sind feste Seiten unter /newsletter/… (src/app/(frontend)/newsletter)
   // Beispiel-Ausgabe als Entwurf, damit der Builder im OS nicht leer ist
   await payload.create({
     collection: 'newsletters',

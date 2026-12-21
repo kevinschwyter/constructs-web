@@ -70,7 +70,7 @@ function bodyLimit(path: string) {
  * Auch mit SITE_PASSWORD (Testversion) offen, weil Mailprogramme kein Passwort mitsenden:
  * Bilder in Newsletter-Mails (Flyer, Ersatzplakat, Logo; dieselben Bilder sind über /api/media/file ohnehin offen)
  * und die Ein-Klick-Abmeldung per POST (RFC 8058; braucht das geheime Token, verrät nichts).
- * Bestätigungs- und Abmeldeseiten bleiben hinter dem Passwort.
+ * Die Abmeldeseite (GET) bleibt hinter dem Passwort.
  */
 function mailPublic(req: NextRequest, path: string) {
   if (req.method === 'GET' || req.method === 'HEAD') {

@@ -16,7 +16,7 @@ import { personalize, renderCampaign } from './template'
  *   «Erneut versuchen» reiht nur sicher nicht zugestellte Zeilen neu ein, nie die unklaren.
  * - Das Einreihen läuft bei jedem Start und Fortsetzen (idempotent): Ein Neustart mitten im Einreihen
  *   hinterlässt so keine unvollständige Empfängerliste. Eingereiht wird nur, wer beim ersten Start
- *   schon bestätigt war (Momentaufnahme), spätere Anmeldungen bekommen die nächste Ausgabe.
+ *   schon angemeldet war (Momentaufnahme), spätere Anmeldungen bekommen die nächste Ausgabe.
  * - Meldet sich jemand während des Versands ab, wird seine Zeile gelöscht; der Versand überspringt ihn.
  * - Pakete mit Pause (Drosselung), läuft im Server weiter, auch wenn das OS geschlossen ist.
  * - Temporäre Fehler (Limit, Verbindung, Login) pausieren den Versand automatisch,
@@ -94,7 +94,7 @@ export async function counts(payload: Payload, id: number) {
 }
 
 export const activeCount = async (payload: Payload) =>
-  (await payload.count({ collection: 'subscribers', where: { status: { equals: 'active' } }, overrideAccess: true })).totalDocs
+  (await payload.count({ collection: 'subscribers', overrideAccess: true })).totalDocs
 
 export type StartResult = { ok: true; recipients: number } | { ok: false; error: string; status: number }
 
@@ -115,7 +115,7 @@ export async function startSending(payload: Payload, id: number, user: { email?:
       const n = await activeCount(payload)
       if (n === 0) {
         running.delete(String(id))
-        return { ok: false, status: 409, error: 'Es gibt noch keine bestätigten Abonnenten.' }
+        return { ok: false, status: 409, error: 'Es gibt noch keine Abonnenten.' }
       }
       if (!(doc.events?.length || doc.intro || doc.text)) {
         running.delete(String(id))
@@ -185,7 +185,7 @@ export async function stopSending(payload: Payload, id: number) {
 }
 
 /**
- * Legt für jeden aktiven Abonnenten, der beim ersten Start (`startedAt`) schon bestätigt war, eine Zeile an.
+ * Legt für jeden Abonnenten, der beim ersten Start (`startedAt`) schon angemeldet war, eine Zeile an.
  * Idempotent: bestehende Zeilen bleiben, der eindeutige Index verhindert Doppel. Gelesen wird mit einem
  * Cursor (`id` > letzte), damit Abmeldungen während des Einreihens niemanden überspringen lassen.
  */
@@ -205,8 +205,7 @@ async function queueRecipients(payload: Payload, id: number, startedAt: string) 
       collection: 'subscribers',
       where: {
         and: [
-          { status: { equals: 'active' } },
-          { or: [{ confirmedAt: { less_than_equal: startedAt } }, { confirmedAt: { exists: false } }] },
+          { or: [{ subscribedAt: { less_than_equal: startedAt } }, { subscribedAt: { exists: false } }] },
           { id: { greater_than: last } },
         ],
       },
@@ -273,7 +272,7 @@ async function run(payload: Payload, id: number) {
         const sub = (await payload
           .find({ collection: 'subscribers', where: { id: { equals: row.subscriberId } }, limit: 1, depth: 0, overrideAccess: true })
           .then((r) => r.docs[0] as Subscriber | undefined)) || null
-        if (!sub || sub.status !== 'active' || !sub.unsubToken) {
+        if (!sub || !sub.unsubToken) {
           await setRow(payload, row.id, { status: 'skipped', error: 'Inzwischen abgemeldet' })
           continue
         }

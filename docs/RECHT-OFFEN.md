@@ -1,6 +1,6 @@
 # Rechtstexte: Was noch offen ist
 
-Stand 20.12.2026. AGB, Impressum, Datenschutzerklärung und Cookie-Richtlinie sind **Entwürfe**. Sie wurden dreimal von Claude-Unteragenten gegen Schweizer Recht und gegen den tatsächlichen Code abgeglichen (63 Fundstellen, davon 51 Schweizer Artikel auf fedlex.admin.ch nachgelesen, keine falsch zitiert). Das ersetzt keine Fachperson. Solange im OS unter **Einstellungen → Rechtliches** der Haken «Rechtstexte geprüft» fehlt, steht auf den vier Seiten oben «Entwurf».
+Stand 21.12.2026. AGB, Impressum, Datenschutzerklärung und Cookie-Richtlinie sind **Entwürfe**. Sie wurden dreimal von Claude-Unteragenten gegen Schweizer Recht und gegen den tatsächlichen Code abgeglichen (63 Fundstellen, davon 51 Schweizer Artikel auf fedlex.admin.ch nachgelesen, keine falsch zitiert). Das ersetzt keine Fachperson. Solange im OS unter **Einstellungen → Rechtliches** der Haken «Rechtstexte geprüft» fehlt, steht auf den vier Seiten oben «Entwurf».
 
 Nicht nachprüfbar waren von hier aus: EU-Recht (DSGVO, ePrivacy), die Bedingungen von Eventfrog, Handelsregister/MWST-Register, sowie einzelne Erlasse (URG, V-NISSG, PBV, LugÜ).
 
@@ -19,7 +19,7 @@ Nicht nachprüfbar waren von hier aus: EU-Recht (DSGVO, ePrivacy), die Bedingung
 8. Absage/Verschiebung: 14-Tage-Regel bei Verschiebung. Wer erstattet?
 9. Einlass: Die Regel «kein Geld zurück bei selbstverschuldetem Nichteinlass oder Rauswurf» wurde gestrichen (rechtlich heikel). Soll sie mit der Fachperson wieder rein?
 10. Newsletter: Mindestalter 16 oder 18? Versand läuft nur über die eigene Seite (kein Mailchimp o. ä.)?
-11. Löschfristen: Anfragen ohne Auftrag nach 24 Monaten, unbestätigte Newsletter-Anmeldungen nach 30 Tagen. Beides ist so programmiert.
+11. Löschfristen: Anfragen ohne Auftrag nach 24 Monaten; Newsletter-Daten bis zur Abmeldung (Abmelden löscht sofort). Beides ist so programmiert.
 
 **Sobald Tracking eingeschaltet wird**
 12. Meta und TikTok: «Automatischer erweiterter Abgleich» in den Pixel-Einstellungen **ausschalten** (sonst stimmt die Datenschutzerklärung nicht).
@@ -46,6 +46,7 @@ Nicht nachprüfbar waren von hier aus: EU-Recht (DSGVO, ePrivacy), die Bedingung
 10. Gemeinsame Verantwortung mit Meta/TikTok; EU-Vertreter (DSGVO Art. 27) nötig, wenn EU-Publikum beworben wird?
 11. Kontaktformular: Die Seite stützt sich auf Vertrag/berechtigtes Interesse (Hinweistext statt Checkbox). Richtig so?
 12. Newsletter: Genügt die Abmeldung (Link → Seite → Knopf, dazu Ein-Klick-Abmeldung im Mailprogramm) als «problemlos» (UWG 3 Abs. 1 lit. o)? Reicht der Hinweis, dass Ticket-Klicks aus dem Newsletter nur als Gesamtzahl gezählt werden?
+12a. Newsletter ohne Bestätigungsmail (Single-Opt-in, Entscheid Kevin): Reicht der gespeicherte Nachweis (Zeitpunkt, Quelle, Wortlaut und Version der Einwilligung, keine IP) für UWG 3 Abs. 1 lit. o, und für EU-Empfänger nach DSGVO Art. 7 Abs. 1? Ist die Willkommensmail eine zulässige Transaktionsmail oder schon Werbung? Darf ein Hash der Adresse nach der Abmeldung noch 24 Stunden im Arbeitsspeicher bleiben (Schutz vor Mail-Flut)?
 13. Verzug ohne Mahnung (B3): Taugt «30 Tage nach Rechnungsdatum» als Verfalltag?
 14. Gehörschutz/Schallpegel: Pflichten nach V-NISSG für die konkreten Events.
 15. Verzeichnis der Bearbeitungstätigkeiten: voraussichtlich befreit (DSV 24), bestätigen lassen.

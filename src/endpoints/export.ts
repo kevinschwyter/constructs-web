@@ -12,18 +12,16 @@ type ExportDef = { columns: Column[]; where?: Where; filter?: (d: Row) => boolea
 
 const EXPORTS: Record<string, ExportDef> = {
   /**
-   * Newsletter: nur aktive (per Mail bestätigte) Adressen (Double-Opt-in, UWG Art. 3 Abs. 1 lit. o).
-   * Abgemeldete sind gelöscht. Keine Tokens, keine unbestätigten Anmeldungen. Nur für Admins.
+   * Newsletter: alle Abonnenten (Single-Opt-in mit Einwilligungsnachweis). Abgemeldete sind gelöscht.
+   * Keine Tokens. Nur für Admins.
    */
   subscribers: {
-    file: 'newsletter-aktiv',
+    file: 'newsletter-abonnenten',
     adminOnly: true,
-    where: { status: { equals: 'active' } },
     columns: [
       { key: 'email', header: 'E-Mail' },
       { key: 'firstName', header: 'Vorname' },
-      { key: 'requestedAt', header: 'Angemeldet am', format: date },
-      { key: 'confirmedAt', header: 'Bestätigt am', format: date },
+      { key: 'subscribedAt', header: 'Angemeldet am', format: date },
       { key: 'source', header: 'Angemeldet über' },
       { key: 'consentVersion', header: 'Version Einwilligungstext' },
     ],

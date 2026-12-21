@@ -709,7 +709,7 @@ export interface Newsletter {
   createdAt: string;
 }
 /**
- * Wer sich auf der Webseite anmeldet und den Link in der Bestätigungsmail klickt, ist «Aktiv» und bekommt den Newsletter. Neue Adressen kommen nur über das Anmeldeformular dazu (Einwilligungsnachweis). Wer sich abmeldet, wird sofort gelöscht. Export der aktiven Adressen (Excel/CSV) für Admins auf der OS-Startseite.
+ * Alle, die sich auf der Webseite angemeldet haben, bekommen den Newsletter. Neue Adressen kommen nur über das Anmeldeformular dazu (mit Einwilligungsnachweis), nie von Hand. Wer sich abmeldet, wird sofort gelöscht. Zum Abmelden einer Person den Eintrag löschen. Export (Excel/CSV) für Admins auf der OS-Startseite.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subscribers".
@@ -718,21 +718,13 @@ export interface Subscriber {
   id: number;
   email: string;
   firstName?: string | null;
-  /**
-   * Nur «Aktiv» bekommt den Newsletter. Zum Abmelden einer Person den Eintrag löschen.
-   */
-  status: 'pending' | 'active';
-  confirmed?: boolean | null;
-  requestedAt?: string | null;
-  confirmedAt?: string | null;
+  subscribedAt?: string | null;
   /**
    * Wo die Anmeldung stattfand, z. B. footer = Fusszeile.
    */
   source?: string | null;
   consentVersion?: string | null;
   consentText?: string | null;
-  confirmTokenHash?: string | null;
-  confirmExpires?: string | null;
   unsubToken?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1330,15 +1322,10 @@ export interface NewslettersSelect<T extends boolean = true> {
 export interface SubscribersSelect<T extends boolean = true> {
   email?: T;
   firstName?: T;
-  status?: T;
-  confirmed?: T;
-  requestedAt?: T;
-  confirmedAt?: T;
+  subscribedAt?: T;
   source?: T;
   consentVersion?: T;
   consentText?: T;
-  confirmTokenHash?: T;
-  confirmExpires?: T;
   unsubToken?: T;
   updatedAt?: T;
   createdAt?: T;

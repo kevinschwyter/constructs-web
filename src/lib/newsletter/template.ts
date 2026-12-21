@@ -1,5 +1,5 @@
 /**
- * HTML- und Text-Vorlagen für alle Newsletter-Mails (Kampagnen und Bestätigung).
+ * HTML- und Text-Vorlagen für alle Newsletter-Mails (Kampagnen und Willkommensmail).
  *
  * Technik: Tabellen-Layout, Inline-Styles, max. 600 px, System-Schriften,
  * Bilder mit absoluter URL und festen Massen, versteckter Vorschautext,
@@ -270,7 +270,7 @@ export function personalize(s: { html: string; text: string }, opts: { unsubscri
   }
 }
 
-/** Kurze System-Mails (Bestätigung, «schon angemeldet») im selben Design. */
+/** Kurze System-Mails (Willkommensmail nach der Anmeldung) im selben Design. */
 export function renderNotice(
   opts: { subject: string; preheader: string; title: string; paragraphs: string[]; button?: { label: string; url: string }; after?: string[]; htmlOnly?: string[]; reason?: string; unsubscribe?: boolean },
   shell: MailShell,

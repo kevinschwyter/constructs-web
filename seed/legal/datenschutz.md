@@ -14,7 +14,7 @@ Für Fragen zum Datenschutz und um deine Rechte auszuüben, erreichst du uns unt
 
 Beim Aufruf der Website verarbeitet unser Hosting-Anbieter technisch nötige Daten: IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Referrer-URL sowie Angaben zu Browser und Betriebssystem (Server-Logfiles). Wir brauchen diese Daten, um die Website auszuliefern, ihre Sicherheit zu gewährleisten und Missbrauch abzuwehren. Die Logfiles werden nur so lange aufbewahrt, wie es für diese Zwecke nötig ist, und danach gelöscht, ausser ein Sicherheitsvorfall erfordert eine längere Aufbewahrung.
 
-Zum Schutz vor Missbrauch zählen wir, wie oft von einer IP-Adresse aus ein Formular abgeschickt oder ein Login ins Redaktionssystem versucht wird und wie oft für eine E-Mail-Adresse eine Newsletter-Bestätigung angefordert wird. Damit ein Klick auf einen Ticket-Button oder Kurzlink nicht mehrfach gezählt wird, merken wir uns zudem während 10 Minuten, dass von dieser IP-Adresse aus schon geklickt wurde (Ziffer 2.4). Dafür bilden wir aus der IP-Adresse bzw. der E-Mail-Adresse einen Kurzwert (Hash), aus dem sich die Adresse nicht direkt ablesen lässt. Dieser liegt nur im Arbeitsspeicher des Servers, wird nicht in unserer Datenbank gespeichert, wird spätestens nach einer Stunde nicht mehr verwendet und geht spätestens beim nächsten Neustart des Servers verloren.
+Zum Schutz vor Missbrauch zählen wir, wie oft von einer IP-Adresse aus ein Formular abgeschickt oder ein Login ins Redaktionssystem versucht wird und ob an eine E-Mail-Adresse in den letzten 24 Stunden schon eine Willkommensmail zum Newsletter ging. Damit ein Klick auf einen Ticket-Button oder Kurzlink nicht mehrfach gezählt wird, merken wir uns zudem während 10 Minuten, dass von dieser IP-Adresse aus schon geklickt wurde (Ziffer 2.4). Dafür bilden wir aus der IP-Adresse bzw. der E-Mail-Adresse einen Kurzwert (Hash), aus dem sich die Adresse nicht direkt ablesen lässt. Dieser liegt nur im Arbeitsspeicher des Servers, wird nicht in unserer Datenbank gespeichert, wird spätestens nach einer Stunde (beim Kurzwert der E-Mail-Adresse nach 24 Stunden) nicht mehr verwendet und gelöscht und geht spätestens beim nächsten Neustart des Servers verloren.
 
 Rechtsgrundlage nach DSGVO: berechtigtes Interesse an einem sicheren und stabilen Betrieb (Art. 6 Abs. 1 lit. f DSGVO).
 
@@ -30,7 +30,7 @@ Rechtsgrundlage nach DSGVO: Anbahnung oder Erfüllung eines Vertrags (Art. 6 Abs
 
 Für den Newsletter brauchen wir deine E-Mail-Adresse; deinen Vornamen kannst du freiwillig angeben. Wir verschicken damit Informationen zu unseren Events, Line-ups und zum Vorverkauf, auch zu unseren Labels Impact Rave und Mode17. Es gibt einen einzigen Newsletter.
 
-Wir nutzen das Double-Opt-in-Verfahren: Nach der Anmeldung bekommst du ein Mail mit einem Link zur Bestätigung. Der Link ist 7 Tage gültig. Erst wenn du deine Anmeldung darüber bestätigst, bist du angemeldet und bekommst den Newsletter. Als Nachweis deiner Einwilligung speichern wir den Zeitpunkt deiner (letzten) Anmeldung und der Bestätigung, die Stelle auf unserer Website, an der du dich angemeldet hast, sowie Wortlaut und Version des Einwilligungstexts. Deine IP-Adresse und Angaben zu deinem Browser speichern wir dafür nicht. Bestätigst du die Anmeldung nicht, löschen wir den Eintrag 30 Tage nach der Anmeldung automatisch.
+Du meldest dich über das Formular auf unserer Website an: E-Mail-Adresse eingeben, das Häkchen bei der Einwilligung setzen und absenden. Damit bist du angemeldet. Direkt danach schicken wir dir eine kurze Willkommensmail. Darin kannst du dich mit einem Klick wieder abmelden, zum Beispiel wenn jemand anderes deine Adresse eingetragen hat. Als Nachweis deiner Einwilligung speichern wir den Zeitpunkt der Anmeldung, die Stelle auf unserer Website, an der du dich angemeldet hast, sowie Wortlaut und Version des Einwilligungstexts. Deine IP-Adresse und Angaben zu deinem Browser speichern wir dafür nicht. Diese Angaben bewahren wir auf, bis du dich abmeldest.
 
 Damit niemand ein Mail doppelt bekommt, speichern wir pro Newsletter-Ausgabe und Empfängerin oder Empfänger, ob und wann das Mail verschickt wurde und gegebenenfalls die Fehlermeldung des Mailservers (Versandprotokoll).
 
@@ -100,7 +100,7 @@ Schriften, Bilder und Skripte unserer Website laden wir von unserem eigenen Serv
 
 Wir verkaufen keine Personendaten. Wir geben sie nur weiter, wenn es für die genannten Zwecke nötig ist, und zwar an:
 
-- unseren Hosting-Anbieter ([HOSTING-ANBIETER EINTRAGEN]) und unseren E-Mail-Anbieter ([MAIL-ANBIETER EINTRAGEN]), über dessen Mailserver wir Newsletter, Bestätigungsmails und Benachrichtigungen über neue Anfragen verschicken
+- unseren Hosting-Anbieter ([HOSTING-ANBIETER EINTRAGEN]) und unseren E-Mail-Anbieter ([MAIL-ANBIETER EINTRAGEN]), über dessen Mailserver wir Newsletter, Willkommensmails und Benachrichtigungen über neue Anfragen verschicken
 - Ticketanbieter, Locations, Security- und Awareness-Partner, soweit es für die Durchführung eines Events nötig ist
 - die Anbieter der Dienste nach Ziffer 3, wenn du eingewilligt hast
 - Behörden, Gerichte und Rechtsberatung, wenn wir gesetzlich dazu verpflichtet sind oder um unsere Rechte durchzusetzen

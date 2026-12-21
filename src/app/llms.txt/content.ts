@@ -68,7 +68,7 @@ export async function buildLlms(full: boolean): Promise<string> {
     `- Tätig in: ${c.areaServed || 'Zürich'}`,
     ...(c.email ? [`- Kontakt: ${c.email}${c.phone ? `, ${c.phone}` : ''}, Formular: ${abs('/kontakt')}`] : []),
     `- Tickets: online über den Ticket-Button auf der jeweiligen Eventseite${providers.length ? ` (aktuell über ${providers.join(', ')})` : ''}. Alle Daten: ${abs('/events')}`,
-    `- Newsletter: ein gemeinsamer Newsletter für alle Events, Anmeldung auf der Webseite mit Bestätigungsmail (Double-Opt-in)`,
+    `- Newsletter: ein gemeinsamer Newsletter für alle Events, Anmeldung auf der Webseite mit ausdrücklicher Einwilligung, jederzeit mit einem Klick abmeldbar`,
     ...((s.socials || []).length ? [`- Social Media: ${(s.socials || []).map((x) => `${x.label} ${x.url}`).join(', ')}`] : []),
     '',
   )

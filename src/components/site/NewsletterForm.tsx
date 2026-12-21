@@ -6,8 +6,8 @@ import { CONSENT_PARTS } from '../../lib/newsletter/consent'
 type State = 'idle' | 'busy' | 'ok' | 'err'
 
 /**
- * Anmeldung zum (einzigen) CONSTRUCTS Newsletter, Double-Opt-in.
- * Funktioniert auch ohne JavaScript (klassischer POST mit Weiterleitung auf /newsletter/…).
+ * Anmeldung zum (einzigen) CONSTRUCTS Newsletter, Single-Opt-in: Häkchen setzen + Absenden = angemeldet.
+ * Funktioniert auch ohne JavaScript (klassischer POST mit Weiterleitung auf /newsletter/angemeldet bzw. /newsletter/fehler).
  * Zustände für das Styling: form[data-state="idle|busy|err"], .form-ok (Erfolg), .form-err (Fehler).
  */
 export function NewsletterForm({ source }: { source: string }) {
@@ -34,6 +34,8 @@ export function NewsletterForm({ source }: { source: string }) {
           consent: fd.get('consent') === 'on',
           website: fd.get('website'),
           source,
+          // Zeit seit dem Laden der Seite (ms): Bots, die sofort absenden, werden still verworfen (route.ts)
+          elapsed: Math.round(performance.now()),
         }),
       })
       const j = await r.json().catch(() => ({}))

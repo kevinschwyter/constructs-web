@@ -3,7 +3,6 @@ import { keyLimited } from '../lib/rate'
 import { fromAddress, replyTo, smtpReady } from '../lib/newsletter/config'
 import { buildCampaign, type CampaignInput } from '../lib/newsletter/content'
 import { activeCount, counts, isRunning, listHeaders, startSending, stopSending, unsubscribeUrl } from '../lib/newsletter/send'
-import { purgePending } from '../lib/newsletter/subscribe'
 import { personalize, renderCampaign } from '../lib/newsletter/template'
 import type { Newsletter } from '../payload-types'
 
@@ -68,7 +67,6 @@ const info: Endpoint = {
   method: 'get',
   handler: async (req) => {
     if (!req.user) return deny()
-    await purgePending(req.payload) // unbestätigte Anmeldungen > 30 Tage löschen, bevor gezählt wird
     return Response.json({ smtp: smtpReady(), active: await activeCount(req.payload), me: req.user.email, canSend: isAdminUser(req) })
   },
 }
@@ -140,7 +138,6 @@ const send: Endpoint = {
     if (!isAdminUser(req)) return denyRole()
     const id = idOf(req)
     if (!id) return Response.json({ error: 'Bitte die Ausgabe zuerst speichern.' }, { status: 400 })
-    await purgePending(req.payload)
     const r = await startSending(req.payload, id, req.user)
     if (!r.ok) return Response.json({ error: r.error }, { status: r.status })
     req.payload.logger.info(`Newsletter ${id}: Versand gestartet von ${req.user.email} (${r.recipients} Empfänger)`)

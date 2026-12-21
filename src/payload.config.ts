@@ -135,7 +135,7 @@ export default buildConfig({
   email,
   sharp,
   graphQL: { disable: true },
-  // Löschfristen (Newsletter 30 Tage, Anfragen 24 Monate) täglich im Serverprozess durchsetzen
+  // Löschfrist für Anfragen (24 Monate) täglich im Serverprozess durchsetzen
   onInit: (payload) => scheduleRetention(payload),
   // Grösser: Payload bricht ab und meldet UPLOAD_TOO_BIG (statt englischem Standardtext)
   upload: { limits: { fileSize: UPLOAD_MAX_BYTES }, responseOnLimit: UPLOAD_TOO_BIG },

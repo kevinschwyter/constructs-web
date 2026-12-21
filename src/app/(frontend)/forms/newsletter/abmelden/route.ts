@@ -18,7 +18,7 @@ export async function GET(req: Request) {
 
 /**
  * POST meldet sofort ab (Eintrag wird gelöscht). Zwei Wege:
- * - Knopf auf /newsletter/abmelden (Formularfeld t) → Weiterleitung auf die Bestätigungsseite
+ * - Knopf auf /newsletter/abmelden (Formularfeld t) → Weiterleitung auf /newsletter/abgemeldet
  * - RFC 8058 One-Click aus dem Mailprogramm (Token in der URL, Body «List-Unsubscribe=One-Click») → 200
  * Kein Same-Origin-Zwang: Das geheime Token ist der Nachweis, Mailprogramme posten von fremden Servern.
  */

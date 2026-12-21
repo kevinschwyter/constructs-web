@@ -46,7 +46,7 @@ export function rateLimited(req: Request, max = 5, windowMs = 10 * 60 * 1000, gl
   return perIp || global
 }
 
-/** Limit pro Schlüssel (z. B. E-Mail-Adresse), damit niemand mit Bestätigungsmails zugespammt wird. */
+/** Limit pro Schlüssel (z. B. Klickzähler pro Link und IP, Testmails pro Benutzer). */
 export function keyLimited(key: string, max = 3, windowMs = 60 * 60 * 1000): boolean {
   return bump(`key:${hash(key)}`, max, windowMs)
 }
