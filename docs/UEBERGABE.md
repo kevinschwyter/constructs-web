@@ -8,7 +8,8 @@ Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit,
 ## Was neu ist
 
 **Design**
-- Der Mauszeiger-Effekt mit dem Punkt ist weg, ebenso Preloader und Laufband.
+- Der Mauszeiger-Effekt mit dem Punkt ist weg, ebenso das Laufband über der Event-Liste (zeigte dieselben Events doppelt).
+- Der Preloader ist zurück: Beim ersten Laden wird das Zeichen gezeichnet, füllt sich mit Chrom, dann öffnet sich die Seite (1,25 Sekunden). Auf der Startseite wird das Zeichen nahtlos zum grossen Logo.
 - Neues 3D: Das Chrom-Logo zerfällt beim Scrollen in Splitter und setzt sich beim Zurückscrollen wieder zusammen. Der Text wird nie überdeckt. Auf schwachen Geräten und bei «Bewegung reduzieren» bleibt das ruhige Logo.
 - Nichts mehr doppelt: ein Cookie-Link im Footer, ein Newsletter-Formular pro Seite, jeder Footer-Link genau einmal.
 - Event-Liste mit Countdown und Flyer-Zoom, klarer Ticket-Knopf mit Status, unten am Handy ein mitlaufender Ticket-Knopf, neues Menü (mit Tastatur bedienbar), Seitenübergänge.

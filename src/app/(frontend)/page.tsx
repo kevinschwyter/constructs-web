@@ -4,6 +4,7 @@ import { Blocks } from '../../components/site/Blocks'
 import { EventList } from '../../components/site/EventList'
 import { Img } from '../../components/site/Img'
 import { Logo3D } from '../../components/site/Logo3D'
+import { PreloaderHero } from '../../components/site/Preloader'
 import { JsonLd } from '../../components/site/JsonLd'
 import { buildMetadata } from '../../lib/meta'
 import { eventListSchema } from '../../lib/schema'
@@ -37,6 +38,7 @@ export default async function HomePage() {
         </div>
         </div>
       </section>
+      <PreloaderHero />
 
       <section className="wrap band" aria-labelledby="up-h">
         <div className="in">

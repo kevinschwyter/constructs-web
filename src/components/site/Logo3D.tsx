@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { LOGO_PATH } from '../../lib/logo'
+import { CHROME_STOPS, LOGO_PATH } from '../../lib/logo'
 
 /**
  * Der eine grosse Moment der Seite: das CONSTRUCTS-Zeichen als Chrom-Objekt.
@@ -285,12 +285,7 @@ gl_FragColor.a *= cxA;`)
       <svg viewBox="0 0 100 100" className={`stage-fallback${fallback ? ' keep' : ''}`} aria-hidden="true">
         <defs>
           <linearGradient id="cx-chrome" x1="0" y1="0" x2="0.35" y2="1">
-            <stop offset="0" stopColor="#dcdcda" />
-            <stop offset="0.38" stopColor="#8c8c8a" />
-            <stop offset="0.5" stopColor="#3a3a3a" />
-            <stop offset="0.56" stopColor="#bdbdba" />
-            <stop offset="0.8" stopColor="#626260" />
-            <stop offset="1" stopColor="#adadaa" />
+            {CHROME_STOPS.map(([o, c]) => <stop key={o} offset={o} stopColor={c} />)}
           </linearGradient>
         </defs>
         <path d={LOGO_PATH} fill="url(#cx-chrome)" />

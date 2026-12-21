@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CONSENT_TEXT } from '../../lib/cookieText'
+import { afterPreloader } from '../../lib/preloader'
 
 /**
  * Gespeicherte Wahl. `exp` (ISO, neu) = Ablauf der Einwilligung nach 12 Monaten.
@@ -66,8 +67,10 @@ export function CookieConsent({ version, text, hasStats, hasMarketing, marketing
 
   useEffect(() => {
     const c = readConsent(version)
+    let wait = () => {}
     if (c) { setStats(c.statistics); setMkt(c.marketing) }
-    else if (active) setOpen(true)
+    // Erst nach dem Preloader (erster Besuch, rund 1 s): sonst läge das Banner unsichtbar darunter
+    else if (active) wait = afterPreloader(() => setOpen(true))
     const reopen = (e: Event) => {
       trigger.current = ((e as CustomEvent).detail as HTMLElement) || (document.activeElement as HTMLElement)
       const cur = readConsent(version)
@@ -78,7 +81,7 @@ export function CookieConsent({ version, text, hasStats, hasMarketing, marketing
       setOpen(true)
     }
     addEventListener('cx-open-consent', reopen)
-    return () => removeEventListener('cx-open-consent', reopen)
+    return () => { wait(); removeEventListener('cx-open-consent', reopen) }
   }, [version, active])
 
   const close = useCallback(() => {

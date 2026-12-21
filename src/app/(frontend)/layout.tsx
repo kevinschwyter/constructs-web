@@ -5,6 +5,7 @@ import { Effects } from '../../components/site/Effects'
 import { Footer } from '../../components/site/Footer'
 import { Header } from '../../components/site/Header'
 import { JsonLd } from '../../components/site/JsonLd'
+import { Preloader, PRELOADER_SCRIPT } from '../../components/site/Preloader'
 import { Tracking } from '../../components/site/Tracking'
 import { SITE_URL } from '../../lib/format'
 import { getHome, getLabels, getSettings } from '../../lib/payload'
@@ -54,11 +55,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="de-CH" className={kanit.variable} suppressHydrationWarning>
       <head>
+        {/* Preloader nur beim ersten Laden pro Besuch (läuft vor dem ersten Bild, speichert nichts) */}
+        <script dangerouslySetInnerHTML={{ __html: PRELOADER_SCRIPT }} />
         <JsonLd data={organizationSchema(s, { labels, home })} />
         <JsonLd data={websiteSchema(s)} />
       </head>
       <body>
         <a className="skip" href="#main">Zum Inhalt springen</a>
+        <Preloader />
         <Header />
         <main id="main">{children}</main>
         <Footer />

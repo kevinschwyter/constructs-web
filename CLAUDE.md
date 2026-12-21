@@ -37,7 +37,8 @@ Seed läuft mit `NODE_ENV=development`, damit Payload das Schema anlegt. **Der B
 - Schrift Kanit (lokal, `src/fonts`): Titel 600 SemiBold, Text 200/300 ExtraLight/Light.
 - Referenzen: 40 % untzig.ch (Event-Liste, Ticket-Buttons, Newsletter, Archiv), 30 % flightmode.ch (Effekte), 30 % teletech.events (Corner-Brackets, Glitch).
 - Design-System in `src/app/(frontend)/styles.css`. Mobile zuerst prüfen. Ziel: Lighthouse Mobile ≥ 95, Rest 100.
-- Hero: Chrom-Logo zerfällt beim Scrollen in Splitter (`Logo3D.tsx`, Sticky-Szene, SVG als Rückfall ohne WebGL/JS, aus bei `prefers-reduced-motion`). Kein Mauszeiger-Effekt, kein Preloader, kein Laufband (auf Kevins Wunsch entfernt, nicht wieder einbauen).
+- Hero: Chrom-Logo zerfällt beim Scrollen in Splitter (`Logo3D.tsx`, Sticky-Szene, SVG als Rückfall ohne WebGL/JS, aus bei `prefers-reduced-motion`). Kein Mauszeiger-Effekt (auf Kevins Wunsch entfernt, nicht wieder einbauen). Das Laufband über der Event-Liste hat der Design-Agent entfernt (zeigte dieselben Events doppelt); nur auf Kevins Wunsch zurückbringen.
+- Preloader (Kevin will ihn): beim ersten Laden wird das Zeichen gezeichnet, füllt sich mit Chrom, dann fährt der Vorhang hoch (1,25 s, `Preloader.tsx`, `src/lib/preloader.ts`, reines CSS plus kleines Inline-Skript). Auf der Startseite wird das Zeichen nahtlos zum Hero-Logo. Einmal pro Besuch ohne Browser-Speicher; aus bei `prefers-reduced-motion`, im OS, in der Vorschau und auf den Newsletter-Statusseiten. Der Inhalt darunter wird normal gemalt (nie ausblenden, sonst leidet LCP). Das Cookie-Banner erscheint erst danach.
 - Keine doppelten Elemente: ein Newsletter-Formular pro Seite, ein Cookie-Link im Footer.
 
 ## Funktionen, die nicht kaputtgehen dürfen
