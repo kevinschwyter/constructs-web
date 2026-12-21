@@ -25,7 +25,7 @@ export default function NewsletterPage() {
         <div className="in two">
           <div>
             <h2 className="h-m">So funktioniert’s</h2>
-            <p className="muted">Adresse eintragen, Häkchen setzen, fertig: Du bist sofort dabei. In jeder Mail kannst du dich mit einem Klick wieder abmelden.</p>
+            <p className="muted">Adresse eintragen, Häkchen setzen, fertig: Du bist sofort dabei. In jeder Mail steht ein Abmeldelink.</p>
           </div>
           <NewsletterForm source="newsletter-seite" />
         </div>

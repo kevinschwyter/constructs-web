@@ -17,22 +17,32 @@ const CTX = { newsletterInternal: true }
 const WELCOME_WINDOW_MS = 24 * 60 * 60_000
 const g = globalThis as typeof globalThis & { __nlWelcome?: Map<string, number> }
 const welcomed: Map<string, number> = (g.__nlWelcome ??= new Map())
-let lastSweep = 0
+// Auch ohne neue Anmeldungen aufräumen (Datenschutzerklärung Ziffer 2.1: nach 24 Stunden gelöscht). `unref`: hält keinen Prozess am Leben.
+const SWEEP_MS = 5 * 60_000
+setInterval(() => {
+  const now = Date.now()
+  for (const [k, t] of welcomed) if (now - t >= WELCOME_WINDOW_MS) welcomed.delete(k)
+}, SWEEP_MS).unref?.()
 const mailKey = (email: string) => crypto.createHash('sha256').update(`welcome:${email}:${process.env.RATE_SALT || process.env.PAYLOAD_SECRET || ''}`).digest('hex').slice(0, 24)
 
+/**
+ * Obergrenze für Willkommensmails über alle Adressen in 24 Stunden. Schutz für den Ruf der Absenderdomain: Wer das
+ * Formular mit fremden Adressen flutet (z. B. mit gefälschten IPs), löst so höchstens diese Anzahl Mails aus.
+ * Darüber bleibt die Anmeldung gültig, nur die Willkommensmail entfällt (Abmelden geht in jedem Newsletter).
+ */
+const WELCOME_DAILY_MAX = 300
+
 /** Darf diese Adresse jetzt eine Willkommensmail bekommen? Merkt sich die Adresse gleich (24 h). */
-function welcomeAllowed(email: string): boolean {
+function welcomeAllowed(email: string): 'ok' | 'recent' | 'cap' {
   const now = Date.now()
-  // Abgelaufene Einträge stündlich löschen (Datenschutzerklärung Ziffer 2.1: nach 24 Stunden weg)
-  if (now - lastSweep > 60 * 60_000) {
-    lastSweep = now
-    for (const [k, t] of welcomed) if (now - t >= WELCOME_WINDOW_MS) welcomed.delete(k)
-  }
   const k = mailKey(email)
   const last = welcomed.get(k)
-  if (last !== undefined && now - last < WELCOME_WINDOW_MS) return false
+  if (last !== undefined && now - last < WELCOME_WINDOW_MS) return 'recent'
+  // `welcomed` enthält genau die Adressen der letzten 24 Stunden: abgelaufene zuerst löschen, dann zählen
+  for (const [key, t] of welcomed) if (now - t >= WELCOME_WINDOW_MS) welcomed.delete(key)
+  if (welcomed.size >= WELCOME_DAILY_MAX) return 'cap'
   welcomed.set(k, now)
-  return true
+  return 'ok'
 }
 
 export type SubscribeResult = { created: boolean; welcome: (() => Promise<void>) | null }
@@ -78,8 +88,13 @@ export async function subscribe(payload: Payload, input: { email: string; firstN
     payload.logger.info('Newsletter: keine Willkommensmail (SMTP nicht eingerichtet)')
     return { created: true, welcome: null }
   }
-  if (!welcomeAllowed(input.email)) {
+  const allowed = welcomeAllowed(input.email)
+  if (allowed === 'recent') {
     payload.logger.info('Newsletter: keine Willkommensmail (an diese Adresse ging in den letzten 24 Stunden schon eine)')
+    return { created: true, welcome: null }
+  }
+  if (allowed === 'cap') {
+    payload.logger.warn(`Newsletter: keine Willkommensmail (Tagesobergrenze von ${WELCOME_DAILY_MAX} erreicht, mögliche Flut von Anmeldungen)`)
     return { created: true, welcome: null }
   }
   return { created: true, welcome: () => sendWelcome(payload, input.email, unsubToken) }

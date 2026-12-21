@@ -19,6 +19,16 @@ function bump(key: string, max: number, windowMs: number): boolean {
   return arr.length > max
 }
 
+/**
+ * Regelmässig aufräumen, auch ohne neue Anfragen: Die Datenschutzerklärung (Ziffer 2.1) sagt, dass die
+ * Kurzwerte spätestens nach einer Stunde gelöscht werden. `unref`, damit der Timer keinen Prozess am Leben hält.
+ */
+const SWEEP_MS = 60_000
+setInterval(() => {
+  const now = Date.now()
+  for (const [k, v] of hits) if (now - v[v.length - 1] >= MAX_WINDOW) hits.delete(k)
+}, SWEEP_MS).unref?.()
+
 const hash = (s: string) => crypto.createHash('sha256').update(s + (process.env.RATE_SALT || process.env.PAYLOAD_SECRET || '')).digest('hex').slice(0, 24)
 
 /**

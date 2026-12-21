@@ -14,7 +14,7 @@ const DONE = '/newsletter/angemeldet'
  * Anmeldelimits (Single-Opt-in: es gibt keinen Bestätigungsklick als Filter, deshalb hier streng):
  * pro IP 5 Anmeldungen in 10 Minuten, über alle Absender 100 in 10 Minuten (begrenzt auch die Willkommensmails
  * auf höchstens 600 pro Stunde, falls jemand IP-Adressen fälscht). Pro Adresse höchstens eine Willkommensmail
- * in 24 Stunden (subscribe.ts).
+ * in 24 Stunden, über alle Adressen höchstens 300 pro Tag (subscribe.ts).
  */
 const PER_IP = 5
 const GLOBAL = 100

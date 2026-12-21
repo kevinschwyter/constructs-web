@@ -28,7 +28,7 @@ Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit,
 - Das Restrisiko dabei: Jemand kann eine fremde Adresse eintragen. Im Streitfall könnt ihr belegen, wann und welchem Text zugestimmt wurde, aber nicht, dass es die Person selbst war.
 - Im OS ein Builder: Betreff, Einleitung, Events auswählen (Flyer, Datum, Ort, Ticket-Knopf kommen von selbst), rechts die Live-Vorschau für Desktop und Handy, Testmail an dich, dann «An alle senden».
 - Der Versand läuft im Hintergrund, zeigt den Fortschritt, lässt sich anhalten und fortsetzen. Getestet mit bis zu 1200 Testempfängern, auch mit Absturz mitten im Versand: niemand bekommt die Mail doppelt.
-- Abmelden mit einem Klick, im Mail und direkt im Mailprogramm (Gmail, Apple Mail).
+- Abmelden über den Link in jeder Mail (Link öffnen, Knopf «Abmelden») oder mit einem Klick direkt im Mailprogramm (Gmail, Apple Mail).
 - **Mails gehen erst raus, wenn ein Mail-Zugang (SMTP) hinterlegt ist.** Bis dahin sind die Senden-Knöpfe gesperrt.
 
 **Sicherheit**
