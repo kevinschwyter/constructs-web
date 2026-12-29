@@ -1,9 +1,9 @@
 # Übergabe: CONSTRUCTS Webseite + OS
 
-Stand 21.12.2026. Für Kevin, in normaler Sprache. Technische Regeln für Claude stehen in `CLAUDE.md`.
+Stand 29.12.2026. Für Kevin, in normaler Sprache. Technische Regeln für Claude stehen in `CLAUDE.md`.
 
 ## Kurz gesagt
-Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit, SEO/GEO und Rechtstexte. Gearbeitet haben Unteragenten, jedes Paket wurde von einem zweiten Agenten oder einem echten Test gegengeprüft, am Schluss das Ganze nochmals als Einheit. Der neue Stand liegt auf dem Zweig `main-gob0di`. **Auf der Testseite (Render) ist er noch nicht**, dafür braucht es dein Okay (ein Push auf `main`).
+Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit, SEO/GEO und Rechtstexte. Gearbeitet haben Unteragenten, jedes Paket wurde von einem zweiten Agenten oder einem echten Test gegengeprüft, am Schluss das Ganze nochmals als Einheit. Seit dem 21.12.2026 läuft dieser Stand auf der Testseite (Render). Spätere Änderungen liegen zuerst auf dem Zweig `main-gob0di` und kommen erst mit deinem Okay («auf main pushen») auf die Testseite.
 
 ## Was neu ist
 
@@ -54,13 +54,13 @@ Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit,
 7. Nächste Ausgabe: oben rechts ⋮ → «Duplizieren».
 
 ## Was du entscheiden musst
-1. **Testseite aktualisieren?** Sag «auf main pushen», dann geht der neue Stand auf Render und ich prüfe den Deploy.
-2. **Event-Adressen haben neu das Datum**, z. B. `/events/mode17-26-12-2026`. Alte Links wie `/events/mode17` leiten automatisch auf das aktuelle Event weiter. In Ordnung so?
+1. **Testseite aktualisieren?** Jeder neue Stand geht erst auf Render, wenn du «auf main pushen» sagst. Danach prüfe ich den Deploy.
+2. **Event-Adressen haben neu das Datum**, z. B. `/events/mode17-23-01-2027`. Alte Links wie `/events/mode17` leiten automatisch auf das aktuelle Event weiter.
 3. **Hosting für die echte Seite.** Empfehlung bleibt Infomaniak Node.js (Schweiz) mit mindestens 1 GB Arbeitsspeicher. Hoststar: nur falls ihr Support Node.js bestätigt.
 4. **Mail-Zugang (SMTP)** für Newsletter und Willkommensmails, z. B. Infomaniak Mail mit `info@constructs.ch`. Dazu bei der Domain SPF, DKIM und DMARC einrichten, sonst landet der Newsletter im Spam.
 5. **Fachperson für die Rechtstexte.** Die Fragenliste liegt bereit: `docs/RECHT-OFFEN.md`.
-6. **Alter Render-Dienst `constructs-test`** (das Doppel): löschen? Ohne dein Okay fasse ich ihn nicht an.
-7. **Ablage auf OneDrive:** In der Sprachnachricht hast du eine Ordnerstruktur für Webseite und Newsletter erwähnt. Soll ich diese Unterlagen dort ablegen?
+6. **Alter Render-Dienst `constructs-test`** (das Doppel): Kevin hat am 29.12.2026 das Okay zum Löschen gegeben.
+7. **Ablage auf OneDrive:** erledigt (29.12.2026). Diese drei Unterlagen liegen als Kopie unter `-1- CONSTRUCTS GmbH / -1- FIRMA / -1- MEDIEN / -2- WEBSEITE`. Massgebend bleibt die Fassung im Code (`docs/`).
 
 ## Was du später selbst einrichtest
 Alles Schritt für Schritt in `docs/ANBINDUNGEN.md`. Am wichtigsten, zusammen etwa 2 Stunden, alles gratis:

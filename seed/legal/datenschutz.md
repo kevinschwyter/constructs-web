@@ -139,7 +139,7 @@ Du kannst dich ausserdem an den Eidgenössischen Datenschutz- und Öffentlichkei
 
 ## 10. Minderjährige
 
-Unsere Events haben ein Mindestalter, das beim jeweiligen Event steht. Der Newsletter richtet sich an Personen ab 16 Jahren. Bist du jünger, melde dich bitte nicht an.
+Unsere Events haben ein Mindestalter, das beim jeweiligen Event steht. Der Newsletter richtet sich an Personen ab 18 Jahren. Bist du jünger, melde dich bitte nicht an.
 
 ## 11. Änderungen
 

@@ -8,7 +8,7 @@ Nicht nachprüfbar waren von hier aus: EU-Recht (DSGVO, ePrivacy), die Bedingung
 
 **Vor dem Livegang zwingend**
 1. **Hosting-Anbieter und Mail-Anbieter** festlegen. In der Datenschutzerklärung stehen dafür die Platzhalter `[HOSTING-ANBIETER EINTRAGEN]` und `[MAIL-ANBIETER EINTRAGEN]`. Mit beiden einen Auftragsbearbeitungsvertrag abschliessen (bei Schweizer Anbietern meist ein Klick im Kundenkonto).
-2. **MWST:** Ist die GmbH im MWST-Register? Wenn ja, kommt «CHE-434.190.171 MWST» ins Impressum. Heute steht nur die UID.
+2. **MWST:** erledigt (Kevin, 29.12.2026): Die GmbH ist aktuell nicht MWST-pflichtig, frühestens 2027. Im Impressum bleibt nur die UID. Sobald die GmbH im MWST-Register ist, kommt «CHE-434.190.171 MWST» ins Impressum.
 3. **Eventfrog:** In jedem Inserat auf unsere AGB verweisen («Es gelten zusätzlich die AGB der Veranstalterin: constructs.ch/agb»). Nachsehen, ob Eventfrog nur vermittelt (dann seid ihr Vertragspartner und zahlt bei Absage selbst zurück) und wer die Gebühren erstattet.
 4. **Vertretung:** Wer ist im Handelsregister zeichnungsberechtigt? Stimmen die drei Gesellschafter als Gründer und das Gründungsjahr 2023 (steht so in den Daten für Google)?
 
@@ -18,7 +18,7 @@ Nicht nachprüfbar waren von hier aus: EU-Recht (DSGVO, ePrivacy), die Bedingung
 7. Agentur-Konditionen: 50 % Anzahlung, 30 Tage Zahlungsfrist, Annullierung 25/50/100 %, bereits Bezahltes wird angerechnet.
 8. Absage/Verschiebung: 14-Tage-Regel bei Verschiebung. Wer erstattet?
 9. Einlass: Die Regel «kein Geld zurück bei selbstverschuldetem Nichteinlass oder Rauswurf» wurde gestrichen (rechtlich heikel). Soll sie mit der Fachperson wieder rein?
-10. Newsletter: Mindestalter 16 oder 18? Versand läuft nur über die eigene Seite (kein Mailchimp o. ä.)?
+10. Newsletter: Mindestalter 18 (Kevin, 29.12.2026; steht so in der Datenschutzerklärung). Noch offen: Versand läuft nur über die eigene Seite (kein Mailchimp o. ä.)?
 11. Löschfristen: Anfragen ohne Auftrag nach 24 Monaten; Newsletter-Daten bis zur Abmeldung (Abmelden löscht sofort). Beides ist so programmiert.
 
 **Sobald Tracking eingeschaltet wird**

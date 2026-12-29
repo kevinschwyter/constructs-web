@@ -138,7 +138,9 @@ async function run() {
 
   // Locations
   const V = async (data: Record<string, unknown>) => payload.create({ collection: 'venues', data: data as never })
-  const dynamo = await V({ name: 'Dynamo', street: 'Wasserwerkstrasse 21', zip: '8006', city: 'Zürich' })
+  await V({ name: 'Dynamo', street: 'Wasserwerkstrasse 21', zip: '8006', city: 'Zürich' })
+  // Werk 21: Club im Dynamo, gleiche Adresse (von Kevin bestätigen lassen)
+  const werk21 = await V({ name: 'Werk 21', street: 'Wasserwerkstrasse 21', zip: '8006', city: 'Zürich' })
   const tram = await V({ name: 'Tram Depot', city: 'Zürich', zip: '' })
   const maex = await V({ name: 'MÄX', city: 'Zürich' })
   const komplex = await V({ name: 'Komplex 457', street: 'Hohlstrasse 457', zip: '8048', city: 'Zürich' })
@@ -146,9 +148,9 @@ async function run() {
   // Events
   const E = async (data: Record<string, unknown>) => payload.create({ collection: 'events', data: { _status: 'published', ...data } as never })
   const evMode17 = await E({
-    title: 'Mode17', subtitle: 'Trance & Bounce, full local', label: mode17.id, venue: dynamo.id,
-    startDate: '2026-12-26T21:00:00.000Z', endDate: '2026-12-27T03:00:00.000Z', ageLimit: '18+', ticketStatus: 'onsale', featured: true,
-    excerpt: 'Mode17 am 26. Dezember im Dynamo Zürich: Trance und Bounce mit lokalen b2b-Sets.',
+    title: 'Mode17', subtitle: 'Trance & Bounce, full local', label: mode17.id, venue: werk21.id,
+    startDate: '2027-01-23T21:00:00.000Z', endDate: '2027-01-24T03:00:00.000Z', ageLimit: '18+', ticketStatus: 'onsale', featured: true,
+    excerpt: 'Mode17 am 23. Januar 2027 im Werk 21 Zürich: Trance und Bounce mit lokalen b2b-Sets. Neues Datum, verschoben vom 26. Dezember.',
     ticketLinks: [{ label: 'Tickets sichern', provider: 'eventfrog', url: 'https://eventfrog.ch/mode17' }],
   })
   const evImpact = await E({
@@ -182,7 +184,7 @@ async function run() {
       data: { title, slug, _status: 'published', ...(file ? { layout: [{ blockType: 'text', body: rt(md(file)) }] } : {}), ...extra } as never,
     })
   await page('Impressum', 'impressum', 'impressum.md', { legalNotice: true, legalDate: '2026-12-19T12:00:00.000Z', showInFooter: true, seo: { description: 'Impressum der CONSTRUCTS GmbH, Eventagentur für Raves und Brand Experiences: Altbadstrasse 3, 8725 Ernetschwil, UID CHE-434.190.171, Kontakt info@constructs.ch.' } })
-  await page('Datenschutz', 'datenschutz', 'datenschutz.md', { legalNotice: true, legalDate: '2026-12-21T12:00:00.000Z', showInFooter: true, seo: { description: 'Datenschutzerklärung der CONSTRUCTS GmbH: welche Daten wir bei Webseite, Newsletter, Kontaktformular und Ticketkauf bearbeiten und welche Rechte du hast.' } })
+  await page('Datenschutz', 'datenschutz', 'datenschutz.md', { legalNotice: true, legalDate: '2026-12-29T12:00:00.000Z', showInFooter: true, seo: { description: 'Datenschutzerklärung der CONSTRUCTS GmbH: welche Daten wir bei Webseite, Newsletter, Kontaktformular und Ticketkauf bearbeiten und welche Rechte du hast.' } })
   await page('AGB', 'agb', 'agb.md', { legalNotice: true, legalDate: '2026-12-19T12:00:00.000Z', showInFooter: true, seo: { description: 'AGB der CONSTRUCTS GmbH: Regeln für den Besuch unserer Events (Tickets, Einlass, Alter, Verhalten) und für Agentur- und Produktionsleistungen.' } })
   await page('Cookies', 'cookies', 'cookies.md', { legalNotice: true, legalDate: '2026-12-19T12:00:00.000Z', showInFooter: true, seo: { description: 'Cookie-Richtlinie von constructs.ch: notwendige Cookies, Statistik und Marketing nur mit deiner Zustimmung, jederzeit änderbar.' } })
   await page('Awareness', 'awareness', null, {
@@ -204,9 +206,9 @@ async function run() {
   await payload.create({
     collection: 'newsletters',
     data: {
-      subject: 'Mode17 im Dynamo und Impact Rave im Tram Depot',
-      preheader: 'Zwei Nächte, zwei Sounds: Trance & Bounce am 26.12., Hard Techno an der Off-Location im Februar.',
-      intro: 'Das Jahr ist noch nicht vorbei. Am 26. Dezember holt Mode17 Trance und Bounce ins Dynamo, und im Februar geht Impact Rave zurück an eine Off-Location: das Tram Depot.\n\nTickets für Mode17 gibt es jetzt, der Vorverkauf für Impact Rave startet bald. Wer angemeldet ist, erfährt es zuerst.',
+      subject: 'Mode17 im Werk 21 und Impact Rave im Tram Depot',
+      preheader: 'Zwei Nächte, zwei Sounds: Trance & Bounce am 23.1., Hard Techno an der Off-Location im Februar.',
+      intro: 'Das neue Jahr startet laut. Am 23. Januar holt Mode17 Trance und Bounce ins Werk 21, und im Februar geht Impact Rave zurück an eine Off-Location: das Tram Depot.\n\nTickets für Mode17 gibt es jetzt, der Vorverkauf für Impact Rave startet bald. Wer angemeldet ist, erfährt es zuerst.',
       events: [evMode17.id, evImpact.id],
       ctaLabel: 'Alle Events ansehen',
       ctaUrl: '/events',
@@ -215,7 +217,7 @@ async function run() {
 
   // Smart Links (Beispiele)
   await payload.create({ collection: 'links', data: { title: 'Instagram Bio', slug: 'bio', destination: '/events', utm: { source: 'instagram', medium: 'bio', campaign: 'bio' }, active: true } })
-  await payload.create({ collection: 'links', data: { title: 'Mode17 Tickets (Story)', slug: 'mode17-tickets', destination: 'https://eventfrog.ch/mode17', utm: { source: 'instagram', medium: 'story', campaign: 'mode17-2026-12' }, active: true } })
+  await payload.create({ collection: 'links', data: { title: 'Mode17 Tickets (Story)', slug: 'mode17-tickets', destination: 'https://eventfrog.ch/mode17', utm: { source: 'instagram', medium: 'story', campaign: 'mode17-2027-01' }, active: true } })
 
   payload.logger.info('Seed fertig.')
   process.exit(0)

@@ -125,11 +125,11 @@ Damit Google die Events vollständig anzeigt, fehlen im OS bei einigen Events An
 - **Flyer** bei allen Events (ohne Flyer zeigt Google ein Standardbild).
 - **Preis «ab CHF»** bei allen Events mit Vorverkauf.
 - **Strasse und PLZ** bei Tram Depot und MÄX (unter Locations).
-- **Line-up** bei Mode17 vom 26.12.
+- **Line-up** bei Mode17 vom 23.01.2027.
 - **Standard-Social-Bild** (1200×630) im OS unter Google & Suche. Sonst wird das mitgelieferte Bild verwendet.
 
 ## Offene Frage an dich
-- **Ist die CONSTRUCTS GmbH MWST-pflichtig (im MWST-Register)?** Falls ja, sag es mir: Dann gehört «CHE-434.190.171 MWST» ins Impressum und in die strukturierten Daten (`vatID`). Bis dahin steht dort nur die UID als Firmennummer, ohne MWST-Zusatz.
+- Keine mehr. MWST ist geklärt (29.12.2026): Die GmbH ist aktuell nicht MWST-pflichtig, im Impressum und in den Daten für Google steht deshalb nur die UID. Sobald sie im MWST-Register ist, bitte melden.
 
 ## Zusammenfassung Aufwand
 | Punkt | Zeit | Kosten |
