@@ -7,17 +7,22 @@ import type { NavItem } from './Header'
 /**
  * Mobile-Menü als modales Overlay: Fokusfalle, Escape, Fokus zurück zum Knopf, Hintergrund inert
  * und nicht scrollbar. Knopf-Text rollt von «Menü» zu «Schliessen», Grosslinks fahren gestaffelt ein.
+ * Bleibt im DOM (CSS-Übergänge, jederzeit umkehrbar); zu ist es per `visibility` für Tab und Screenreader weg.
  */
 export function MobileMenu({ items, cta }: { items: NavItem[]; cta: { label: string; href: string } | null }) {
   const [open, setOpen] = useState(false)
   const path = usePathname()
   const btn = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
-  useEffect(() => setOpen(false), [path])
+  useEffect(() => {
+    if (panel.current) panel.current.dataset.now = '' // nach Seitenwechsel ohne Abgang schliessen
+    setOpen(false)
+  }, [path])
   useEffect(() => {
     if (!open) return
     const root = document.documentElement
     const bg = [document.getElementById('main'), document.querySelector('.site-footer'), document.querySelector('.skip'), document.querySelector('.site-header .mark')].filter(Boolean) as HTMLElement[]
+    delete panel.current?.dataset.now
     root.classList.add('menu-open')
     bg.forEach((n) => n.setAttribute('inert', ''))
     const first = panel.current?.querySelector<HTMLElement>('a')
@@ -45,7 +50,11 @@ export function MobileMenu({ items, cta }: { items: NavItem[]; cta: { label: str
       <button ref={btn} className={`burger${open ? ' is-open' : ''}`} type="button" aria-expanded={open} aria-controls="mob" aria-label={open ? 'Menü schliessen' : 'Menü öffnen'} onClick={() => setOpen(!open)}>
         <span className="roll" aria-hidden="true"><span>Menü</span><span>Schliessen</span></span>
       </button>
-      <div id="mob" ref={panel} className={`mob${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Menü" hidden={!open}>
+      <div id="mob" ref={panel} className={`mob${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Menü"
+        onClick={(e) => { // Link auf die Seite, auf der man schon ist: der Pfad ändert sich nicht, also hier schliessen
+          const a = (e.target as HTMLElement).closest('a')
+          if (a && new URL(a.href).pathname === location.pathname) setOpen(false)
+        }}>
         <nav aria-label="Mobile Navigation">
           <ul className="mob-list">
             {items.map((i) => {
@@ -53,7 +62,7 @@ export function MobileMenu({ items, cta }: { items: NavItem[]; cta: { label: str
               // verlinkt und der Unterpunkt weggelassen. Sonst ist der Gruppenname reiner Titel. So gibt es kein Ziel doppelt.
               const overview = i.children.find((c) => c.href === i.href && /^(info|übersicht|alle)/i.test(c.label))
               const subs = i.children.filter((c) => c !== overview)
-              const style = { '--d': `${60 + n++ * 45}ms` } as React.CSSProperties
+              const style = { '--d': `${40 + n++ * 35}ms` } as React.CSSProperties
               return (
                 <li key={i.label} style={style}>
                   {!i.children.length || overview
@@ -68,7 +77,7 @@ export function MobileMenu({ items, cta }: { items: NavItem[]; cta: { label: str
               )
             })}
           </ul>
-          {cta && <Link className="btn btn-ink btn-lg mob-cta" href={cta.href} style={{ '--d': `${60 + n * 45}ms` } as React.CSSProperties}>{cta.label}</Link>}
+          {cta && <div className="mob-foot" style={{ '--d': `${40 + n * 35}ms` } as React.CSSProperties}><Link className="btn btn-ink btn-lg mob-cta" href={cta.href}>{cta.label}</Link></div>}
         </nav>
       </div>
     </>

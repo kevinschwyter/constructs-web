@@ -77,7 +77,7 @@ export default async function EventPage({ params }: Props) {
         <div className="evp-grid">
           <div className="evp-flyer">
             {flyerSrc ? (
-              <FlyerZoom src={flyerSrc} alt={flyerAlt}>
+              <FlyerZoom src={flyerSrc} alt={flyerAlt} {...(typeof e.flyer === 'object' ? { width: e.flyer?.width, height: e.flyer?.height } : {})}>
                 <Img media={e.flyer} priority sizes="(max-width:820px) 100vw, 45vw" />
               </FlyerZoom>
             ) : (

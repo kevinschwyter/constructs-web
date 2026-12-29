@@ -6,7 +6,7 @@ const SKIP = /^\/(go|os|api|forms)(\/|$)|\.ics$/
 
 /**
  * Wenige, präzise Bewegungen, die auf Handlungen antworten. Alles aus bei «Bewegung reduzieren».
- * - Lenis: weiches Scrollen (pausiert, solange ein modales Overlay offen ist)
+ * - Lenis: weiches Scrollen mit Maus/Trackpad (pausiert, solange ein modales Overlay offen ist); Touch scrollt nativ, dort wird Lenis gar nicht geladen
  * - Seitenübergang über die View Transitions API bei interner Navigation (nie beim ersten Laden)
  * - Text-Scramble bei Hover auf [data-scramble] (Navigation, Footer), Breite fix, Originaltext bleibt zugänglich
  */
@@ -30,19 +30,22 @@ export function Effects() {
     let lenis: { raf: (t: number) => void; destroy: () => void; stop: () => void; start: () => void } | null = null
     let raf = 0
     const root = document.documentElement
+    const fine = matchMedia('(hover:hover) and (pointer:fine)').matches
+    let gone = false
     const syncLock = () => (/(menu-open|dlg-open)/.test(root.className) ? lenis?.stop() : lenis?.start())
-    import('lenis').then(({ default: Lenis }) => {
-      lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1, anchors: true, prevent: (n: HTMLElement) => !!n.closest?.('.mob, dialog, .cc') })
+    if (fine) import('lenis').then(({ default: Lenis }) => {
+      if (gone) return
+      lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1, anchors: true, stopInertiaOnNavigate: true, prevent: (n: HTMLElement) => !!n.closest?.('.mob, dialog, .cc') })
       const loop = (t: number) => { lenis?.raf(t); raf = requestAnimationFrame(loop) }
       raf = requestAnimationFrame(loop)
       syncLock()
     })
     const mo = new MutationObserver(syncLock)
     mo.observe(root, { attributes: true, attributeFilter: ['class'] })
-    cleanup.push(() => { cancelAnimationFrame(raf); lenis?.destroy(); mo.disconnect() })
+    cleanup.push(() => { gone = true; cancelAnimationFrame(raf); lenis?.destroy(); mo.disconnect() })
 
     // Seitenübergang
-    const doc = document as Document & { startViewTransition?: (cb: () => Promise<void>) => unknown }
+    const doc = document as Document & { startViewTransition?: (cb: () => Promise<void>) => { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void } }
     if (doc.startViewTransition) {
       const onClick = (e: MouseEvent) => {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -52,18 +55,24 @@ export function Effects() {
         if (url.origin !== location.origin || SKIP.test(url.pathname) || url.pathname === location.pathname) return
         e.preventDefault()
         const href = url.pathname + url.search + url.hash
-        doc.startViewTransition!(() => new Promise<void>((res) => {
-          pending.current = res
+        pending.current?.() // neuer Klick während eines Wechsels: der alte wartet nicht weiter
+        let done = false
+        const vt = doc.startViewTransition!(() => new Promise<void>((res) => {
+          pending.current = () => { done = true; res() }
           router.push(href)
-          setTimeout(res, 2500) // Sicherheitsnetz, falls die Navigation hängt
         }))
+        // Während der Browser auf die neue Seite wartet, ist das Bild eingefroren: nach 600 ms ohne Übergang weiter
+        setTimeout(() => { if (!done) vt.skipTransition() }, 600)
+        // Abgebrochene Übergänge (schneller zweiter Klick) sind normal und kein Fehler
+        vt.ready.catch(() => {})
+        vt.finished.catch(() => {})
       }
       document.addEventListener('click', onClick, true)
       cleanup.push(() => document.removeEventListener('click', onClick, true))
     }
 
     // Text-Scramble (nur Maus)
-    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    if (fine) {
       const busy = new WeakSet<HTMLElement>()
       const over = (e: PointerEvent) => {
         const el = (e.target as HTMLElement).closest?.('[data-scramble]') as HTMLElement | null

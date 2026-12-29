@@ -20,8 +20,10 @@ const kanit = localFont({
     { path: '../../fonts/kanit-600-latin.woff2', weight: '600' },
   ],
   display: 'swap',
+  // Eigene Ersatzschrift pro Schnitt (styles.css, «Kanit Ersatz»): next/font rechnet nur einen Wert für alle Schnitte, Titel sprangen beim Laden
+  adjustFontFallback: false,
   variable: '--font-kanit',
-  fallback: ['Helvetica Neue', 'Arial', 'sans-serif'],
+  fallback: ['Kanit Ersatz', 'Helvetica Neue', 'Arial', 'sans-serif'],
 })
 
 export const revalidate = 300
@@ -53,7 +55,7 @@ export const viewport: Viewport = { themeColor: '#0a0a0a', colorScheme: 'dark', 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [s, labels, home] = await Promise.all([getSettings(), getLabels(), getHome()])
   return (
-    <html lang="de-CH" className={kanit.variable} suppressHydrationWarning>
+    <html lang="de-CH" className={kanit.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Preloader nur beim ersten Laden pro Besuch (läuft vor dem ersten Bild, speichert nichts) */}
         <script dangerouslySetInnerHTML={{ __html: PRELOADER_SCRIPT }} />

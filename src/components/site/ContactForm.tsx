@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 const TYPES = [
   ['production', 'Eventproduktion'],
@@ -15,24 +15,29 @@ const TYPES = [
 export function ContactForm() {
   const [state, setState] = useState<'idle' | 'busy' | 'ok' | 'err'>('idle')
   const [msg, setMsg] = useState('')
+  const okRef = useRef<HTMLParagraphElement>(null)
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (state === 'busy') return
     setState('busy')
     const fd = new FormData(e.currentTarget)
     const body = Object.fromEntries(fd.entries())
     try {
       const r = await fetch('/forms/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      const j = await r.json()
+      const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j.error || 'Fehler')
       setState('ok')
       window.dispatchEvent(new CustomEvent('cx-track', { detail: { name: 'contact_request', type: String(body.type || '') } }))
       setMsg(j.message)
+      // Das lange Formular ist weg, die Seite kürzer: Bestätigung ins Bild holen und fokussieren (Screenreader, Tastatur)
+      requestAnimationFrame(() => { okRef.current?.focus({ preventScroll: true }); okRef.current?.scrollIntoView({ block: 'center' }) })
     } catch (err) {
       setState('err')
-      setMsg((err as Error).message)
+      const m = (err as Error).message
+      setMsg(m && m !== 'Failed to fetch' ? m : 'Keine Verbindung. Bitte prüfe dein Internet und versuch es nochmals.')
     }
   }
-  if (state === 'ok') return <p className="form-ok big-ok" role="status">{msg}</p>
+  if (state === 'ok') return <p className="form-ok big-ok" role="status" tabIndex={-1} ref={okRef}>{msg}</p>
   return (
     <form className="cf" method="post" action="/forms/contact" onSubmit={submit}>
       <fieldset className="cf-types">
@@ -54,8 +59,9 @@ export function ContactForm() {
       </div>
       <label className="cf-msg">Nachricht*<textarea name="message" required minLength={10} rows={6} placeholder="Erzähl uns von deinem Vorhaben: Ort, Idee, Publikum." /></label>
       <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <button className="btn btn-ink btn-lg cf-send" type="submit" aria-disabled={state === 'busy' || undefined} data-busy={state === 'busy' || undefined}><span className="btn-l">Anfrage senden</span></button>
+      {/* unter dem Knopf, damit er beim Fehler nicht wegrutscht */}
       {state === 'err' && <p className="form-err" role="alert">{msg}</p>}
-      <button className="btn btn-ink btn-lg cf-send" type="submit" disabled={state === 'busy'}>{state === 'busy' ? 'Sende …' : 'Anfrage senden'}</button>
       <p className="cf-note">Wir verwenden deine Angaben, um deine Anfrage zu beantworten. Mehr dazu in der <Link href="/datenschutz">Datenschutzerklärung</Link>.</p>
     </form>
   )

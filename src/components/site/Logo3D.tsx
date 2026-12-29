@@ -45,7 +45,9 @@ export function Logo3D() {
       return Math.min(1, Math.max(0, (stickTop - hero.getBoundingClientRect().top) / extra))
     }
     let prog = progress()
-    const setVar = () => hero.style.setProperty('--p', prog.toFixed(3))
+    // Direkt auf dem Zeichen statt auf dem Hero: sonst rechnet der Browser bei jedem Scrollbild alle Kinder neu
+    const mark = el.querySelector<SVGElement>('.stage-fallback')
+    const setVar = () => mark?.style.setProperty('--p', prog.toFixed(3))
     const onScrollVar = () => { prog = progress(); setVar() }
     const onResizeVar = () => { stickTop = parseFloat(getComputedStyle(pin).top) || 0; onScrollVar() }
     addEventListener('scroll', onScrollVar, { passive: true })

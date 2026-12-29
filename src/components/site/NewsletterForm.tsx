@@ -14,6 +14,7 @@ export function NewsletterForm({ source }: { source: string }) {
   const uid = useId()
   const [state, setState] = useState<State>('idle')
   const [msg, setMsg] = useState('')
+  const [h, setH] = useState(0) // Höhe des Formulars: Die Bestätigung belegt denselben Platz, der Footer springt nicht
   const okRef = useRef<HTMLDivElement>(null)
   const mailRef = useRef<HTMLInputElement>(null)
   const id = (k: string) => `nl-${k}-${uid.replace(/[^a-zA-Z0-9_-]/g, '')}`
@@ -21,7 +22,8 @@ export function NewsletterForm({ source }: { source: string }) {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (state === 'busy') return
-    const fd = new FormData(e.currentTarget)
+    const form = e.currentTarget
+    const fd = new FormData(form)
     setState('busy')
     setMsg('')
     try {
@@ -40,6 +42,7 @@ export function NewsletterForm({ source }: { source: string }) {
       })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j.error || 'Die Anmeldung hat nicht geklappt. Bitte versuch es nochmals.')
+      setH(form.offsetHeight)
       setMsg(j.message)
       setState('ok')
       // Für Analytics (nur nach Cookie-Zustimmung, siehe Tracking.tsx); keine Personendaten
@@ -55,8 +58,10 @@ export function NewsletterForm({ source }: { source: string }) {
 
   if (state === 'ok')
     return (
-      <div className="form-ok" role="status" tabIndex={-1} ref={okRef}>
-        {msg}
+      <div className="nl-done" style={{ minHeight: h }}>
+        <div className="form-ok" role="status" tabIndex={-1} ref={okRef}>
+          {msg}
+        </div>
       </div>
     )
 
@@ -76,13 +81,14 @@ export function NewsletterForm({ source }: { source: string }) {
           placeholder="deine@email.ch"
           autoComplete="email"
           inputMode="email"
+          enterKeyHint="send"
           spellCheck={false}
           aria-invalid={state === 'err' || undefined}
           aria-describedby={state === 'err' ? id('err') : undefined}
         />
         <label className="sr" htmlFor={id('name')}>Vorname (optional)</label>
         <input id={id('name')} name="firstName" type="text" maxLength={60} placeholder="Vorname (optional)" autoComplete="given-name" />
-        <button className="btn btn-ink" type="submit" disabled={busy}>{busy ? 'Sende …' : 'Anmelden'}</button>
+        <button className="btn btn-ink" type="submit" aria-disabled={busy || undefined} data-busy={busy || undefined}><span className="btn-l">Anmelden</span></button>
       </div>
       <div className="hp" aria-hidden="true">
         <label htmlFor={id('web')}>Bitte leer lassen</label>

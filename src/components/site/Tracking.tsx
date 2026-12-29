@@ -243,7 +243,7 @@ export function Tracking(p: Props) {
     }
     document.addEventListener('click', onClick, true)
 
-    // Formulare: bevorzugt CustomEvent «cx-track» nach Erfolg; Ersatz: .form-ok erscheint nach dem Absenden
+    // Formulare: bevorzugt CustomEvent «cx-track» nach Erfolg; Ersatz: .form-ok bzw. .nl-done erscheint nach dem Absenden
     const onTrack = (e: Event) => {
       const d = ((e as CustomEvent).detail || {}) as { name?: TrackName } & Record<string, string>
       if (d.name) once(d.name, d)
@@ -258,7 +258,7 @@ export function Tracking(p: Props) {
       const d = name === 'contact_request' ? { type: String(new FormData(f).get('type') || '') } : { source: f.querySelector('input[type=email]')?.id?.replace(/^nl-mail-/, '') }
       if (!host) return
       const obs = new MutationObserver(() => {
-        if (host.querySelector(':scope > .form-ok')) {
+        if (host.querySelector(':scope > :is(.form-ok, .nl-done)')) {
           obs.disconnect()
           once(name, d)
         }

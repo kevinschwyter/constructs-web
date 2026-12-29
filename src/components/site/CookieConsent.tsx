@@ -57,6 +57,7 @@ type Props = { version: number; text: string; hasStats: boolean; hasMarketing: b
  */
 export function CookieConsent({ version, text, hasStats, hasMarketing, marketingTools }: Props) {
   const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false) // bleibt für den Abgang noch im DOM
   const [details, setDetails] = useState(false)
   const [reopened, setReopened] = useState(false)
   const [stats, setStats] = useState(false)
@@ -70,7 +71,7 @@ export function CookieConsent({ version, text, hasStats, hasMarketing, marketing
     let wait = () => {}
     if (c) { setStats(c.statistics); setMkt(c.marketing) }
     // Erst nach dem Preloader (erster Besuch, rund 1 s): sonst läge das Banner unsichtbar darunter
-    else if (active) wait = afterPreloader(() => setOpen(true))
+    else if (active) wait = afterPreloader(() => { setMounted(true); setOpen(true) })
     const reopen = (e: Event) => {
       trigger.current = ((e as CustomEvent).detail as HTMLElement) || (document.activeElement as HTMLElement)
       const cur = readConsent(version)
@@ -78,6 +79,7 @@ export function CookieConsent({ version, text, hasStats, hasMarketing, marketing
       setMkt(!!cur?.marketing)
       setDetails(true)
       setReopened(!!cur)
+      setMounted(true)
       setOpen(true)
     }
     addEventListener('cx-open-consent', reopen)
@@ -113,12 +115,12 @@ export function CookieConsent({ version, text, hasStats, hasMarketing, marketing
     return () => { removeEventListener('keydown', key); root.classList.remove('cc-open') }
   }, [open, details, reopened, close])
 
-  if (!open) return null
+  if (!open && !mounted) return null
   const mk = marketingTools?.length ? marketingTools.join(', ') : 'Meta-Pixel, TikTok-Pixel'
 
   return (
-    <div className="cc" role="dialog" aria-modal="false" aria-labelledby="cc-t" aria-describedby="cc-d">
-      <div className="cc-box" ref={box}>
+    <div className={`cc${open ? ' on' : ''}`} role="dialog" aria-modal="false" aria-labelledby="cc-t" aria-describedby="cc-d">
+      <div className="cc-box" ref={box} onTransitionEnd={(e) => { if (e.target === e.currentTarget && e.propertyName === 'opacity' && !open) setMounted(false) }}>
         <h2 id="cc-t" tabIndex={-1}>Cookies & Privatsphäre</h2>
         <p id="cc-d">
           {text || CONSENT_TEXT}{' '}
