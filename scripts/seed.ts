@@ -107,7 +107,7 @@ async function run() {
       ],
       extraBlocks: [
         { blockType: 'faq', heading: 'Häufige Fragen', items: [
-          { question: 'Wo finden die Raves von CONSTRUCTS statt?', answer: 'In Zürcher Clubs wie Dynamo, MÄX und Komplex 457 sowie an Off-Locations wie dem Tram Depot. Die genaue Location steht jeweils auf der Eventseite.' },
+          { question: 'Wo finden die Raves von CONSTRUCTS statt?', answer: 'In Zürcher Clubs wie Dynamo, MÄX und Komplex 457 sowie an Off-Locations. Die genaue Location steht jeweils auf der Eventseite.' },
           { question: 'Wo kaufe ich Tickets?', answer: 'Tickets gibt es online über den Ticket-Button auf der Eventseite, meist via Eventfrog.' },
           { question: 'Ab welchem Alter darf ich rein?', answer: 'Die meisten Events sind ab 18 Jahren. Das Mindestalter steht auf jeder Eventseite. Bring einen gültigen Ausweis mit.' },
           { question: 'Welche Musik läuft bei Impact Rave und Mode17?', answer: 'Impact Rave steht für Hard Techno, Mode17 für Trance und Bounce.' },
@@ -141,7 +141,8 @@ async function run() {
   await V({ name: 'Dynamo', street: 'Wasserwerkstrasse 21', zip: '8006', city: 'Zürich' })
   // Werk 21: Club im Dynamo, gleiche Adresse (von Kevin bestätigen lassen)
   const werk21 = await V({ name: 'Werk 21', street: 'Wasserwerkstrasse 21', zip: '8006', city: 'Zürich' })
-  const tram = await V({ name: 'Tram Depot', city: 'Zürich', zip: '' })
+  // Off-Location: Ort bleibt geheim (Entscheid Kevin 29.12.2026), öffentlich steht nur «Off-Location, Zürich»
+  const offLocation = await V({ name: 'Off-Location', city: 'Zürich', secretLocation: true })
   const maex = await V({ name: 'MÄX', city: 'Zürich' })
   const komplex = await V({ name: 'Komplex 457', street: 'Hohlstrasse 457', zip: '8048', city: 'Zürich' })
 
@@ -154,10 +155,10 @@ async function run() {
     ticketLinks: [{ label: 'Tickets sichern', provider: 'eventfrog', url: 'https://eventfrog.ch/mode17' }],
   })
   const evImpact = await E({
-    title: 'Impact Rave', subtitle: 'Off-Location im Tram Depot', label: impact.id, venue: tram.id,
+    title: 'Impact Rave', subtitle: 'Off-Location', label: impact.id, venue: offLocation.id,
     startDate: '2027-02-13T21:00:00.000Z', endDate: '2027-02-14T05:00:00.000Z', ageLimit: '18+', ticketStatus: 'soon',
     lineup: [{ name: 'ECZODIA' }, { name: 'KAAI' }, { name: 'Locals' }],
-    excerpt: 'Impact Rave im Tram Depot Zürich: Hard Techno an einer Off-Location mit ECZODIA, KAAI und Locals.',
+    excerpt: 'Impact Rave am 13. Februar 2027 an einer Off-Location in Zürich: Hard Techno mit ECZODIA, KAAI und Locals.',
   })
   await E({ title: 'Pencil All Night Long', subtitle: 'Impact Rave', label: impact.id, venue: maex.id, startDate: '2026-11-27T22:00:00.000Z', ticketStatus: 'soldout', lineup: [{ name: 'Pencil', note: 'all night long' }], recap: 'Hängende 3D-Lichtkonstruktion und eine Lightshow, programmiert auf Pencils Tracks.' })
   await E({ title: 'Impact Rave · Street Parade Afterparty', label: impact.id, venue: komplex.id, startDate: '2026-08-08T20:00:00.000Z', ticketStatus: 'soldout' })
@@ -206,9 +207,9 @@ async function run() {
   await payload.create({
     collection: 'newsletters',
     data: {
-      subject: 'Mode17 im Werk 21 und Impact Rave im Tram Depot',
+      subject: 'Mode17 im Werk 21 und Impact Rave an der Off-Location',
       preheader: 'Zwei Nächte, zwei Sounds: Trance & Bounce am 23.1., Hard Techno an der Off-Location im Februar.',
-      intro: 'Das neue Jahr startet laut. Am 23. Januar holt Mode17 Trance und Bounce ins Werk 21, und im Februar geht Impact Rave zurück an eine Off-Location: das Tram Depot.\n\nTickets für Mode17 gibt es jetzt, der Vorverkauf für Impact Rave startet bald. Wer angemeldet ist, erfährt es zuerst.',
+      intro: 'Das neue Jahr startet laut. Am 23. Januar holt Mode17 Trance und Bounce ins Werk 21, und im Februar geht Impact Rave zurück an eine Off-Location.\n\nTickets für Mode17 gibt es jetzt, der Vorverkauf für Impact Rave startet bald. Wer angemeldet ist, erfährt es zuerst.',
       events: [evMode17.id, evImpact.id],
       ctaLabel: 'Alle Events ansehen',
       ctaUrl: '/events',

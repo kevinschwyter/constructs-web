@@ -104,5 +104,5 @@ Seed läuft mit `NODE_ENV=development`, damit Payload das Schema anlegt. **Der B
 - Echte Mailprogramme (Gmail, Apple Mail, Outlook), Safari/iOS, Firefox und echte Handy-GPU sind nicht getestet (nur Chromium in der Cloud)
 - Vor dem Livegang: Datenbank-Migration statt Seed (Schema hat neue Felder), SMTP mit SPF/DKIM/DMARC, mindestens 1 GB RAM
 - Alter Doppel-Dienst `constructs-test` auf Render: seit 29.12.2026 pausiert (suspended). Kevin hat das Löschen freigegeben; der Render-MCP kann nicht löschen, Kevin löscht ihn im Dashboard (Settings → Delete Web Service)
-- Flyer, Impact-Rave-Ticketlink (kommt von Kevin, anderer Anbieter als Eventfrog), Mode17-Eventfrog-Link (Kevin schickt den genauen) und Venue-Adressen (MÄX, Tram Depot, Werk 21) prüfen
+- Flyer, Impact-Rave-Ticketlink (kommt von Kevin, anderer Anbieter als Eventfrog), Mode17-Eventfrog-Link (Kevin schickt den genauen) und Venue-Adressen (MÄX, Werk 21) prüfen. Impact Rave vom 13.02.2027: Ort geheim, öffentlich nur «Off-Location» (Entscheid Kevin 29.12.2026), das Tram Depot nicht nennen
 - Alte Event-Adressen mit Datum (z. B. nach einer Verschiebung `/events/mode17-26-12-2026`) liefern 404; nur Adressen ohne Datum leiten weiter. Vor dem Livegang lösen

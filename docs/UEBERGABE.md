@@ -70,7 +70,7 @@ Alles Schritt für Schritt in `docs/ANBINDUNGEN.md`. Am wichtigsten, zusammen et
 4. Social Links im OS
 5. Bing Webmaster Tools
 
-Dazu im OS noch Inhalte ergänzen: Flyer, Preise «ab CHF», Adressen von Tram Depot und MÄX, Line-up Mode17, Ticketlink Impact Rave.
+Dazu im OS noch Inhalte ergänzen: Flyer, Preise «ab CHF», Adressen von MÄX und Werk 21, Line-up Mode17, Ticketlink Impact Rave.
 
 ## Was nicht geprüft werden konnte
 - **Die Testseite auf Render selbst.** Sie ist aus der Cloud-Umgebung nicht erreichbar. Geprüft wurde ein Nachbau mit denselben Befehlen und Einstellungen. Dabei kam ein Fehler ans Licht, der nur auf Render aufgetreten wäre (Weiterleitungen liefen ins Leere); er ist behoben.

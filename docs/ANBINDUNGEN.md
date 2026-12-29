@@ -124,7 +124,7 @@ KI-Assistenten nennen Firmen, über die unabhängige Seiten schreiben. Konkret: 
 Damit Google die Events vollständig anzeigt, fehlen im OS bei einigen Events Angaben:
 - **Flyer** bei allen Events (ohne Flyer zeigt Google ein Standardbild).
 - **Preis «ab CHF»** bei allen Events mit Vorverkauf.
-- **Strasse und PLZ** bei Tram Depot und MÄX (unter Locations).
+- **Strasse und PLZ** bei MÄX; Adresse von Werk 21 prüfen (unter Locations).
 - **Line-up** bei Mode17 vom 23.01.2027.
 - **Standard-Social-Bild** (1200×630) im OS unter Google & Suche. Sonst wird das mitgelieferte Bild verwendet.
 
