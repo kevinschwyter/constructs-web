@@ -5,7 +5,7 @@ import { preventDeleteIfUsed } from '../hooks/deleteGuard'
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate'
 
 /**
- * Off-Location: Strasse, PLZ und Karte über die öffentliche API erst zeigen, wenn «Adresse später» nicht mehr angehakt ist.
+ * Off-Location: Strasse, PLZ, Website und Karte über die öffentliche API erst zeigen, wenn «Adresse später» nicht mehr angehakt ist.
  * Ohne Dokument (Filter/Sortierung per `where`/`sort`) prüft Payload nur das Feld, nicht den Eintrag: dann für Besucher
  * immer verweigern, sonst liesse sich die geheime Adresse mit `where[street][like]=…` Buchstabe für Buchstabe erraten.
  */
@@ -41,13 +41,13 @@ export const Venues: CollectionConfig = {
       ],
     },
     { name: 'country', type: 'text', defaultValue: 'CH', label: 'Land', admin: { description: 'Länderkürzel, z. B. CH, DE.', width: '30%' } },
-    linkField({ name: 'website', label: 'Website', external: true }),
+    { ...linkField({ name: 'website', label: 'Website', external: true }), access: { read: hideIfSecret } },
     { ...linkField({ name: 'mapsUrl', label: 'Google-Maps-Link (optional)', external: true, admin: { description: 'Leer = wird aus der Adresse erzeugt.' } }), access: { read: hideIfSecret } },
     {
       name: 'secretLocation',
       type: 'checkbox',
       label: 'Off-Location: Adresse erst später bekanntgeben',
-      admin: { description: 'Angehakt = Strasse, PLZ und Karte bleiben öffentlich verborgen, nur der Ort wird gezeigt.' },
+      admin: { description: 'Angehakt = Strasse, PLZ, Website und Karte bleiben öffentlich verborgen. Name und Ort werden gezeigt: Bei geheimen Orten als Namen nur «Off-Location» eintragen.' },
     },
   ],
 }

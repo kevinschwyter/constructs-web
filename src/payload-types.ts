@@ -241,7 +241,7 @@ export interface Venue {
    */
   mapsUrl?: string | null;
   /**
-   * Angehakt = Strasse, PLZ und Karte bleiben öffentlich verborgen, nur der Ort wird gezeigt.
+   * Angehakt = Strasse, PLZ, Website und Karte bleiben öffentlich verborgen. Name und Ort werden gezeigt: Bei geheimen Orten als Namen nur «Off-Location» eintragen.
    */
   secretLocation?: boolean | null;
   updatedAt: string;

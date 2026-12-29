@@ -28,3 +28,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ filename
   const missing = await fs.access(path.join(dir, path.basename(filename))).then(() => false, (e: NodeJS.ErrnoException) => e.code === 'ENOENT')
   return withCache(missing ? Response.json({ errors: [{ message: 'Datei nicht gefunden.' }] }, { status: 404 }) : res)
 }
+
+/** HEAD (Link-Prüfer, Vorschau-Dienste): gleiche Antwort ohne Inhalt. Payload kennt nur GET und meldete sonst 404. */
+export async function HEAD(req: Request, ctx: { params: Promise<{ filename: string }> }) {
+  const res = await GET(new Request(req.url, { headers: req.headers }), ctx)
+  await res.body?.cancel()
+  return new Response(null, { status: res.status, headers: res.headers })
+}

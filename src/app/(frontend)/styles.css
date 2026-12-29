@@ -459,7 +459,8 @@ html.pl-off .pl,html:has(.nl-action) .pl{display:none}
 .evp-desc-t p{margin:0 0 .8em}
 .evp-desc-t p:last-child{margin-bottom:0}
 .fz-open{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
-.fz-hint{position:absolute;right:12px;bottom:12px;font-size:var(--t-xs);font-weight:500;text-transform:uppercase;letter-spacing:.1em;background:#0a0a0acc;border:1px solid var(--hair-2);border-radius:var(--r-pill);padding:8px 14px;transition:opacity var(--d2)}
+/* Nur ein Symbol oben rechts: Datum und Ort stehen auf den Flyern unten und bleiben lesbar */
+.fz-hint{position:absolute;right:10px;top:10px;display:grid;place-items:center;width:36px;height:36px;color:var(--ink);background:#0a0a0acc;border:1px solid var(--hair-2);border-radius:50%;transition:opacity var(--d2)}
 @media(hover:hover){.fz-hint{opacity:0}.fz-open:hover .fz-hint,.fz-open:focus-visible .fz-hint{opacity:1}}
 /* Flyer gross: Übergänge statt Keyframes (umkehrbar), Abgang inklusive; Grösse steht vor dem Laden fest (--ar = Breite/Höhe) */
 .fz{gap:14px;justify-items:center;padding:0;border:0;background:none;max-width:94vw;max-height:94svh;overflow:visible;color:var(--ink);opacity:0;transform:scale(calc(1 - .04*var(--mv)));transition:opacity var(--dx) var(--ease),transform var(--dx) var(--ease),overlay var(--dx) allow-discrete,display var(--dx) allow-discrete}

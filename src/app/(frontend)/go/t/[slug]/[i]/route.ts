@@ -1,6 +1,7 @@
 import { redirectExternal, redirectTo } from '../../../../../../lib/redirect'
 import { payloadClient } from '../../../../../../lib/payload'
 import { clientIp, keyLimited } from '../../../../../../lib/rate'
+import { countTicketClick } from '../../../../../../lib/ticketClicks'
 import { withUtm } from '../../../../../../lib/tickets'
 import { findCurrentEventSlug } from '../../../../../../lib/eventSlug'
 
@@ -25,17 +26,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   if (keyLimited(`t:${e.id}:${idx}:${clientIp(req)}`, 1, 10 * 60_000)) {
     return redirectExternal(withUtm(t.url, { source: 'constructs.ch', medium: 'website', campaign: e.slug, content: t.provider || 'ticket' }), 302)
   }
-  const ticketLinks = (e.ticketLinks || []).map((x, n) => (n === idx ? { ...x, clicks: (x.clicks || 0) + 1 } : x))
-  // direkt in die DB (ohne neue Version / ohne Cache-Neuaufbau)
   try {
-    await p.db.updateOne({ collection: 'events', id: e.id, data: { ticketLinks } })
-    // auch die neueste Version aktualisieren, damit das OS die Klicks anzeigt
-    const v = await p.db.findVersions({ collection: 'events', where: { and: [{ parent: { equals: e.id } }, { latest: { equals: true } }] }, limit: 1, sort: '-updatedAt' })
-    const latest = v.docs[0]
-    if (latest) {
-      const vLinks = (latest.version.ticketLinks || []).map((x: { clicks?: number | null }, n: number) => (n === idx ? { ...x, clicks: (x.clicks || 0) + 1 } : x))
-      await p.db.updateVersion({ collection: 'events', id: latest.id, versionData: { ...latest, version: { ...latest.version, ticketLinks: vLinks } } as never })
-    }
+    await countTicketClick(p, t.id)
   } catch (err) {
     p.logger.warn({ err }, 'Ticket-Klick nicht gezählt')
   }

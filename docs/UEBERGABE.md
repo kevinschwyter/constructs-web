@@ -43,6 +43,15 @@ Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit,
 **Recht**
 - AGB, Impressum, Datenschutzerklärung und Cookie-Richtlinie dreimal gegen Schweizer Recht (OR, ZGB, DSG, UWG, FMG über zgbor.ch und fedlex.admin.ch) und gegen den tatsächlichen Code abgeglichen.
 - Sie bleiben **Entwürfe**, bis eine Fachperson sie freigibt. So lange steht «Entwurf» auf den vier Seiten.
+- Deine Antworten vom 29.12.2026 sind eingearbeitet: Zeichnung zu zweit, Labels gehören der GmbH, Antwort auf Anfragen innert einer Arbeitswoche, Anzahlung 50 % fällig 60 Tage vor dem Event, Verschiebung mit 30-Tage-Regel, Einlass-Regel bei starker Berauschung, Fotos und Videos, Käuferdaten für Werbung, Eventfrog und Beyond Tickets als Ticketanbieter. Die Zusagen zu Gratis-Wasser, Gehörschutz und Awareness-Team sind überall gestrichen.
+
+**Wichtig aus der Rechtsarbeit vom 29.12.2026**
+- **Gehörschutz bleibt gesetzliche Pflicht**, auch wenn die Zusage nicht mehr auf der Seite steht. Laut Schallverordnung (V-NISSG) gilt ab einem Stundenmittel über 93 dB(A): gratis Gehörschutz anbieten, am Eingang auf Gehörschäden hinweisen, Pegel messen, Event 14 Tage vorher dem Kanton melden. Obergrenze ist 100 dB(A). Meldefristen, falls der Pegel über 93 dB(A) liegt: Mode17 bis 9.1.2027, Impact Rave bis 30.1.2027 (in der Regel meldet die Location; bitte mit Werk 21 und der Off-Location klären, wer es macht).
+- **Mode17-Verschiebung und Rückerstattung:** Wurde die Verschiebung am 26.11.2026 oder später bekannt gegeben, können Käufer des alten Datums nach eurer eigenen neuen Regel (und voraussichtlich auch nach Gesetz) das Geld zurückverlangen. Legt fest, wie ihr auf solche Anfragen antwortet.
+- **Käuferadressen noch nicht für den Newsletter verwenden.** Der Text erlaubt es grundsätzlich, aber vorher braucht es einen Hinweis beim Ticketkauf (besser ein Häkchen), die Klärung mit Eventfrog und Beyond Tickets und eine Import-Funktion im OS. Heute geht der Newsletter nur an Leute, die sich selbst angemeldet haben.
+- **AGB-Hinweis in die laufenden Inserate** bei Eventfrog und Beyond Tickets setzen (Link auf constructs.ch/agb). Er wirkt nicht rückwirkend für schon verkaufte Tickets.
+- **Hinweis am Eingang**, dass fotografiert und gefilmt wird, ist dringend empfohlen.
+- Drei Klauseln sind rechtlich unsicher und stehen als Fragen für die Fachperson in `docs/RECHT-OFFEN.md`: «Rückerstattung nur in Ausnahmefällen» bei früher Verschiebung, Fotos einzelner klar erkennbarer Gäste, Wortlaut «kein Geld zurück bei Betrunkenen».
 
 ## So verschickst du einen Newsletter
 1. Im OS links «Newsletter» → «Neu erstellen».
@@ -55,11 +64,11 @@ Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit,
 
 ## Was du entscheiden musst
 1. **Testseite aktualisieren?** Jeder neue Stand geht erst auf Render, wenn du «auf main pushen» sagst. Danach prüfe ich den Deploy.
-2. **Event-Adressen haben neu das Datum**, z. B. `/events/mode17-23-01-2027`. Alte Links wie `/events/mode17` leiten automatisch auf das aktuelle Event weiter.
+2. **Event-Adressen haben neu das Datum**, z. B. `/events/mode17-23-01-2027`. Alte Links wie `/events/mode17` und Links mit einem alten Datum (z. B. `/events/mode17-26-12-2026` nach der Verschiebung) leiten automatisch auf das aktuelle Event weiter.
 3. **Hosting für die echte Seite.** Empfehlung bleibt Infomaniak Node.js (Schweiz) mit mindestens 1 GB Arbeitsspeicher. Hoststar: nur falls ihr Support Node.js bestätigt.
 4. **Mail-Zugang (SMTP)** für Newsletter und Willkommensmails, z. B. Infomaniak Mail mit `info@constructs.ch`. Dazu bei der Domain SPF, DKIM und DMARC einrichten, sonst landet der Newsletter im Spam.
 5. **Fachperson für die Rechtstexte.** Die Fragenliste liegt bereit: `docs/RECHT-OFFEN.md`.
-6. **Alter Render-Dienst `constructs-test`** (das Doppel): Kevin hat am 29.12.2026 das Okay zum Löschen gegeben.
+6. **Alter Render-Dienst `constructs-test`** (das Doppel): seit 29.12.2026 pausiert. Du löschst ihn selbst im Render-Dashboard (Settings → Delete Web Service).
 7. **Ablage auf OneDrive:** erledigt (29.12.2026). Diese drei Unterlagen liegen als Kopie unter `-1- CONSTRUCTS GmbH / -1- FIRMA / -1- MEDIEN / -2- WEBSEITE`. Massgebend bleibt die Fassung im Code (`docs/`).
 
 ## Was du später selbst einrichtest
@@ -70,14 +79,14 @@ Alles Schritt für Schritt in `docs/ANBINDUNGEN.md`. Am wichtigsten, zusammen et
 4. Social Links im OS
 5. Bing Webmaster Tools
 
-Dazu im OS noch Inhalte ergänzen: Flyer, Preise «ab CHF», Adressen von MÄX und Werk 21, Line-up Mode17, Ticketlink Impact Rave.
+Dazu im OS noch Inhalte ergänzen: Preise «ab CHF» und die Adresse des MÄX. Flyer, Line-up Mode17 und beide Ticketlinks sind seit 29.12.2026 drin.
 
 ## Was nicht geprüft werden konnte
 - **Die Testseite auf Render selbst.** Sie ist aus der Cloud-Umgebung nicht erreichbar. Geprüft wurde ein Nachbau mit denselben Befehlen und Einstellungen. Dabei kam ein Fehler ans Licht, der nur auf Render aufgetreten wäre (Weiterleitungen liefen ins Leere); er ist behoben.
 - **Echte Mailprogramme** (Gmail, Apple Mail, Outlook) und ein echter Mail-Server. Getestet wurde mit einem lokalen Mail-Fänger.
 - **iPhone/Safari, Firefox und echte Handys.** Getestet wurde in Chrome (Handy- und Desktop-Grösse).
 - **Echte Antworten von Google, Meta, TikTok.** Geprüft ist nur, dass vor der Zustimmung nichts lädt und danach die richtigen Aufrufe ausgelöst werden.
-- **EU-Recht und die Bedingungen von Eventfrog** (Seiten von hier gesperrt).
+- **EU-Recht und die Bedingungen von Eventfrog und Beyond Tickets** (Seiten von hier gesperrt). Auch nicht geprüft: ob die beiden Ticket-Seiten erreichbar sind und das richtige Event zeigen. Bitte einmal selbst anklicken.
 - Der geplante Strix-Sicherheitsscan steht noch aus.
 
 ## Bekannte Kleinigkeiten
@@ -85,6 +94,7 @@ Dazu im OS noch Inhalte ergänzen: Flyer, Preise «ab CHF», Adressen von MÄX u
 - Nach einem Absturz ganz am Anfang eines Versands steht beim Fortsetzen kurz «an 0 Empfänger»; verschickt wird trotzdem korrekt an alle.
 - Sehr grosse Bilder können die Gratis-Testseite kurz überlasten (512 MB Speicher). Flyer unter 10 MB halten. Hochladen geht bis 25 MB.
 - Im Editor des OS sind einzelne Hilfstexte der Bibliothek englisch.
+- Behoben am 29.12.2026: Der erste Klick auf «Tickets sichern» löschte das Line-up des Events aus der Datenbank (Fehler im Klickzähler seit der ersten Fassung). Der Zähler erhöht jetzt nur noch die Klickzahl.
 - Eine nicht vorhandene Adresse zeigt ohne JavaScript eine leere Seite statt der gestalteten 404-Seite (mit JavaScript stimmt sie).
 
 ## Beim Hosting der echten Seite zu erledigen

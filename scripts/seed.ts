@@ -198,11 +198,11 @@ async function run() {
   await page('Awareness', 'awareness', null, {
     showInFooter: true,
     intro: 'Alle auf unseren Floors sollen sicher loslassen können.',
-    seo: { description: 'Awareness an CONSTRUCTS Events in Zürich: keine Toleranz für Belästigung, Diskriminierung oder Gewalt. Wer dir vor Ort hilft und wie du uns nach dem Event etwas meldest.' },
+    seo: { description: 'Awareness an CONSTRUCTS Events in Zürich: keine Toleranz für Belästigung, Diskriminierung oder Gewalt. Wer dir hilft und wie du etwas meldest.' },
     layout: [
       { blockType: 'text', heading: 'Unsere Haltung', body: rt('Wir dulden keine Belästigung, Diskriminierung oder Gewalt, weder auf dem Floor noch an der Bar oder backstage.') },
       { blockType: 'text', heading: 'An unseren Events', body: rt('- Du fühlst dich unwohl oder brauchst Hilfe? Sprich die Security oder jemanden vom Personal an.\n- Keine Fotos von Personen, die das nicht wollen.\n- Wer eine Grenze überschreitet, geht. Ohne Diskussion.') },
-      { blockType: 'text', heading: 'Nach dem Event', body: rt('Du willst etwas melden? Schreib an info@constructs.ch. Wir lesen jede Nachricht und behandeln sie vertraulich.') },
+      { blockType: 'text', heading: 'Nach dem Event', body: rt('Du willst etwas melden? Schreib an [info@constructs.ch](mailto:info@constructs.ch). Wir lesen jede Nachricht und behandeln sie vertraulich.') },
     ],
   })
   // Newsletter: Status-/Abmeldeseiten sind feste Seiten unter /newsletter/… (src/app/(frontend)/newsletter)

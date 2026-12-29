@@ -169,7 +169,7 @@ export function eventSchema(e: Event, s?: Setting | null) {
       ? {
           '@type': 'Place',
           name: v.secretLocation ? `${v.name} (genaue Adresse folgt)` : v.name,
-          url: v.website || undefined,
+          url: v.secretLocation ? undefined : v.website || undefined,
           address: {
             '@type': 'PostalAddress',
             streetAddress: v.secretLocation ? undefined : v.street || undefined,

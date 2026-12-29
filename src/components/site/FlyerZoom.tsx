@@ -18,7 +18,10 @@ export function FlyerZoom({ src, alt, width, height, children }: { src: string; 
     <>
       <button type="button" className="fz-open" onClick={open} aria-haspopup="dialog">
         {children}
-        <span className="fz-hint">Flyer vergrössern</span>
+        <span className="fz-hint">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
+          <span className="sr">Flyer vergrössern</span>
+        </span>
       </button>
       <dialog ref={dlg} className="fz" aria-label="Flyer" onClose={() => document.documentElement.classList.remove('dlg-open')}
         onClick={(e) => { if (e.target === e.currentTarget) close() }}>

@@ -4,15 +4,15 @@ Webseite der CONSTRUCTS GmbH (Eventagentur Zürich: Raves, Clubnächte, Brand Ex
 
 ## Firma
 - CONSTRUCTS GmbH, Altbadstrasse 3, 8725 Ernetschwil; Sitz Gommiswald SG; UID CHE-434.190.171; HR Kanton St. Gallen; nicht MWST-pflichtig (Stand 29.12.2026, frühestens 2027), deshalb kein MWST-Zusatz im Impressum
-- Gesellschafter: Kevin Schwyter, Loris Soldato, David Hahn. Kontakt: info@constructs.ch
+- Gesellschafter und Gründer: Loris Soldato, David Hahn, Kevin Schwyter; alle drei zeichnungsberechtigt, jeweils zu zweit. GmbH gegründet 2026 (nicht 2023). Alle unter der GmbH geführten Labels gehören der GmbH. Kontakt: info@constructs.ch
 - Domain constructs.ch (leitet aktuell noch auf Instagram)
-- Labels: **nur Impact Rave und Mode17** (Sidequest und Students.zh wurden entfernt, alte URLs leiten auf /events). Tickets meist über Eventfrog.
+- Labels: **nur Impact Rave und Mode17** (Sidequest und Students.zh wurden entfernt, alte URLs leiten auf /events). Tickets über Eventfrog (Mode17) und Beyond Tickets (Impact Rave).
 
 ## Stack
 - Next.js 16 (App Router, `src/proxy.ts` statt middleware) + React 19
 - Payload CMS 3 als Admin unter `/os` (German i18n). Route-Gruppen `src/app/(frontend)` und `src/app/(payload)`
 - DB: SQLite (`constructs.db`, via `@payloadcms/db-sqlite`); Postgres, wenn `DATABASE_URI` mit `postgres` beginnt
-- Medien: `media/` (Upload benennt Datei nach Alt-Text, erzeugt WebP-Grössen); keine SVG-Uploads (XSS)
+- Medien: `media/` (Upload benennt Datei nach Alt-Text, erzeugt WebP-Grössen); keine SVG-Uploads (XSS). Auslieferung über `src/app/(payload)/api/media/file/[filename]/route.ts` (fehlende Datei 404, Fehler nie zwischengespeichert; `Cache-Control` setzt die Route, nicht `next.config.ts`)
 - Mail: nodemailer, nur wenn `SMTP_HOST` gesetzt (ohne SMTP ist der Newsletter-Versand im OS gesperrt)
 - Inhalte und Startdaten: `scripts/seed.ts` + `seed/` (Bilder, Rechtstexte als Markdown)
 - Env-Variablen: alle mit Erklärung in `.env.example`
@@ -37,7 +37,7 @@ Seed läuft mit `NODE_ENV=development`, damit Payload das Schema anlegt. **Der B
 - Schrift Kanit (lokal, `src/fonts`): Titel 600 SemiBold, Text 200/300 ExtraLight/Light.
 - Referenzen: 40 % untzig.ch (Event-Liste, Ticket-Buttons, Newsletter, Archiv), 30 % flightmode.ch (Effekte), 30 % teletech.events (Corner-Brackets, Glitch).
 - Design-System in `src/app/(frontend)/styles.css`. Mobile zuerst prüfen. Ziel: Lighthouse Mobile ≥ 95, Rest 100.
-- Hero: Chrom-Logo zerfällt beim Scrollen in Splitter (`Logo3D.tsx`, Sticky-Szene, SVG als Rückfall ohne WebGL/JS, aus bei `prefers-reduced-motion`). Kein Mauszeiger-Effekt (auf Kevins Wunsch entfernt, nicht wieder einbauen). Das Laufband über der Event-Liste hat der Design-Agent entfernt (zeigte dieselben Events doppelt); nur auf Kevins Wunsch zurückbringen.
+- Hero: Chrom-Logo zerfällt beim Scrollen in Splitter (`Logo3D.tsx`, Sticky-Szene, SVG als Rückfall ohne WebGL/JS, aus bei `prefers-reduced-motion`). Kein Mauszeiger-Effekt: Der Punkt, der dem Mauszeiger folgte, ist auf Kevins Wunsch entfernt (nicht wieder einbauen). Die leichte Neigung des 3D-Logos zum Mauszeiger bleibt (Entscheid Kevin 29.12.2026). Das Laufband über der Event-Liste hat der Design-Agent entfernt (zeigte dieselben Events doppelt); nur auf Kevins Wunsch zurückbringen.
 - Preloader (Kevin will ihn): beim ersten Laden wird das Zeichen gezeichnet, füllt sich mit Chrom, dann fährt der Vorhang hoch (1,25 s, `Preloader.tsx`, `src/lib/preloader.ts`, reines CSS plus kleines Inline-Skript). Auf der Startseite wird das Zeichen nahtlos zum Hero-Logo. Einmal pro Besuch ohne Browser-Speicher; aus bei `prefers-reduced-motion`, im OS, in der Vorschau und auf den Newsletter-Statusseiten. Der Inhalt darunter wird normal gemalt (nie ausblenden, sonst leidet LCP). Das Cookie-Banner erscheint erst danach.
 - Keine doppelten Elemente: ein Newsletter-Formular pro Seite, ein Cookie-Link im Footer.
 
@@ -47,7 +47,7 @@ Seed läuft mit `NODE_ENV=development`, damit Payload das Schema anlegt. **Der B
 - Newsletter-Builder im OS (Ausgabe mit Events, Live-Vorschau, Testmail an sich selbst, «An alle senden» mit Abfrage, Versand im Hintergrund, Anhalten/Fortsetzen; nach Neustart «unterbrochen» und fortsetzbar ohne Doppelversand). Logik in `src/lib/newsletter/send.ts`.
 - Kontaktformular `/forms/contact` (Hinweistext statt Checkbox; funktioniert auch ohne JavaScript: `/kontakt/danke`, `/kontakt/fehler`)
 - Vorschau aus dem OS: `/preview?path=…`; Entwürfe sieht nur, wer im OS eingeloggt ist (`src/lib/draft.ts`)
-- Event-Adressen mit Datum (`/events/<name>-TT-MM-JJJJ`); alte Adressen ohne Datum (Event, `/go/t/…`, `.ics`) leiten auf das aktuelle Event weiter (`src/lib/eventSlug.ts`). «Vergangen» ist ein Event nach seinem Ende, ohne Ende 6 h nach Beginn (`src/lib/eventTime.ts`, einzige Quelle).
+- Event-Adressen mit Datum (`/events/<name>-TT-MM-JJJJ`); alte Adressen ohne Datum und Adressen mit einem Datum, zu dem es kein Event mehr gibt (z. B. nach einer Verschiebung), leiten für Event, `/go/t/…` und `.ics` auf das aktuelle Event mit demselben Namen weiter (`src/lib/eventSlug.ts`). «Seit 2023» auf Startseite und Über-uns kommt aus dem Label-Fakt «Seit» (`activeSince` in `src/lib/schema.ts`), nicht aus dem Gründungsjahr der GmbH. «Vergangen» ist ein Event nach seinem Ende, ohne Ende 6 h nach Beginn (`src/lib/eventTime.ts`, einzige Quelle).
 - Geheime Off-Location: Strasse und PLZ erscheinen nirgends öffentlich und sind über die API nicht filterbar (`src/collections/Venues.ts`)
 - Löschfristen: Newsletter-Abonnenten bis zur Abmeldung (Abmelden löscht sofort), Anfragen ohne Auftrag nach 24 Monaten (täglicher Lauf im Serverprozess). Die Datenschutzerklärung nennt dieselben Fristen.
 - SEO/GEO: JSON-LD (`src/lib/schema.ts`), `sitemap.ts`, `robots.ts` (NOINDEX=1 sperrt alles), `llms.txt`
@@ -103,6 +103,6 @@ Seed läuft mit `NODE_ENV=development`, damit Payload das Schema anlegt. **Der B
 - Strix-Scan (Security) durchführen; bisher zwei Audits durch Unteragenten plus Code-Review (keine kritische oder hohe Lücke offen). Restrisiko: `'unsafe-inline'` in `script-src` (wegen statischem Rendering), Rate-Limits nur im Speicher, keine 2FA im OS, `TRUSTED_PROXY_HOPS` beim Hoster richtig setzen
 - Echte Mailprogramme (Gmail, Apple Mail, Outlook), Safari/iOS, Firefox und echte Handy-GPU sind nicht getestet (nur Chromium in der Cloud)
 - Vor dem Livegang: Datenbank-Migration statt Seed (Schema hat neue Felder), SMTP mit SPF/DKIM/DMARC, mindestens 1 GB RAM
-- Alter Doppel-Dienst `constructs-test` auf Render: seit 29.12.2026 pausiert (suspended). Kevin hat das Löschen freigegeben; der Render-MCP kann nicht löschen, Kevin löscht ihn im Dashboard (Settings → Delete Web Service)
-- Flyer, Impact-Rave-Ticketlink (kommt von Kevin, anderer Anbieter als Eventfrog), Mode17-Eventfrog-Link (Kevin schickt den genauen) und Venue-Adressen (MÄX, Werk 21) prüfen. Impact Rave vom 13.02.2027: Ort geheim, öffentlich nur «Off-Location» (Entscheid Kevin 29.12.2026), das Tram Depot nicht nennen
-- Alte Event-Adressen mit Datum (z. B. nach einer Verschiebung `/events/mode17-26-12-2026`) liefern 404; nur Adressen ohne Datum leiten weiter. Vor dem Livegang lösen
+- Alter Doppel-Dienst `constructs-test` auf Render: seit 29.12.2026 pausiert (suspended). Kevin löscht ihn selbst im Dashboard
+- Venue-Adresse MÄX prüfen; Preise «ab CHF» im OS fehlen noch (Kevin liefert). Impact Rave vom 13.02.2027: Ort geheim, öffentlich nur «Off-Location» (Entscheid Kevin 29.12.2026). Die Location heisst intern «Tram-Museum» (nicht «Tram Depot»); der Name darf weder auf der Seite noch in Seed, Code-Beispielen, Dateinamen oder Alt-Texten stehen. Flyer liegen auf OneDrive im Event-Ordner unter `-2- CONTENT VORHER` (Post-Format), verkleinert nach `seed/images/`
+- Käuferadressen der Ticketanbieter nicht für den Newsletter verwenden, bevor Hinweis beim Kauf, Klärung mit den Anbietern und ein Import mit Herkunftsnachweis im OS stehen (siehe `docs/RECHT-OFFEN.md`). Gehörschutz bleibt gesetzliche Pflicht (V-NISSG), auch wenn die Zusage auf der Seite gestrichen ist
