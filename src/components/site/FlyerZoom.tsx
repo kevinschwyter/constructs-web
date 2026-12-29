@@ -1,10 +1,12 @@
 'use client'
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 /** Flyer gross ansehen: natives <dialog> (Fokusfalle, Escape, Fokus zurück) mit Klick auf den Hintergrund zum Schliessen.
  * Bis das Original geladen ist, steht das schon sichtbare Bild als Platzhalter in der richtigen Grösse. */
 export function FlyerZoom({ src, alt, width, height, children }: { src: string; alt: string; width?: number | null; height?: number | null; children: ReactNode }) {
   const dlg = useRef<HTMLDialogElement>(null)
+  // Browser-Zurück bei offenem Flyer: Das <dialog> verschwindet ohne `close`, die Scrollsperre muss trotzdem weg
+  useEffect(() => () => document.documentElement.classList.remove('dlg-open'), [])
   const open = (e: React.MouseEvent) => {
     const thumb = e.currentTarget.querySelector('img')?.currentSrc
     const big = dlg.current?.querySelector('img')

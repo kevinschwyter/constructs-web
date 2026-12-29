@@ -17,6 +17,7 @@ export function NewsletterForm({ source }: { source: string }) {
   const [h, setH] = useState(0) // Höhe des Formulars: Die Bestätigung belegt denselben Platz, der Footer springt nicht
   const okRef = useRef<HTMLDivElement>(null)
   const mailRef = useRef<HTMLInputElement>(null)
+  const errRef = useRef<HTMLParagraphElement>(null)
   const id = (k: string) => `nl-${k}-${uid.replace(/[^a-zA-Z0-9_-]/g, '')}`
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -52,7 +53,8 @@ export function NewsletterForm({ source }: { source: string }) {
       const m = (err as Error).message
       setMsg(m && m !== 'Failed to fetch' ? m : 'Keine Verbindung. Bitte prüfe dein Internet und versuch es nochmals.')
       setState('err')
-      requestAnimationFrame(() => mailRef.current?.focus())
+      // Die Meldung steht unter dem Häkchen und kann knapp unter dem Bildrand liegen
+      requestAnimationFrame(() => { mailRef.current?.focus(); errRef.current?.scrollIntoView({ block: 'nearest' }) })
     }
   }
 
@@ -102,7 +104,7 @@ export function NewsletterForm({ source }: { source: string }) {
           {CONSENT_PARTS.after}
         </span>
       </label>
-      <p className="form-err" id={id('err')} role="alert" aria-live="assertive" hidden={state !== 'err'}>{state === 'err' ? msg : ''}</p>
+      <p className="form-err" ref={errRef} id={id('err')} role="alert" aria-live="assertive" hidden={state !== 'err'}>{state === 'err' ? msg : ''}</p>
     </form>
   )
 }

@@ -9,7 +9,7 @@ import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidat
  * Ohne Dokument (Filter/Sortierung per `where`/`sort`) prüft Payload nur das Feld, nicht den Eintrag: dann für Besucher
  * immer verweigern, sonst liesse sich die geheime Adresse mit `where[street][like]=…` Buchstabe für Buchstabe erraten.
  */
-const hideIfSecret: FieldAccess = ({ req, doc }) => Boolean(req.user) || (doc ? !doc.secretLocation : false)
+const hideIfSecret: FieldAccess = ({ req, doc }) => Boolean(req.user) || (doc && doc.secretLocation !== undefined ? !doc.secretLocation : false)
 
 export const Venues: CollectionConfig = {
   slug: 'venues',
@@ -24,6 +24,7 @@ export const Venues: CollectionConfig = {
   },
   access: { read: anyone, create: loggedIn, update: loggedIn, delete: loggedIn },
   defaultSort: 'name',
+  forceSelect: { secretLocation: true },
   hooks: {
     afterChange: [revalidateAfterChange],
     afterDelete: [revalidateAfterDelete],

@@ -60,7 +60,7 @@ a,button,summary,label{touch-action:manipulation}
 .btn,.tool,.linkish,.burger,.chip,.pill a,.pill button,.fz-open{-webkit-user-select:none;user-select:none}
 a:not(.btn):active,button:not(.btn,.fz-open):active,summary:active,.chip:active{opacity:.6}
 /* Sehr lange Namen: trennen bzw. umbrechen statt aus dem Bild laufen */
-h1,h2,h3,.wall li,.arch-n,.pm-t,.evc-x,.evc-meta span,.facts dd,.row p{overflow-wrap:anywhere}
+h1,h2,h3,.lead,.btn,.wall li,.arch-n,.pm-t,.evc-x,.evc-meta span,.facts dd,.row p{overflow-wrap:anywhere}
 .evc-t,.evp-h,.wall li,.lab h3{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:14 5 5}
 ::selection{background:var(--ink);color:var(--bg)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -114,6 +114,8 @@ h1,h2,h3,.wall li,.arch-n,.pm-t,.evc-x,.evc-meta span,.facts dd,.row p{overflow-
 .btn[data-busy] .btn-l{opacity:0;transition-delay:.15s}
 .btn[data-busy]::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite,fadeIn var(--d1) .15s both}
 .tbtn em{font-style:normal;font-size:11px;letter-spacing:.06em;opacity:.75}
+/* Zusatz («Fast ausverkauft») rutscht auf schmalen Karten als Ganzes in die zweite Zeile */
+.tbtn:has(em){flex-wrap:wrap;row-gap:3px}
 .tbtn-buy{background:var(--ink);color:var(--bg)}
 @media(hover:hover) and (pointer:fine){.tbtn-buy:hover{background:transparent;color:var(--ink)}}
 .tdot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
@@ -480,6 +482,8 @@ html.pl-off .pl,html:has(.nl-action) .pl{display:none}
   .sc-t small{color:var(--mute);font-size:var(--t-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sticky-cta .btn{flex:0 0 auto;max-width:62%;min-height:48px;white-space:nowrap}
   .sticky-cta .btn>span:not(.sr){overflow:hidden;text-overflow:ellipsis}
+  .sticky-cta a.tbtn-muted{white-space:normal} /* «Ausverkauft · Warteliste»: zwei Zeilen statt «WAR…» */
+  @media(max-width:360px){.sticky-cta{gap:10px;padding-left:18px}.sticky-cta .btn{max-width:70%;padding-inline:16px}}
   .facts div{grid-template-columns:5.5em 1fr}
 }
 
@@ -513,8 +517,8 @@ legend{font-size:14px;color:var(--mute);margin-bottom:10px;width:100%}
 .consent{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--mute);cursor:pointer;padding-block:6px}
 .consent a{color:var(--soft)}
 .form-ok{font-size:var(--t-l);line-height:1.4;border:1px solid var(--ink);padding:20px 24px;border-radius:var(--r-s);margin:0;animation:fadeIn var(--d2) var(--ease)}
-.big-ok{font-size:clamp(22px,2.4vw,30px)}
-.form-err{color:#ffb4a8;margin:0;font-size:var(--t-s)}
+.big-ok{font-size:clamp(22px,2.4vw,30px);align-self:start}
+.form-err{color:#ffb4a8;margin:0;scroll-margin-block:var(--hdr) 24px;font-size:var(--t-s)}
 .cf{display:grid;gap:20px}
 .cf-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .cf-grid label,.cf-msg{display:grid;gap:8px;font-size:14px;color:var(--mute)}

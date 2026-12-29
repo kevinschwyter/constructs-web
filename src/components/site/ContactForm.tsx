@@ -16,6 +16,7 @@ export function ContactForm() {
   const [state, setState] = useState<'idle' | 'busy' | 'ok' | 'err'>('idle')
   const [msg, setMsg] = useState('')
   const okRef = useRef<HTMLParagraphElement>(null)
+  const errRef = useRef<HTMLParagraphElement>(null)
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (state === 'busy') return
@@ -35,6 +36,7 @@ export function ContactForm() {
       setState('err')
       const m = (err as Error).message
       setMsg(m && m !== 'Failed to fetch' ? m : 'Keine Verbindung. Bitte prüfe dein Internet und versuch es nochmals.')
+      requestAnimationFrame(() => errRef.current?.scrollIntoView({ block: 'nearest' }))
     }
   }
   if (state === 'ok') return <p className="form-ok big-ok" role="status" tabIndex={-1} ref={okRef}>{msg}</p>
@@ -61,7 +63,7 @@ export function ContactForm() {
       <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <button className="btn btn-ink btn-lg cf-send" type="submit" aria-disabled={state === 'busy' || undefined} data-busy={state === 'busy' || undefined}><span className="btn-l">Anfrage senden</span></button>
       {/* unter dem Knopf, damit er beim Fehler nicht wegrutscht */}
-      {state === 'err' && <p className="form-err" role="alert">{msg}</p>}
+      {state === 'err' && <p className="form-err" role="alert" ref={errRef}>{msg}</p>}
       <p className="cf-note">Wir verwenden deine Angaben, um deine Anfrage zu beantworten. Mehr dazu in der <Link href="/datenschutz">Datenschutzerklärung</Link>.</p>
     </form>
   )
