@@ -3,7 +3,7 @@
 Webseite der CONSTRUCTS GmbH (Eventagentur Zürich: Raves, Clubnächte, Brand Experiences) mit eigenem CMS «CONSTRUCTS OS». Sprache mit Kevin: Deutsch. Alle Texte auf der Seite: Deutsch (de-CH, «ss» statt «ß»).
 
 ## Firma
-- CONSTRUCTS GmbH, Altbadstrasse 3, 8725 Ernetschwil; Sitz Gommiswald SG; UID CHE-434.190.171; HR Kanton St. Gallen
+- CONSTRUCTS GmbH, Altbadstrasse 3, 8725 Ernetschwil; Sitz Gommiswald SG; UID CHE-434.190.171; HR Kanton St. Gallen; nicht MWST-pflichtig (Stand 29.12.2026, frühestens 2027), deshalb kein MWST-Zusatz im Impressum
 - Gesellschafter: Kevin Schwyter, Loris Soldato, David Hahn. Kontakt: info@constructs.ch
 - Domain constructs.ch (leitet aktuell noch auf Instagram)
 - Labels: **nur Impact Rave und Mode17** (Sidequest und Students.zh wurden entfernt, alte URLs leiten auf /events). Tickets meist über Eventfrog.
@@ -16,7 +16,7 @@ Webseite der CONSTRUCTS GmbH (Eventagentur Zürich: Raves, Clubnächte, Brand Ex
 - Mail: nodemailer, nur wenn `SMTP_HOST` gesetzt (ohne SMTP ist der Newsletter-Versand im OS gesperrt)
 - Inhalte und Startdaten: `scripts/seed.ts` + `seed/` (Bilder, Rechtstexte als Markdown)
 - Env-Variablen: alle mit Erklärung in `.env.example`
-- Unterlagen für Kevin: `docs/UEBERGABE.md` (Stand, Entscheide), `docs/ANBINDUNGEN.md` (Google, Pixel, Verzeichnisse), `docs/RECHT-OFFEN.md` (Fragen an Kevin und Fachperson)
+- Unterlagen für Kevin: `docs/UEBERGABE.md` (Stand, Entscheide), `docs/ANBINDUNGEN.md` (Google, Pixel, Verzeichnisse), `docs/RECHT-OFFEN.md` (Fragen an Kevin und Fachperson). Kopie auf Kevins OneDrive unter `-1- CONSTRUCTS GmbH / -1- FIRMA / -1- MEDIEN / -2- WEBSEITE` (Dateiname mit Datum; nach grösseren Änderungen neue Kopie ablegen)
 
 ## Befehle
 ```
@@ -103,5 +103,6 @@ Seed läuft mit `NODE_ENV=development`, damit Payload das Schema anlegt. **Der B
 - Strix-Scan (Security) durchführen; bisher zwei Audits durch Unteragenten plus Code-Review (keine kritische oder hohe Lücke offen). Restrisiko: `'unsafe-inline'` in `script-src` (wegen statischem Rendering), Rate-Limits nur im Speicher, keine 2FA im OS, `TRUSTED_PROXY_HOPS` beim Hoster richtig setzen
 - Echte Mailprogramme (Gmail, Apple Mail, Outlook), Safari/iOS, Firefox und echte Handy-GPU sind nicht getestet (nur Chromium in der Cloud)
 - Vor dem Livegang: Datenbank-Migration statt Seed (Schema hat neue Felder), SMTP mit SPF/DKIM/DMARC, mindestens 1 GB RAM
-- Alter Doppel-Dienst `constructs-test` auf Render: nur nach Kevins Okay löschen
-- Flyer, Impact-Rave-Ticketlink, Mode17-Eventfrog-Link und Venue-Adressen (MÄX, Tram Depot) prüfen
+- Alter Doppel-Dienst `constructs-test` auf Render: seit 29.12.2026 pausiert (suspended). Kevin hat das Löschen freigegeben; der Render-MCP kann nicht löschen, Kevin löscht ihn im Dashboard (Settings → Delete Web Service)
+- Flyer, Impact-Rave-Ticketlink (kommt von Kevin, anderer Anbieter als Eventfrog), Mode17-Eventfrog-Link (Kevin schickt den genauen) und Venue-Adressen (MÄX, Tram Depot, Werk 21) prüfen
+- Alte Event-Adressen mit Datum (z. B. nach einer Verschiebung `/events/mode17-26-12-2026`) liefern 404; nur Adressen ohne Datum leiten weiter. Vor dem Livegang lösen
