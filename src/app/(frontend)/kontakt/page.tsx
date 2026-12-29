@@ -7,7 +7,7 @@ import { breadcrumbSchema, contactPageSchema } from '../../../lib/schema'
 export const generateMetadata = () =>
   buildMetadata({
     title: 'Kontakt – Eventagentur Zürich anfragen',
-    description: 'Eventproduktion, Brand Experience, Artist Booking oder Presse: Schreib CONSTRUCTS in Zürich an info@constructs.ch. Antwort innert zwei Arbeitstagen.',
+    description: 'Eventproduktion, Brand Experience, Artist Booking oder Presse: Schreib CONSTRUCTS in Zürich an info@constructs.ch. Antwort innert einer Arbeitswoche.',
     path: '/kontakt',
   })
 
@@ -19,7 +19,7 @@ export default async function ContactPage() {
       <h1>Kontakt</h1>
       <div className="two">
         <div>
-          <p className="lead">Bookings, Brand-Kollaborationen, Venues, Presse: ein Postfach, Antwort innert zwei Arbeitstagen.</p>
+          <p className="lead">Bookings, Brand-Kollaborationen, Venues, Presse: ein Postfach, Antwort innert einer Arbeitswoche.</p>
           {c.email && <p className="mail-big"><a href={`mailto:${c.email}`}>{c.email}</a></p>}
           <address className="addr">{c.legalName}<br />{c.street}<br />{c.zip} {c.city}<br />Schweiz</address>
           <p className="muted">Wir arbeiten in Zürich und der ganzen Deutschschweiz. Artist- und Agenturanfragen: bitte Datum, Venue und Gagenrahmen angeben.</p>

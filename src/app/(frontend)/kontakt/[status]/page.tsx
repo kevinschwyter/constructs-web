@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 
 /** Rückmeldung für das Kontaktformular ohne JavaScript (klassischer Formular-POST, siehe /forms/contact). */
 const PAGES = {
-  danke: { title: 'Danke für deine Anfrage.', lead: 'Deine Anfrage ist bei uns. Wir melden uns innert zwei Arbeitstagen.' },
+  danke: { title: 'Danke für deine Anfrage.', lead: 'Deine Anfrage ist bei uns. Wir melden uns innert einer Arbeitswoche.' },
   fehler: { title: 'Das hat nicht geklappt.', lead: 'Bitte gib Name, eine gültige E-Mail-Adresse und eine Nachricht mit mindestens 10 Zeichen an.' },
 } as const
 type Props = { params: Promise<{ status: string }> }

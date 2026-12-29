@@ -13,9 +13,14 @@ E-Mail: [info@constructs.ch](mailto:info@constructs.ch)
 - Eingetragen im Handelsregister des Kantons St. Gallen
 - Unternehmens-Identifikationsnummer (UID): CHE-434.190.171
 
-## Gesellschafter
+## Gesellschafter und Vertretung
 
-Kevin Schwyter, Loris Soldato, David Hahn
+- Gesellschafter: Loris Soldato, David Hahn, Kevin Schwyter
+- Zeichnungsberechtigung: Alle drei vertreten die Gesellschaft mit Kollektivunterschrift zu zweien. Es unterschreiben also immer zwei von ihnen gemeinsam.
+
+## Labels
+
+Alle Labels, die unter der CONSTRUCTS GmbH geführt werden, gehören der CONSTRUCTS GmbH, insbesondere Impact Rave und Mode17.
 
 ## Haftung für Inhalte
 
@@ -23,7 +28,7 @@ Wir pflegen die Inhalte dieser Website sorgfältig. Eventdaten, Line-ups, Zeiten
 
 ## Links zu anderen Websites
 
-Wir verlinken auf Websites Dritter, etwa auf Ticketanbieter, Social-Media-Plattformen, Locations oder Google Maps. Für deren Inhalte und deren Umgang mit deinen Daten sind die jeweiligen Betreiber verantwortlich. Erkennen wir, dass ein verlinkter Inhalt rechtswidrig ist, entfernen wir den Link.
+Wir verlinken auf Websites Dritter, etwa auf Ticketanbieter (z. B. Eventfrog oder Beyond Tickets), Social-Media-Plattformen, Locations oder Google Maps. Für deren Inhalte und deren Umgang mit deinen Daten sind die jeweiligen Betreiber verantwortlich. Erkennen wir, dass ein verlinkter Inhalt rechtswidrig ist, entfernen wir den Link.
 
 ## Urheber- und Kennzeichenrechte
 

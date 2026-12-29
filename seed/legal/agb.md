@@ -4,27 +4,29 @@ Diese Allgemeinen Geschäftsbedingungen (AGB) der CONSTRUCTS GmbH, Altbadstrasse
 
 ### A1. Veranstalterin und Tickets
 
-Veranstalterin ist die CONSTRUCTS GmbH, sofern beim Event keine andere Veranstalterin genannt ist.
+Veranstalterin ist die CONSTRUCTS GmbH, sofern beim Event keine andere Veranstalterin genannt ist. Das gilt auch für Events unserer Labels, insbesondere Impact Rave und Mode17: Sie gehören der CONSTRUCTS GmbH.
 
-Tickets verkaufen in der Regel externe Ticketanbieter (z. B. Eventfrog). Den Kaufvertrag, die Zahlung, die Zustellung und allfällige Gebühren regelt der jeweilige Anbieter mit seinen eigenen Bedingungen. Für den Besuch des Events gelten zusätzlich diese AGB. Kaufst du ein Ticket direkt bei uns (z. B. an der Abendkasse), gelten nur diese AGB.
+Tickets verkaufen in der Regel externe Ticketanbieter (z. B. Eventfrog oder Beyond Tickets). Für Bestellung, Zahlung, Zustellung und allfällige Gebühren gelten die Bedingungen des jeweiligen Anbieters. Für den Besuch des Events gelten zusätzlich diese AGB, wenn du beim Kauf auf sie hingewiesen wurdest (z. B. im Inserat beim Ticketanbieter) und sie lesen konntest. Kaufst du ein Ticket direkt bei uns (z. B. an der Abendkasse) und haben wir dich dabei auf diese AGB hingewiesen, gelten nur sie.
 
 Ein Ticket ist nur mit gültigem Barcode oder QR-Code gültig und berechtigt zu einem einmaligen Einlass. Wer zuerst mit einem gültigen Code kommt, wird eingelassen; Kopien sind wertlos. Kauf deshalb nur bei den offiziellen Verkaufsstellen, die beim Event verlinkt sind. Den Weiterverkauf zu einem höheren Preis als dem bezahlten erlauben wir nicht. Tickets, die nachweislich entgegen diesem Verbot gewerbsmässig weiterverkauft wurden, können wir sperren.
 
-Ein Umtausch oder eine Rückerstattung ist ausgeschlossen, ausser in den Fällen nach A4. Kannst du das Event nicht besuchen, darfst du dein Ticket zum bezahlten Preis oder günstiger weitergeben.
+Ein Umtausch oder eine Rückerstattung ist ausgeschlossen, soweit diese AGB nichts anderes vorsehen (A2 und A4). Kannst du das Event nicht besuchen, darfst du dein Ticket zum bezahlten Preis oder günstiger weitergeben.
 
 ### A2. Einlass und Alter
 
 Das Mindestalter steht beim jeweiligen Event (z. B. 18+). Am Einlass zeigst du einen gültigen amtlichen Ausweis mit Foto im Original (Identitätskarte, Pass, Führerausweis). Kannst du das Alter nicht nachweisen, dürfen wir dich nicht einlassen.
 
-Wir und das Sicherheitspersonal können den Einlass aus sachlichen Gründen verweigern, insbesondere bei fehlendem Altersnachweis, erkennbarer Alkohol- oder Drogenbeeinflussung, aggressivem Verhalten, verbotenen Gegenständen oder einem früheren Hausverbot. Niemand wird wegen Herkunft, Hautfarbe, Religion, Geschlecht, sexueller Orientierung, Geschlechtsidentität oder einer Behinderung abgewiesen.
+Wir und das Sicherheitspersonal können den Einlass aus sachlichen Gründen verweigern, insbesondere bei fehlendem Altersnachweis, starker Alkohol- oder Drogenbeeinflussung, aggressivem Verhalten, verbotenen Gegenständen oder einem früheren Hausverbot. Niemand wird wegen Herkunft, Hautfarbe, Religion, Geschlecht, sexueller Orientierung, Geschlechtsidentität oder einer Behinderung abgewiesen.
+
+Kommst du zu betrunken oder sonst stark berauscht ans Event, lassen wir dich nicht ein, und du bekommst den Ticketpreis nicht zurück. Der Grund ist die Sicherheit aller Besucherinnen und Besucher, auch deine eigene. Gemeint ist ein Zustand, in dem du dich oder andere gefährden könntest, zum Beispiel wenn du nicht mehr sicher stehst, kaum ansprechbar bist oder aggressiv wirst. Nur etwas getrunken zu haben, reicht dafür nicht. Den Entscheid trifft das Personal am Einlass. Haben wir dich zu Unrecht abgewiesen, erstatten wir dir den Ticketpreis.
 
 Einlass- und Taschenkontrollen sind möglich. Waffen, gefährliche Gegenstände, Drogen, Pyrotechnik, mitgebrachte Getränke und Glas sind verboten.
 
-### A3. Verhalten und Awareness
+### A3. Verhalten
 
 Wir dulden keine Belästigung, Diskriminierung oder Gewalt. Es gelten die Hausordnung der jeweiligen Location und allfällige Regeln, die wir für ein Event bekannt geben (z. B. keine Fotos auf dem Dancefloor). Wer andere gefährdet oder belästigt oder trotz Ermahnung gegen die Hausordnung verstösst, kann vom Gelände verwiesen werden.
 
-Unser Awareness-Team ist an unseren Events ansprechbar. Mehr dazu auf unserer [Awareness-Seite](/awareness).
+Fühlst du dich unwohl oder beobachtest du einen Vorfall, wende dich an unser Personal oder an die Security. Mehr zu unserer Haltung steht auf der [Awareness-Seite](/awareness).
 
 ### A4. Programmänderungen, Absage, Verschiebung
 
@@ -32,21 +34,35 @@ Line-ups und Zeitpläne können sich kurzfristig ändern, etwa wenn ein Artist k
 
 Wird ein Event abgesagt, bekommst du den Ticketpreis zurück. Die Rückerstattung läuft in der Regel über den Ticketanbieter, bei dem du gekauft hast. Ob dieser auch seine Vorverkaufs- und Servicegebühren zurückerstattet, richtet sich nach seinen Bedingungen.
 
-Wird ein Event verschoben, bleibt dein Ticket für das neue Datum gültig. Passt dir das neue Datum nicht, kannst du innert 14 Tagen nach Bekanntgabe der Verschiebung die Rückerstattung des Ticketpreises verlangen, über den Ticketanbieter oder bei uns unter [info@constructs.ch](mailto:info@constructs.ch).
+Wird ein Event verschoben, bleibt dein Ticket für das neue Datum gültig. Ob du stattdessen den Ticketpreis zurückverlangen kannst, hängt davon ab, wie viele Tage vor dem ursprünglichen Datum wir die Verschiebung bekannt geben:
+
+- **30 Tage oder weniger vorher:** Du hast Anspruch auf Rückerstattung des Ticketpreises. Einen Grund musst du nicht angeben.
+- **Mehr als 30 Tage vorher:** Den Ticketpreis erstatten wir nur in Ausnahmefällen zurück. Ein Ausnahmefall liegt zum Beispiel vor, wenn du am neuen Datum aus einem wichtigen Grund nicht kommen kannst und das glaubhaft machst (etwa wegen Krankheit, einer Prüfung, Militärdienst oder einer schon gebuchten Reise), wenn bei der Bekanntgabe noch kein neues Datum feststeht oder wenn sich das Event wesentlich ändert (z. B. andere Stadt, andere Musikrichtung oder höheres Mindestalter).
+
+Beispiel: Für ein Event am 31. März ist der 1. März der 30. Tag vorher.
+
+Willst du den Ticketpreis zurück, melde dich vor Beginn des Events am neuen Datum beim Ticketanbieter, bei dem du gekauft hast, oder bei uns unter [info@constructs.ch](mailto:info@constructs.ch). Gib deine Bestellnummer an und bei einem Ausnahmefall kurz den Grund. Nach der Rückerstattung ist das Ticket nicht mehr gültig. Für die Gebühren des Ticketanbieters gilt das Gleiche wie bei einer Absage. Zwingende gesetzliche Rechte bleiben dir in jedem Fall erhalten.
 
 Wird ein Event abgesagt oder verschoben, weil wir es nicht verhindern konnten (z. B. behördliches Verbot, Unwetter), schulden wir keinen Ersatz für weitere Kosten wie Anreise oder Übernachtung. Im Übrigen gilt C1.
 
 ### A5. Foto- und Videoaufnahmen
 
-An unseren Events fotografieren und filmen wir oder von uns beauftragte Personen. Die Aufnahmen verwenden wir, um über das Event zu berichten und unsere Events zu bewerben, auf dieser Website und auf unseren Social-Media-Kanälen. Du kannst dabei im Bild sein, meist als Teil der Menge.
+An unseren Events fotografieren und filmen wir oder von uns beauftragte Personen. Auf den Fotos und Videos kannst du erkennbar sein. Wir verwenden sie, um über unsere Events zu berichten und unsere Events zu bewerben: auf unserer Website, auf unseren Social-Media-Kanälen und auf Flyern.
 
-Willst du nicht fotografiert oder gefilmt werden, sag es der Person mit der Kamera. Bist du auf einer veröffentlichten Aufnahme erkennbar und willst du das nicht, schreib uns an [info@constructs.ch](mailto:info@constructs.ch). Wir entfernen die Aufnahme dann von unseren Kanälen, soweit wir sie selbst veröffentlicht haben. Mehr dazu in der [Datenschutzerklärung](/datenschutz).
+Mit dem Kauf des Tickets und dem Besuch des Events willigst du in diese Aufnahmen und diese Verwendung ein. Kaufst du Tickets für andere, informiere sie bitte darüber.
+
+Die Einwilligung ist freiwillig. Du kannst sie jederzeit ablehnen oder widerrufen, ohne Begründung und ohne Nachteil für deinen Eventbesuch:
+
+- **Am Event:** Sag der Person mit der Kamera, dass du nicht aufgenommen werden willst.
+- **Danach:** Schreib uns an [info@constructs.ch](mailto:info@constructs.ch) und schick uns wenn möglich den Link oder einen Screenshot, damit wir die Aufnahme finden.
+
+Wir entfernen die Aufnahme dann so rasch wie möglich von unserer Website und unseren Social-Media-Kanälen oder machen dich unkenntlich, und wir verwenden sie nicht mehr neu. Bereits gedruckte und verteilte Flyer und Kopien, die Dritte gemacht haben, können wir nicht zurückholen. Mehr dazu steht in der [Datenschutzerklärung](/datenschutz) unter Ziffer 2.5.
 
 Professionelle Aufnahmen durch Gäste (z. B. mit Wechselobjektiv, Gimbal oder Licht) und Aufnahmen für kommerzielle Zwecke brauchen unsere vorherige Erlaubnis. Respektiere bei eigenen Fotos und Videos, wenn andere nicht aufgenommen werden wollen.
 
 ### A6. Gesundheit und Lautstärke
 
-An unseren Events ist es sehr laut. Trag Gehörschutz; wo die Vorschriften es verlangen, stellen wir ihn gratis zur Verfügung. Trinkwasser bekommst du gratis an der Bar. Achte auf dich und deine Freundinnen und Freunde und hol Hilfe beim Personal oder beim Awareness-Team, wenn es jemandem nicht gut geht.
+An unseren Events ist es sehr laut. Laute Musik kann dein Gehör dauerhaft schädigen; trag deshalb Gehörschutz. Achte auf dich und deine Freundinnen und Freunde und hol Hilfe beim Personal oder bei der Security, wenn es jemandem nicht gut geht.
 
 ### A7. Garderobe und Fundsachen
 
@@ -66,9 +82,14 @@ Wir dürfen für die Ausführung Dritte beiziehen (z. B. Technik, Security, Arti
 
 ### B3. Preise und Zahlung
 
-Alle Preise sind in Schweizer Franken (CHF) und verstehen sich zuzüglich Mehrwertsteuer, sofern diese geschuldet ist. Sofern nichts anderes vereinbart ist, sind 50 % des Auftragswerts bei Auftragserteilung und der Rest innert 30 Tagen nach Rechnungsdatum fällig. Fremdkosten (z. B. Artist-Gagen, Technik, Location, Security) können wir vorab in voller Höhe in Rechnung stellen, wenn wir sie selbst vorab bezahlen müssen.
+Alle Preise sind in Schweizer Franken (CHF) und verstehen sich zuzüglich Mehrwertsteuer, sofern diese geschuldet ist. Sofern nichts anderes vereinbart ist, gilt:
 
-Mit Ablauf der Zahlungsfrist kommt die Kundin oder der Kunde ohne Mahnung in Verzug. Ab dann schuldet sie oder er Verzugszins von 5 % pro Jahr. Bei Zahlungsverzug dürfen wir weitere Leistungen zurückhalten, bis bezahlt ist; wir kündigen das vorher schriftlich an.
+- **Anzahlung:** 50 % des Auftragswerts, fällig 60 Tage vor dem Event (bei mehrtägigen Events vor dem ersten Tag). Wird der Auftrag weniger als 60 Tage vor dem Event oder ohne Eventdatum erteilt, ist die Anzahlung bei Auftragserteilung fällig.
+- **Rest:** zahlbar innert 30 Tagen nach Rechnungsdatum.
+
+Fremdkosten (z. B. Artist-Gagen, Technik, Location, Security) können wir vorab in voller Höhe in Rechnung stellen, wenn wir sie selbst vorab bezahlen müssen.
+
+Mit Ablauf des Fälligkeitstags der Anzahlung bzw. der Zahlungsfrist kommt die Kundin oder der Kunde ohne Mahnung in Verzug. Ab dann schuldet sie oder er Verzugszins von 5 % pro Jahr. Bei Zahlungsverzug dürfen wir weitere Leistungen zurückhalten, bis bezahlt ist; wir kündigen das vorher schriftlich an.
 
 ### B4. Änderungen und Annullierung durch die Kundin oder den Kunden
 
@@ -104,7 +125,7 @@ Wir haften für Schäden, die wir oder unsere Hilfspersonen absichtlich oder gro
 
 ### C2. Datenschutz
 
-Wie wir Personendaten bearbeiten, steht in unserer [Datenschutzerklärung](/datenschutz).
+Wie wir Personendaten bearbeiten, steht in unserer [Datenschutzerklärung](/datenschutz). Deine E-Mail-Adresse aus dem Ticketkauf können wir unter den Voraussetzungen von Ziffer 2.4 der Datenschutzerklärung auch nutzen, um dir unseren Newsletter zu schicken. Das kannst du jederzeit kostenlos ablehnen.
 
 ### C3. Änderungen der AGB
 

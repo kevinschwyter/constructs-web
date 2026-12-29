@@ -30,7 +30,7 @@ Rechtsgrundlage nach DSGVO: Anbahnung oder Erfüllung eines Vertrags (Art. 6 Abs
 
 Für den Newsletter brauchen wir deine E-Mail-Adresse; deinen Vornamen kannst du freiwillig angeben. Wir verschicken damit Informationen zu unseren Events, Line-ups und zum Vorverkauf, auch zu unseren Labels Impact Rave und Mode17. Es gibt einen einzigen Newsletter.
 
-Du meldest dich über das Formular auf unserer Website an: E-Mail-Adresse eingeben, das Häkchen bei der Einwilligung setzen und absenden. Damit bist du angemeldet. Danach schicken wir dir in der Regel eine kurze Willkommensmail (höchstens eine pro Adresse in 24 Stunden). Über den Abmeldelink darin kannst du dich wieder abmelden, zum Beispiel wenn jemand anderes deine Adresse eingetragen hat. Als Nachweis deiner Einwilligung speichern wir den Zeitpunkt der Anmeldung, die Stelle auf unserer Website, an der du dich angemeldet hast, sowie Wortlaut und Version des Einwilligungstexts. Deine IP-Adresse und Angaben zu deinem Browser speichern wir dafür nicht. Diese Angaben bewahren wir auf, bis du dich abmeldest.
+Du kannst dich über das Formular auf unserer Website anmelden: E-Mail-Adresse eingeben, das Häkchen bei der Einwilligung setzen und absenden. Damit bist du angemeldet. Danach schicken wir dir in der Regel eine kurze Willkommensmail (höchstens eine pro Adresse in 24 Stunden). Über den Abmeldelink darin kannst du dich wieder abmelden, zum Beispiel wenn jemand anderes deine Adresse eingetragen hat. Als Nachweis deiner Einwilligung speichern wir den Zeitpunkt der Anmeldung, die Stelle auf unserer Website, an der du dich angemeldet hast, sowie Wortlaut und Version des Einwilligungstexts. Deine IP-Adresse und Angaben zu deinem Browser speichern wir dafür nicht. Diese Angaben bewahren wir auf, bis du dich abmeldest.
 
 Damit niemand ein Mail doppelt bekommt, speichern wir pro Newsletter-Ausgabe und Empfängerin oder Empfänger, ob und wann das Mail verschickt wurde und gegebenenfalls die Fehlermeldung des Mailservers (Versandprotokoll).
 
@@ -40,29 +40,41 @@ Du kannst dich jederzeit kostenlos abmelden: über den Link in jedem Newsletter,
 
 Wir verschicken den Newsletter selbst, über den Mailserver unseres E-Mail-Anbieters ([MAIL-ANBIETER EINTRAGEN]), der als Auftragsbearbeiter für uns tätig ist (siehe Ziffer 5). Ein externes Newsletter-Tool setzen wir nicht ein.
 
-Rechtsgrundlage nach DSGVO: Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).
+Unter welchen Voraussetzungen wir den Newsletter auch an Personen schicken dürfen, die ein Ticket gekauft haben, steht in Ziffer 2.4.
+
+Rechtsgrundlage nach DSGVO: Einwilligung (Art. 6 Abs. 1 lit. a DSGVO); für Ticketkäuferinnen und Ticketkäufer siehe Ziffer 2.4.
 
 ### 2.4 Tickets und Eventbesuch
 
-Tickets verkaufen in der Regel externe Ticketanbieter (z. B. Eventfrog). Wenn du auf einen Ticket-Button klickst, gelangst du auf deren Website. Für den Ticketkauf ist der jeweilige Anbieter verantwortlich; es gelten dessen Datenschutzbestimmungen. Als Veranstalterin können wir vom Ticketanbieter Angaben erhalten, die wir für Einlass, Abrechnung und Mitteilungen zum gekauften Event brauchen (z. B. Name, E-Mail-Adresse, Ticketkategorie). Für unseren Newsletter verwenden wir diese Angaben nur, wenn du dich selbst dafür angemeldet hast.
+Tickets verkaufen in der Regel externe Ticketanbieter (z. B. Eventfrog oder Beyond Tickets). Wenn du auf einen Ticket-Button klickst, verlässt du unsere Website und gelangst auf die Website des Anbieters, der das jeweilige Event verkauft. Deine Angaben für den Kauf gibst du dort ein. Für die Datenbearbeitung auf seiner Website ist der Anbieter verantwortlich; es gelten dessen Datenschutzbestimmungen. Als Veranstalterin können wir vom Ticketanbieter Angaben erhalten, die wir für Einlass, Abrechnung und Mitteilungen zum gekauften Event brauchen (z. B. Name, E-Mail-Adresse, Ticketkategorie).
+
+Gewisse Angaben aus dem Ticketkauf können wir auch für Werbung für unsere eigenen Events nutzen, insbesondere deine E-Mail-Adresse für unseren Newsletter. Ohne deine Einwilligung machen wir das nur, wenn
+
+- du beim Ticketkauf darauf hingewiesen wurdest und erfahren hast, dass du diese Werbung ablehnen kannst,
+- du sie nicht abgelehnt hast und
+- es um eigene Events geht, die dem gebuchten ähnlich sind.
+
+Ablehnen kannst du jederzeit, kostenlos und ohne Begründung: per E-Mail an [info@constructs.ch](mailto:info@constructs.ch) oder über den Abmeldelink in jedem Newsletter. Danach schicken wir dir keine Werbung mehr. Mitteilungen, die du zum gekauften Event brauchst (z. B. eine Verschiebung), bekommst du weiterhin.
 
 Klickst du auf unserer Website oder in unserem Newsletter auf einen Ticket-Button oder auf einen unserer Kurzlinks, zählen wir den Klick. In unserer Datenbank speichern wir dabei nur, wie oft ein Link angeklickt wurde, nicht wer ihn angeklickt hat. An den Link zum Ticketanbieter hängen wir sogenannte UTM-Parameter an (z. B. «utm_source=constructs.ch»), damit der Anbieter erkennt, dass der Kauf über unsere Website kam. Hast du auf unserer Website der Statistik oder dem Marketing zugestimmt, wird der Klick zusätzlich an die betreffenden Dienste gemeldet (Ziffer 3).
 
 Am Einlass kontrollieren wir das Alter. Dabei sehen wir deinen Ausweis ein; wir selbst speichern die Ausweisdaten nicht.
 
-Rechtsgrundlage nach DSGVO: Erfüllung des Vertrags über den Eventbesuch (Art. 6 Abs. 1 lit. b DSGVO); für die Klickzählung berechtigtes Interesse an der Auswertung unserer Kanäle (lit. f).
+Rechtsgrundlage nach DSGVO: Erfüllung des Vertrags über den Eventbesuch (Art. 6 Abs. 1 lit. b DSGVO); für die Klickzählung berechtigtes Interesse an der Auswertung unserer Kanäle (lit. f); für Werbung an Ticketkäuferinnen und Ticketkäufer deine Einwilligung (lit. a) oder unser berechtigtes Interesse an der Werbung für eigene, ähnliche Events (lit. f).
 
 ### 2.5 Foto- und Videoaufnahmen an Events
 
-An unseren Events fotografieren und filmen wir oder von uns beauftragte Personen. Die Aufnahmen verwenden wir, um über unsere Events zu berichten und sie zu bewerben, auf dieser Website und auf unseren Social-Media-Kanälen. Du kannst dabei erkennbar sein.
+An unseren Events fotografieren und filmen wir oder von uns beauftragte Personen. Auf den Fotos und Videos kannst du erkennbar sein. Wir verwenden sie, um über unsere Events zu berichten und unsere Events zu bewerben: auf unserer Website, auf unseren Social-Media-Kanälen und auf Flyern. Grundlage ist deine Einwilligung nach Ziffer A5 unserer [AGB](/agb).
 
-Du kannst der Person mit der Kamera jederzeit sagen, dass du nicht aufgenommen werden willst. Bist du auf einer veröffentlichten Aufnahme erkennbar und willst du das nicht, schreib uns: Wir entfernen die Aufnahme von unseren Kanälen, soweit wir sie selbst veröffentlicht haben. Was Dritte (z. B. andere Gäste oder Medien) veröffentlichen, liegt nicht in unserer Hand.
+Die Einwilligung ist freiwillig. Du kannst sie jederzeit ablehnen oder für die Zukunft widerrufen, ohne Begründung und ohne Nachteil für deinen Eventbesuch: am Event bei der Person mit der Kamera, danach per E-Mail an [info@constructs.ch](mailto:info@constructs.ch), wenn möglich mit dem Link oder einem Screenshot. Wir entfernen die Aufnahme dann so rasch wie möglich von unserer Website und unseren Social-Media-Kanälen oder machen dich unkenntlich, und wir verwenden sie nicht mehr neu. Bereits gedruckte und verteilte Flyer können wir nicht zurückholen. Was Dritte (z. B. andere Gäste oder Medien) veröffentlichen oder kopieren, liegt nicht in unserer Hand.
 
-Rechtsgrundlage nach DSGVO: berechtigtes Interesse an der Berichterstattung über unsere Events und an deren Bewerbung (Art. 6 Abs. 1 lit. f DSGVO).
+Was wir auf der Website oder auf Social Media veröffentlichen, ist weltweit abrufbar. Für die Bearbeitung auf den Social-Media-Plattformen gelten zusätzlich deren Datenschutzbestimmungen. Wir bewahren die Aufnahmen auf, solange wir sie für die genannten Zwecke brauchen oder bis du widersprichst.
+
+Rechtsgrundlage nach DSGVO: Einwilligung (Art. 6 Abs. 1 lit. a DSGVO); für Übersichtsaufnahmen, auf denen die Menge im Vordergrund steht, auch berechtigtes Interesse an der Berichterstattung über unsere Events und an deren Bewerbung (lit. f).
 
 ### 2.6 Awareness
 
-Wendest du dich an unser Awareness-Team oder meldest du uns einen Vorfall, behandeln wir das vertraulich. Wir verwenden die Angaben nur, um dir zu helfen, den Vorfall aufzuarbeiten und künftige Events sicherer zu machen. Solche Meldungen können besonders schützenswerte Personendaten enthalten, etwa über die Gesundheit oder die Intimsphäre. Wir geben sie nur mit deinem Einverständnis an Dritte weiter oder wenn das Gesetz uns dazu verpflichtet oder es nötig ist, um jemanden vor einer ernsthaften Gefahr zu schützen.
+Meldest du uns einen Vorfall, am Event oder danach, behandeln wir das vertraulich. Wir verwenden die Angaben nur, um dir zu helfen, den Vorfall aufzuarbeiten und künftige Events sicherer zu machen. Solche Meldungen können besonders schützenswerte Personendaten enthalten, etwa über die Gesundheit oder die Intimsphäre. Wir geben sie nur mit deinem Einverständnis an Dritte weiter oder wenn das Gesetz uns dazu verpflichtet oder es nötig ist, um jemanden vor einer ernsthaften Gefahr zu schützen.
 
 ### 2.7 Agenturleistungen und Geschäftspartner
 
@@ -101,7 +113,8 @@ Schriften, Bilder und Skripte unserer Website laden wir von unserem eigenen Serv
 Wir verkaufen keine Personendaten. Wir geben sie nur weiter, wenn es für die genannten Zwecke nötig ist, und zwar an:
 
 - unseren Hosting-Anbieter ([HOSTING-ANBIETER EINTRAGEN]) und unseren E-Mail-Anbieter ([MAIL-ANBIETER EINTRAGEN]), über dessen Mailserver wir Newsletter, Willkommensmails und Benachrichtigungen über neue Anfragen verschicken
-- Ticketanbieter, Locations, Security- und Awareness-Partner, soweit es für die Durchführung eines Events nötig ist
+- Ticketanbieter, Locations, Security und weitere Partner vor Ort, soweit es für die Durchführung eines Events nötig ist
+- Social-Media-Plattformen sowie unsere Dienstleister für Foto, Video, Gestaltung und Druck, soweit es um Aufnahmen von unseren Events geht (Ziffer 2.5)
 - die Anbieter der Dienste nach Ziffer 3, wenn du eingewilligt hast
 - Behörden, Gerichte und Rechtsberatung, wenn wir gesetzlich dazu verpflichtet sind oder um unsere Rechte durchzusetzen
 

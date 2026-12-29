@@ -63,5 +63,5 @@ export async function POST(req: Request) {
     p.sendEmail({ to: notify, replyTo: email, subject: `Neue Anfrage (${TYPE_LABEL[type]}): ${name.replace(/[\r\n]+/g, ' ')}`, html: `<table>${rows}</table><p><a href="${process.env.NEXT_PUBLIC_SERVER_URL}/os/collections/inquiries">Im OS öffnen</a></p>` }).catch((err: unknown) => p.logger.error({ err }, 'Benachrichtigung fehlgeschlagen'))
   }
   if (html) return redirectTo('/kontakt/danke', 303)
-  return Response.json({ message: `Danke ${name}! Deine Anfrage ist bei uns. Wir melden uns innert zwei Arbeitstagen.` })
+  return Response.json({ message: `Danke ${name}! Deine Anfrage ist bei uns. Wir melden uns innert einer Arbeitswoche.` })
 }

@@ -68,7 +68,7 @@ export async function Blocks({ blocks }: { blocks?: Block[] | null }) {
                 <section key={i} className="wrap band-s"><div className="in two">
                   <div className="faq-side">
                     <h2 className="h-m">{b.heading}</h2>
-                    <p className="muted">Frage nicht dabei? Schreib uns, wir antworten innert zwei Arbeitstagen.</p>
+                    <p className="muted">Frage nicht dabei? Schreib uns, wir antworten innert einer Arbeitswoche.</p>
                     <p><Link href="/kontakt" className="ulink">Zum Kontakt</Link></p>
                   </div>
                   <div className="faq">

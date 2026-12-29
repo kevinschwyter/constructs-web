@@ -143,7 +143,7 @@ export async function buildLlms(full: boolean): Promise<string> {
   }
 
   add('## Optional', '')
-  if (!full) add(`- [Vollständige Fassung für KI-Assistenten](${abs('/llms-full.txt')}): alle Events mit Details, Archiv, Projekte, Team, FAQ`)
+  if (!full) add(`- [Vollständige Fassung für KI-Assistenten](${abs('/llms-full.txt')}): alle Events mit Details, Archiv, Projekte und Team`)
   add(`- [Sitemap](${abs('/sitemap.xml')})`, `- [Impressum](${abs('/impressum')})`, `- [Datenschutz](${abs('/datenschutz')})`, `- [AGB](${abs('/agb')})`, '')
   return out.join('\n')
 }
