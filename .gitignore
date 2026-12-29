@@ -2,7 +2,7 @@ node_modules
 .next
 .env
 constructs.db*
-media
+/media/
 *.log
 backups
 tsconfig.tsbuildinfo

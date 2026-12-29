@@ -2,7 +2,7 @@ import { redirectExternal, redirectTo } from '../../../../../../lib/redirect'
 import { payloadClient } from '../../../../../../lib/payload'
 import { clientIp, keyLimited } from '../../../../../../lib/rate'
 import { withUtm } from '../../../../../../lib/tickets'
-import { findEventSlugByPrefix } from '../../../../../../lib/eventSlug'
+import { findCurrentEventSlug } from '../../../../../../lib/eventSlug'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,8 +13,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const { docs } = await p.find({ collection: 'events', where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] }, limit: 1, depth: 0 })
   const e = docs[0]
   if (!e) {
-    // Alte Adresse ohne Datum → Ticket-Link des aktuellen Events mit diesem Slug-Anfang
-    const alt = await findEventSlugByPrefix(slug)
+    // Alte Adresse (ohne oder mit altem Datum) → Ticket-Link des aktuellen Events
+    const alt = await findCurrentEventSlug(slug)
     if (alt) return redirectTo(`/go/t/${encodeURIComponent(alt)}/${encodeURIComponent(i)}`, 307)
   }
   const idx = /^\d{1,2}$/.test(i) ? Number(i) : 0

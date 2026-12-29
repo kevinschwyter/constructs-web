@@ -7,6 +7,7 @@ import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidat
 
 export const TICKET_PROVIDERS = [
   { label: 'Eventfrog', value: 'eventfrog' },
+  { label: 'Beyond Tickets', value: 'beyondtickets' },
   { label: 'Resident Advisor', value: 'ra' },
   { label: 'See Tickets', value: 'seetickets' },
   { label: 'Ticketcorner', value: 'ticketcorner' },
@@ -63,7 +64,7 @@ export const Events: CollectionConfig = {
               admin: { placeholder: 'z. B. Impact Rave' },
               hooks: { beforeDuplicate: [({ value }) => (value ? `${value} (Kopie)` : value)] },
             },
-            { name: 'subtitle', type: 'text', label: 'Untertitel / Motto', admin: { placeholder: 'z. B. Off-Location im Tram Depot' } },
+            { name: 'subtitle', type: 'text', label: 'Untertitel / Motto', admin: { placeholder: 'z. B. Street Parade Afterparty' } },
             {
               type: 'row',
               fields: [

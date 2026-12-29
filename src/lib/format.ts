@@ -37,6 +37,9 @@ export function clip(s: string, max = 158): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 20)).replace(/[\s,;:.–-]+$/, '')}…`
 }
 
+/** Preis ohne «CHF»: ganze Franken ohne Rappen (25), sonst immer zwei Stellen (39.90). */
+export const fmtPrice = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2))
+
 export const isMedia = (m: unknown): m is Media => !!m && typeof m === 'object' && 'url' in (m as object)
 export const isVenue = (v: unknown): v is Venue => !!v && typeof v === 'object' && 'name' in (v as object)
 

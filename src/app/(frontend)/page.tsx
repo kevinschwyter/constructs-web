@@ -7,7 +7,7 @@ import { Logo3D } from '../../components/site/Logo3D'
 import { PreloaderHero } from '../../components/site/Preloader'
 import { JsonLd } from '../../components/site/JsonLd'
 import { buildMetadata } from '../../lib/meta'
-import { eventListSchema } from '../../lib/schema'
+import { activeSince, eventListSchema } from '../../lib/schema'
 import { fmtDayMonth, fmtYear, isVenue, mediaUrl } from '../../lib/format'
 import { getHome, getLabels, getProjects, getSettings, getTeam, getUpcomingEvents } from '../../lib/payload'
 import { LivePreviewListener } from '../../components/site/LivePreviewListener'
@@ -21,7 +21,7 @@ export default async function HomePage() {
   const [home, events, labels, projects, team, s] = await Promise.all([getHome(), getUpcomingEvents(12), getLabels(), getProjects(), getTeam(), getSettings()])
   const group = team.find((t) => Boolean(t.isGroupPhoto) || t.role === 'Gruppenbild')
   const draft = await isDraft()
-  const since = s.company?.foundingYear || '2023'
+  const since = activeSince(labels) || s.company?.foundingYear
   const labelNames = labels.map((l) => l.name)
   return (
     <>
@@ -33,7 +33,7 @@ export default async function HomePage() {
           {home.kicker && <p className="kicker">{home.kicker}</p>}
           <h1 className="hero-h" id="hero-h">{home.headline}</h1>
           <p className="hero-sub">
-            CONSTRUCTS ist eine Eventagentur aus Zürich. Seit {since} veranstalten wir Hard-Techno-, Trance- und Bounce-Raves mit unseren Labels {labelNames.join(' und ')} und produzieren Events für Venues und Brands.
+            CONSTRUCTS ist eine Eventagentur aus Zürich. {since ? `Seit ${since} veranstalten wir` : 'Wir veranstalten'} Hard-Techno-, Trance- und Bounce-Raves mit unseren Labels {labelNames.join(' und ')} und produzieren Events für Venues und Brands.
           </p>
         </div>
         </div>
@@ -120,7 +120,7 @@ export default async function HomePage() {
           <div className="crew-copy wrap">
             <div className="in">
               <h2 id="crew-h" className="h-xl">Die Crew</h2>
-              <p className="lead">Wir planen, buchen, bauen und betreiben alles selbst. Seit {since}, aus Zürich.</p>
+              <p className="lead">Wir planen, buchen, bauen und betreiben alles selbst. {since ? `Seit ${since}, aus Zürich.` : 'Aus Zürich.'}</p>
               <Link href="/ueber-uns#team" className="btn">Team kennenlernen</Link>
             </div>
           </div>

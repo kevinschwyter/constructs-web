@@ -11,7 +11,7 @@ const MAX_MB = UPLOAD_MAX_MB
 
 /**
  * Bilder & Videos. Beim Hochladen wird die Datei automatisch SEO-freundlich umbenannt
- * (aus dem Alt-Text, z. B. "impact-rave-tramdepot-zuerich-2027.jpg") und in
+ * (aus dem Alt-Text, z. B. "impact-rave-komplex-457-zuerich-2027.jpg") und in
  * WebP-Grössen für schnelle Ladezeiten umgerechnet.
  */
 export const Media: CollectionConfig = {
@@ -75,7 +75,7 @@ export const Media: CollectionConfig = {
       required: true,
       label: 'Bildbeschreibung (Alt-Text)',
       admin: {
-        placeholder: 'z. B. Crowd vor der Bühne, Impact Rave im Tram Depot Zürich',
+        placeholder: 'z. B. Crowd vor der Bühne, Impact Rave im Komplex 457 Zürich',
         description: 'Beschreibe, was zu sehen ist, inkl. Ort/Event. Wichtig für Google, KI-Suche und Barrierefreiheit. Daraus wird auch der Dateiname.',
       },
     },

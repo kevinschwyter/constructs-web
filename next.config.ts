@@ -115,7 +115,8 @@ const nextConfig: NextConfig = {
       { source: '/os', headers: [{ key: 'Content-Security-Policy', value: adminCsp }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/os/:path*', headers: [{ key: 'Content-Security-Policy', value: adminCsp }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       // API-Antworten (auch eingeloggte, mit Personendaten) nie zwischenspeichern; Mediendateien unten ausgenommen
-      { source: '/api/:path*', headers: [{ key: 'Content-Security-Policy', value: apiCsp }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'private, no-store' }] },
+      { source: '/api/:path*', headers: [{ key: 'Content-Security-Policy', value: apiCsp }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/api/:path((?!media/file/).*)', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },
       // Formulare nie cachen; ausgenommen die Mail-Bilder (setzen ihren Cache-Header selbst: lange cachebar, Fehler no-store)
       { source: '/forms/:path((?!newsletter/(?:bild|plakat)/).*)', headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       // Bilder in Newsletter-Mails: Webmail-Programme laden sie von fremden Domains (CORP sonst «same-site» = blockiert)
@@ -124,7 +125,7 @@ const nextConfig: NextConfig = {
       {
         source: '/api/media/file/:path*',
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' },
+          // Cache-Control setzt die Route selbst (Dateien lange, Fehler nie): src/app/(payload)/api/media/file/[filename]/route.ts
           // Bilder dürfen auch anderswo angezeigt werden (z. B. Mail-Programme, Social-Vorschau im Browser)
           { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
         ],

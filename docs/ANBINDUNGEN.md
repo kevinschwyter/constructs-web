@@ -96,7 +96,7 @@ Jeder seriöse Eintrag mit Link auf constructs.ch hilft Google und KI-Assistente
 
 | Wo | Wozu | Aufwand |
 |---|---|---|
-| **Eventfrog** (Veranstalterprofil) | Profil CONSTRUCTS mit Logo, Beschreibung und Link auf constructs.ch. Jedes Event dort verlinkt auf die Eventseite bei uns; bei uns führt der Ticket-Button zu Eventfrog. Prüfen, ob Eventfrog in den Veranstalter-Einstellungen ein Feld für Meta-Pixel oder Google Analytics anbietet: dann dieselben IDs eintragen, so seht ihr echte Käufe statt nur Klicks. | 30 Min. |
+| **Eventfrog und Beyond Tickets** (Veranstalterprofil) | Profil CONSTRUCTS mit Logo, Beschreibung und Link auf constructs.ch. Jedes Event dort verlinkt auf die Eventseite bei uns und auf unsere AGB (constructs.ch/agb); bei uns führt der Ticket-Button zum Ticketanbieter (Mode17: Eventfrog, Impact Rave: Beyond Tickets). Prüfen, ob der Anbieter in den Veranstalter-Einstellungen ein Feld für Meta-Pixel oder Google Analytics anbietet: dann dieselben IDs eintragen, so seht ihr echte Käufe statt nur Klicks. | 30 Min. |
 | **Apple Business Connect** (businessconnect.apple.com) | Eintrag in Apple Karten und Siri, gleiche Angaben wie bei Google. | 20 Min. |
 | **local.ch / search.ch** | Grösstes Schweizer Firmenverzeichnis. Gratis-Grundeintrag reicht, kostenpflichtige Pakete ablehnen. | 15 Min. |
 | **Resident Advisor** (ra.co) | Promoter-Profile für Impact Rave und Mode17, Events dort eintragen. Wichtig für die Techno-Szene und wird oft von KI zitiert. | 30 Min. + pro Event 5 Min. |
@@ -111,7 +111,7 @@ Jeder seriöse Eintrag mit Link auf constructs.ch hilft Google und KI-Assistente
 Wozu: Google, ChatGPT und andere nutzen Wikidata als Faktenquelle. Ein sauberer Eintrag hilft beim «Knowledge Panel».
 1. wikidata.org → Konto erstellen → «Neues Datenobjekt erstellen».
 2. Bezeichnung «CONSTRUCTS GmbH», Beschreibung «Eventagentur in Zürich, Schweiz», Alias «CONSTRUCTS».
-3. Aussagen hinzufügen: ist ein(e) → Unternehmen; Staat → Schweiz; Hauptsitz → Gommiswald; Gründung → 2023; offizielle Website → https://www.constructs.ch; Instagram-Benutzername; als Beleg den Zefix-Link zum Handelsregistereintrag.
+3. Aussagen hinzufügen: ist ein(e) → Unternehmen; Staat → Schweiz; Hauptsitz → Gommiswald; Gründung → 2026 (Gründungsjahr der GmbH); offizielle Website → https://www.constructs.ch; Instagram-Benutzername; als Beleg den Zefix-Link zum Handelsregistereintrag.
 4. Den Wikidata-Link (https://www.wikidata.org/wiki/Q…) im OS unter Social Links eintragen. Er landet dann automatisch in den strukturierten Daten.
 - Einen Wikipedia-Artikel **nicht** selbst schreiben (wird als Werbung gelöscht). Das kommt später von selbst, wenn Medien über euch berichten.
 

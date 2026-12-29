@@ -39,7 +39,7 @@ Funktioniert mit `DATABASE_URI=postgres://…`. Für Medien braucht es dann zus�
 - Meta-Titel, Beschreibung, Canonical, Open Graph und Twitter-Cards pro Seite (im OS überschreibbar)
 - Strukturierte Daten: Organization/EntertainmentBusiness, WebSite, MusicEvent (mit Tickets, Verfügbarkeit, Preis), BreadcrumbList, FAQPage, Brand
 - `sitemap.xml`, `robots.txt` (KI-Crawler erlaubt), `llms.txt` für KI-Assistenten
-- Bilder werden beim Upload nach dem Alt-Text benannt (z. B. `impact-rave-tramdepot-zuerich.webp`) und in WebP-Grössen umgerechnet
+- Bilder werden beim Upload nach dem Alt-Text benannt (z. B. `impact-rave-komplex-457-zuerich.webp`) und in WebP-Grössen umgerechnet
 - Security-Header (HSTS, nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options)
 
 ## Tracking & Google

@@ -1,5 +1,5 @@
 import type { Event, Label, Page } from '../../payload-types'
-import { abs, fmtDate, fmtLong, fmtTime, isVenue } from '../../lib/format'
+import { abs, fmtDate, fmtLong, fmtPrice, fmtTime, isVenue } from '../../lib/format'
 import { getHome, getLabels, getPartners, getPastEvents, getProjects, getSettings, getTeam, getUpcomingEvents, payloadClient } from '../../lib/payload'
 import { richTextToPlain } from '../../lib/schema'
 import { isGroupPhoto } from '../../lib/team'
@@ -20,7 +20,7 @@ const STATUS: Record<string, string> = {
   cancelled: 'Abgesagt',
   postponed: 'Verschoben',
 }
-const PROVIDER: Record<string, string> = { eventfrog: 'Eventfrog', ra: 'Resident Advisor', seetickets: 'See Tickets', ticketcorner: 'Ticketcorner', petzi: 'Petzi', own: 'eigener Shop' }
+const PROVIDER: Record<string, string> = { eventfrog: 'Eventfrog', beyondtickets: 'Beyond Tickets', ra: 'Resident Advisor', seetickets: 'See Tickets', ticketcorner: 'Ticketcorner', petzi: 'Petzi', own: 'eigener Shop' }
 
 const labelOf = (e: Event) => (e.label && typeof e.label === 'object' ? (e.label as Label) : null)
 
@@ -34,7 +34,7 @@ function where(e: Event, full = false) {
 function ticketInfo(e: Event) {
   const parts = [STATUS[e.ticketStatus] || '']
   if (e.ticketStatus === 'soon' && e.presaleStart) parts[0] = `Vorverkauf ab ${fmtDate(e.presaleStart)}`
-  if (e.priceFrom != null) parts.push(`ab CHF ${e.priceFrom}`)
+  if (e.priceFrom != null) parts.push(`ab CHF ${fmtPrice(e.priceFrom)}`)
   const prov = [...new Set((e.ticketLinks || []).map((t) => (t.provider ? PROVIDER[t.provider] : null)).filter(Boolean))]
   if (prov.length && !['soldout', 'cancelled'].includes(e.ticketStatus)) parts.push(`über ${prov.join(', ')}`)
   return parts.filter(Boolean).join(', ')

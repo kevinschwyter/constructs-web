@@ -180,7 +180,11 @@ export function eventSchema(e: Event, s?: Setting | null) {
         }
       : { '@type': 'Place', name: 'Zürich', address: { '@type': 'PostalAddress', addressLocality: 'Zürich', addressCountry: 'CH' } },
     performer: performers.length
-      ? performers.map((a) => ({ '@type': 'PerformingGroup', name: a.name, sameAs: a.link && /^https?:\/\//.test(a.link) ? a.link : undefined }))
+      ? performers.flatMap((a) => {
+          // «A b2b B» sind zwei Acts; ein Link gehört nur dann sicher zum Namen, wenn es einer ist
+          const names = a.name.split(/\s+b2b\s+/i).map((x) => x.trim()).filter(Boolean)
+          return names.map((name) => ({ '@type': 'PerformingGroup', name, sameAs: names.length === 1 && a.link && /^https?:\/\//.test(a.link) ? a.link : undefined }))
+        })
       : undefined,
     organizer: orgRef(s),
     offers: offer,
@@ -197,6 +201,15 @@ export function eventListSchema(events: Event[], name: string) {
     numberOfItems: events.length,
     itemListElement: events.map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/events/${e.slug}`), name: e.title })),
   }
+}
+
+/**
+ * Seit wann wir veranstalten: ältestes Jahr aus dem Fakt «Seit» der Labels.
+ * Nicht das Gründungsjahr der GmbH (`company.foundingYear`), die Labels sind älter als die Firma.
+ */
+export function activeSince(labels: Label[]): string | null {
+  const years = labels.flatMap((l) => l.facts || []).filter((f) => /^seit$/i.test(f.label) && /^\d{4}$/.test(f.value)).map((f) => f.value)
+  return years.sort()[0] || null
 }
 
 export function labelSchema(l: Label, s?: Setting | null) {

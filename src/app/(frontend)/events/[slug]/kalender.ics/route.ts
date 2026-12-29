@@ -2,7 +2,7 @@ import { eventEndMs } from '../../../../../lib/eventTime'
 import { redirectTo } from '../../../../../lib/redirect'
 import { abs, isVenue } from '../../../../../lib/format'
 import { getEvent } from '../../../../../lib/payload'
-import { findEventSlugByPrefix } from '../../../../../lib/eventSlug'
+import { findCurrentEventSlug } from '../../../../../lib/eventSlug'
 
 const d = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/[,;]/g, (m) => `\\${m}`).replace(/\r?\n|\r/g, '\\n')
@@ -11,7 +11,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const { slug } = await params
   const e = await getEvent(slug)
   if (!e) {
-    const alt = await findEventSlugByPrefix(slug)
+    const alt = await findCurrentEventSlug(slug)
     return alt ? redirectTo(`/events/${alt}/kalender.ics`, 307) : new Response('Not found', { status: 404 })
   }
   const v = isVenue(e.venue) ? e.venue : null

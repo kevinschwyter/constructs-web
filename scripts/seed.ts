@@ -34,8 +34,8 @@ async function run() {
   }
 
   // Bilder (SEO-Dateinamen)
-  const img = async (file: string, alt: string) =>
-    payload.create({ collection: 'media', data: { alt }, filePath: path.join(root, 'seed/images', file) })
+  const img = async (file: string, alt: string, focus?: { focalX: number; focalY: number }) =>
+    payload.create({ collection: 'media', data: { alt, ...focus }, filePath: path.join(root, 'seed/images', file) })
   const groupPhoto = await img('constructs-gmbh-eventagentur-team-zuerich.jpg', 'CONSTRUCTS GmbH Team, Eventagentur Zürich, Gruppenbild im Studio')
   // Reihenfolge = Portrait-Datei 01–09
   const crew = [
@@ -52,6 +52,11 @@ async function run() {
   const portraits = []
   for (let i = 0; i < crew.length; i++) portraits.push(await img(`constructs-team-portrait-0${i + 1}.jpg`, `${crew[i].name}, ${crew[i].role}, CONSTRUCTS Eventagentur Zürich`))
 
+  // Flyer (Post-Format 4:5). Impact Rave: im Alt-Text nur «Off-Location», der Ort bleibt geheim
+  // Fokus oben: Das Bild beim Teilen (1200×630) zeigt Schriftzug und Motiv statt eines angeschnittenen Line-ups
+  const flyerMode17 = await img('mode17-23-01-2027-flyer.jpg', 'Flyer Mode17, 23. Januar 2027, Werk 21 Zürich', { focalX: 50, focalY: 23 })
+  const flyerImpact = await img('impact-rave-13-02-2027-flyer.jpg', 'Flyer Impact Rave, 13. Februar 2027, Off-Location Zürich', { focalX: 50, focalY: 27 })
+
   // Einstellungen
   await payload.updateGlobal({
     slug: 'settings',
@@ -62,7 +67,7 @@ async function run() {
       company: {
         legalName: 'CONSTRUCTS GmbH', street: 'Altbadstrasse 3', zip: '8725', city: 'Ernetschwil', region: 'SG', country: 'CH',
         email: 'info@constructs.ch', uid: 'CHE-434.190.171', register: 'Handelsregister des Kantons St. Gallen', seat: 'Gommiswald SG',
-        managers: 'Kevin Schwyter, Loris Soldato, David Hahn', foundingYear: '2023', areaServed: 'Zürich und Deutschschweiz',
+        managers: 'Loris Soldato, David Hahn, Kevin Schwyter', foundingYear: '2026', areaServed: 'Zürich und Deutschschweiz',
       },
       socials: [
         { label: 'Impact Rave', url: 'https://www.instagram.com/impact_rave/' },
@@ -139,7 +144,7 @@ async function run() {
   // Locations
   const V = async (data: Record<string, unknown>) => payload.create({ collection: 'venues', data: data as never })
   await V({ name: 'Dynamo', street: 'Wasserwerkstrasse 21', zip: '8006', city: 'Zürich' })
-  // Werk 21: Club im Dynamo, gleiche Adresse (von Kevin bestätigen lassen)
+  // Werk 21: Club im Dynamo, gleiche Adresse
   const werk21 = await V({ name: 'Werk 21', street: 'Wasserwerkstrasse 21', zip: '8006', city: 'Zürich' })
   // Off-Location: Ort bleibt geheim (Entscheid Kevin 29.12.2026), öffentlich steht nur «Off-Location, Zürich»
   const offLocation = await V({ name: 'Off-Location', city: 'Zürich', secretLocation: true })
@@ -150,13 +155,15 @@ async function run() {
   const E = async (data: Record<string, unknown>) => payload.create({ collection: 'events', data: { _status: 'published', ...data } as never })
   const evMode17 = await E({
     title: 'Mode17', subtitle: 'Trance & Bounce, full local', label: mode17.id, venue: werk21.id,
-    startDate: '2027-01-23T21:00:00.000Z', endDate: '2027-01-24T03:00:00.000Z', ageLimit: '18+', ticketStatus: 'onsale', featured: true,
+    startDate: '2027-01-23T21:00:00.000Z', endDate: '2027-01-24T03:00:00.000Z', ageLimit: '18+', ticketStatus: 'onsale', featured: true, flyer: flyerMode17.id,
+    lineup: [{ name: 'Nivin b2b Veska' }, { name: 'Bully b2b Sose' }, { name: 'Dekerim b2b Galopp' }, { name: 'Bina b2b Eladin' }],
     excerpt: 'Mode17 am 23. Januar 2027 im Werk 21 Zürich: Trance und Bounce mit lokalen b2b-Sets. Neues Datum, verschoben vom 26. Dezember.',
     ticketLinks: [{ label: 'Tickets sichern', provider: 'eventfrog', url: 'https://eventfrog.ch/mode17' }],
   })
   const evImpact = await E({
     title: 'Impact Rave', subtitle: 'Off-Location', label: impact.id, venue: offLocation.id,
-    startDate: '2027-02-13T21:00:00.000Z', endDate: '2027-02-14T05:00:00.000Z', ageLimit: '18+', ticketStatus: 'soon',
+    startDate: '2027-02-13T21:00:00.000Z', endDate: '2027-02-14T05:00:00.000Z', ageLimit: '18+', ticketStatus: 'onsale', flyer: flyerImpact.id,
+    ticketLinks: [{ label: 'Tickets sichern', provider: 'beyondtickets', url: 'https://events.beyond-tickets.com/events/impact-rave-off-location-mxbz5156' }],
     lineup: [{ name: 'ECZODIA' }, { name: 'KAAI' }, { name: 'Locals' }],
     excerpt: 'Impact Rave am 13. Februar 2027 an einer Off-Location in Zürich: Hard Techno mit ECZODIA, KAAI und Locals.',
   })
@@ -175,7 +182,7 @@ async function run() {
   for (let i = 0; i < portraits.length; i++) await payload.create({ collection: 'team', data: { name: crew[i].name, role: crew[i].role, photo: portraits[i].id, order: i + 1 } as never })
 
   // Partner
-  for (const [i, n] of ['MÄX', 'Dynamo', 'Komplex 457', 'Kaufleuten', 'Tram Depot', 'Red Bull', 'Lucky Punch', 'Eventfrog'].entries())
+  for (const [i, n] of ['MÄX', 'Dynamo', 'Komplex 457', 'Kaufleuten', 'Red Bull', 'Lucky Punch', 'Eventfrog'].entries())
     await payload.create({ collection: 'partners', data: { name: n, order: i } })
 
   // Rechtstexte & Seiten
@@ -205,7 +212,7 @@ async function run() {
     data: {
       subject: 'Mode17 im Werk 21 und Impact Rave an der Off-Location',
       preheader: 'Zwei Nächte, zwei Sounds: Trance & Bounce am 23.1., Hard Techno an der Off-Location im Februar.',
-      intro: 'Das neue Jahr startet laut. Am 23. Januar holt Mode17 Trance und Bounce ins Werk 21, und im Februar geht Impact Rave zurück an eine Off-Location.\n\nTickets für Mode17 gibt es jetzt, der Vorverkauf für Impact Rave startet bald. Wer angemeldet ist, erfährt es zuerst.',
+      intro: 'Das neue Jahr startet laut. Am 23. Januar holt Mode17 Trance und Bounce ins Werk 21, und im Februar geht Impact Rave zurück an eine Off-Location.\n\nDer Vorverkauf läuft für beide Nächte.',
       events: [evMode17.id, evImpact.id],
       ctaLabel: 'Alle Events ansehen',
       ctaUrl: '/events',

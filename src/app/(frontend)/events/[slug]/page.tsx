@@ -8,9 +8,9 @@ import { RichText } from '../../../../components/site/RichText'
 import { SmartLink } from '../../../../components/site/SmartLink'
 import { TicketButton } from '../../../../components/site/TicketButton'
 import type { Label } from '../../../../payload-types'
-import { abs, fmtDayMonth, fmtDayMonthYear, fmtLong, fmtTime, isVenue, mapsUrl, mediaUrl } from '../../../../lib/format'
+import { abs, fmtDayMonth, fmtDayMonthYear, fmtLong, fmtPrice, fmtTime, isVenue, mapsUrl, mediaUrl } from '../../../../lib/format'
 import { buildMetadata } from '../../../../lib/meta'
-import { findEventSlugByPrefix } from '../../../../lib/eventSlug'
+import { findCurrentEventSlug } from '../../../../lib/eventSlug'
 import { getEvent, getSettings, getUpcomingEvents } from '../../../../lib/payload'
 import { breadcrumbSchema, eventSchema } from '../../../../lib/schema'
 import { StickyCta } from '../../../../components/site/StickyCta'
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props) {
   const tail = past
     ? ''
     : ({ soon: ' Vorverkauf folgt.', soldout: ' Ausverkauft.', cancelled: ' Abgesagt.', postponed: ' Verschoben.', door: ' Tickets an der Abendkasse.', free: ' Gästeliste und Infos.' } as Record<string, string>)[e.ticketStatus] ??
-      `${e.priceFrom != null ? ` Tickets ab CHF ${e.priceFrom}.` : ' Alle Infos und Tickets.'}`
+      `${e.priceFrom != null ? ` Tickets ab CHF ${fmtPrice(e.priceFrom)}.` : ' Alle Infos und Tickets.'}`
   return buildMetadata({
     title: `${e.title} – ${fmtDayMonthYear(e.startDate)}, ${where}`,
     description: base + tail,
@@ -54,8 +54,8 @@ export default async function EventPage({ params }: Props) {
   const draft = await isDraft()
   const e = await getEvent(slug, draft)
   if (!e) {
-    // Alte Adresse ohne Datum (z. B. /events/mode17) → aktuelles Event mit diesem Slug-Anfang
-    const alt = draft ? null : await findEventSlugByPrefix(slug)
+    // Alte Adresse, ohne Datum (/events/mode17) oder mit altem Datum (/events/mode17-26-12-2026) → aktuelles Event
+    const alt = draft ? null : await findCurrentEventSlug(slug)
     if (alt) redirect(`/events/${alt}`)
     notFound()
   }
@@ -99,7 +99,7 @@ export default async function EventPage({ params }: Props) {
                 </dd></div>
               )}
               {e.ageLimit && <div><dt>Alter</dt><dd>{e.ageLimit}</dd></div>}
-              {e.priceFrom != null && <div><dt>Tickets</dt><dd>ab CHF {e.priceFrom}</dd></div>}
+              {e.priceFrom != null && <div><dt>Tickets</dt><dd>ab CHF {fmtPrice(e.priceFrom)}</dd></div>}
             </dl>
             {!past && (
               <div className="evp-cta" id="evp-cta">

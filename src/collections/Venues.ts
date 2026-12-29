@@ -31,7 +31,7 @@ export const Venues: CollectionConfig = {
     beforeDelete: [preventDeleteIfUsed('Diese Location', [{ collection: 'events', where: (id) => ({ venue: { equals: id } }), label: 'Events' }])],
   },
   fields: [
-    { name: 'name', type: 'text', required: true, label: 'Name', admin: { placeholder: 'z. B. Tram Depot' } },
+    { name: 'name', type: 'text', required: true, label: 'Name', admin: { placeholder: 'z. B. Komplex 457' } },
     {
       type: 'row',
       fields: [

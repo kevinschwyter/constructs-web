@@ -1,9 +1,9 @@
 import { Img } from '../../../components/site/Img'
 import { buildMetadata } from '../../../lib/meta'
-import { getHome, getPartners, getSettings, getTeam } from '../../../lib/payload'
+import { getHome, getLabels, getPartners, getSettings, getTeam } from '../../../lib/payload'
 import { mediaUrl } from '../../../lib/format'
 import { JsonLd } from '../../../components/site/JsonLd'
-import { aboutPageSchema, breadcrumbSchema } from '../../../lib/schema'
+import { aboutPageSchema, activeSince, breadcrumbSchema } from '../../../lib/schema'
 import Link from 'next/link'
 import { isGroupPhoto } from '../../../lib/team'
 
@@ -15,7 +15,8 @@ export const generateMetadata = () =>
   })
 
 export default async function AboutPage() {
-  const [home, team, partners, s] = await Promise.all([getHome(), getTeam(), getPartners(), getSettings()])
+  const [home, team, partners, s, labels] = await Promise.all([getHome(), getTeam(), getPartners(), getSettings(), getLabels()])
+  const since = activeSince(labels)
   const group = team.find(isGroupPhoto)
   const people = team.filter((t) => !isGroupPhoto(t) && (t.name || t.photo))
   return (
@@ -25,7 +26,7 @@ export default async function AboutPage() {
         <div className="two">
           <p className="lead">CONSTRUCTS ist eine Zürcher Agentur für Raves, Clubnächte und Brand Experiences. Wir bauen die ganze Nacht: Konzept, Artists, Bühne, Licht, Bar und Crew.</p>
           <div className="prose">
-            <p>Was {s.company?.foundingYear ? `${s.company.foundingYear} ` : ''}mit Hardtechno-Nächten in Zürich begann, ist heute eine Crew mit eigenen Labels, die Events für Venues und Brands produziert. Off-Locations, Club-Takeovers, eigene Lichtkonstruktionen und Brand Activations: Wir planen, buchen, bauen und betreiben alles inhouse.</p>
+            <p>Was {since ? `${since} ` : ''}mit Hardtechno-Nächten in Zürich begann, ist heute eine Crew mit eigenen Labels, die Events für Venues und Brands produziert. Off-Locations, Club-Takeovers, eigene Lichtkonstruktionen und Brand Activations: Wir planen, buchen, bauen und betreiben alles inhouse.</p>
             <p>Du arbeitest für eine Brand oder ein Venue? Wir übernehmen die ganze Produktion oder genau die Teile, die du brauchst. <Link href="/kontakt" className="ulink">Projekt anfragen</Link></p>
           </div>
         </div>

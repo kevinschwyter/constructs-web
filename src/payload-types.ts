@@ -163,7 +163,8 @@ export interface Event {
   ticketLinks?:
     | {
         label?: string | null;
-        provider?: ('eventfrog' | 'ra' | 'seetickets' | 'ticketcorner' | 'petzi' | 'own' | 'other') | null;
+        provider?:
+          ('eventfrog' | 'beyondtickets' | 'ra' | 'seetickets' | 'ticketcorner' | 'petzi' | 'own' | 'other') | null;
         url: string;
         /**
          * Wird automatisch gezählt und beim Speichern nicht verändert.
@@ -1599,6 +1600,9 @@ export interface Setting {
     register?: string | null;
     seat?: string | null;
     managers?: string | null;
+    /**
+     * Für Google. «Seit … veranstalten wir» auf der Webseite kommt aus dem Fakt «Seit» der Labels.
+     */
     foundingYear?: string | null;
     areaServed?: string | null;
   };

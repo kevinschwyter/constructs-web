@@ -41,7 +41,7 @@ export const Settings: GlobalConfig = {
                 { type: 'row', fields: [{ name: 'email', type: 'email', label: 'E-Mail' }, { name: 'phone', type: 'text', label: 'Telefon' }] },
                 { type: 'row', fields: [{ name: 'uid', type: 'text', label: 'UID' }, { name: 'register', type: 'text', label: 'Handelsregister' }, { name: 'seat', type: 'text', label: 'Sitz' }] },
                 { name: 'managers', type: 'text', label: 'Gesellschafter / Geschäftsführung' },
-                { name: 'foundingYear', type: 'text', label: 'Gegründet' },
+                { name: 'foundingYear', type: 'text', label: 'Gründungsjahr der GmbH', admin: { description: 'Für Google. «Seit … veranstalten wir» auf der Webseite kommt aus dem Fakt «Seit» der Labels.' } },
                 { name: 'areaServed', type: 'text', label: 'Einzugsgebiet', defaultValue: 'Zürich, Schweiz' },
               ],
             },
