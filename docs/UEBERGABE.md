@@ -3,7 +3,7 @@
 Stand 29.12.2026. Für Kevin, in normaler Sprache. Technische Regeln für Claude stehen in `CLAUDE.md`.
 
 ## Kurz gesagt
-Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit, SEO/GEO und Rechtstexte. Gearbeitet haben Unteragenten, jedes Paket wurde von einem zweiten Agenten oder einem echten Test gegengeprüft, am Schluss das Ganze nochmals als Einheit. Seit dem 21.12.2026 läuft dieser Stand auf der Testseite (Render). Spätere Änderungen liegen zuerst auf dem Zweig `main-gob0di` und kommen erst mit deinem Okay («auf main pushen») auf die Testseite.
+Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit, SEO/GEO und Rechtstexte. Gearbeitet haben Unteragenten, jedes Paket wurde von einem zweiten Agenten oder einem echten Test gegengeprüft, am Schluss das Ganze nochmals als Einheit. Seit dem 21.12.2026 läuft dieser Stand auf der Testseite (Render). Seit dem 02.01.2027 gehen Änderungen nach der Prüfung direkt auf die Testseite, ohne Rückfrage (deine Vorgabe für die Feedback-Runden, siehe `CLAUDE.md`).
 
 ## Was neu ist
 
@@ -63,7 +63,7 @@ Die ganze Seite wurde überarbeitet: Design, OS (Admin), Newsletter, Sicherheit,
 7. Nächste Ausgabe: oben rechts ⋮ → «Duplizieren».
 
 ## Was du entscheiden musst
-1. **Testseite aktualisieren?** Jeder neue Stand geht erst auf Render, wenn du «auf main pushen» sagst. Danach prüfe ich den Deploy.
+1. **Testseite:** Hier musst du nichts mehr entscheiden. Seit dem 02.01.2027 geht jeder neue Stand nach der Prüfung direkt auf Render; danach prüfe ich den Deploy und melde dir, was neu ist.
 2. **Event-Adressen haben neu das Datum**, z. B. `/events/mode17-23-01-2027`. Alte Links wie `/events/mode17` und Links mit einem alten Datum (z. B. `/events/mode17-26-12-2026` nach der Verschiebung) leiten automatisch auf das aktuelle Event weiter.
 3. **Hosting für die echte Seite.** Empfehlung bleibt Infomaniak Node.js (Schweiz) mit mindestens 1 GB Arbeitsspeicher. Hoststar: nur falls ihr Support Node.js bestätigt.
 4. **Mail-Zugang (SMTP)** für Newsletter und Willkommensmails, z. B. Infomaniak Mail mit `info@constructs.ch`. Dazu bei der Domain SPF, DKIM und DMARC einrichten, sonst landet der Newsletter im Spam.
